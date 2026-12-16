@@ -1,0 +1,284 @@
+# Estonian translation for com.koollook.muhurta
+# SPDX-License-Identifier: MIT
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Language: et\n"
+
+msgid " · Day lord %1"
+msgstr " · Päeva valitseja %1"
+
+msgid "All-gods"
+msgstr "Kõik jumalad"
+
+msgid "Ancestors"
+msgstr "Esivanemad"
+
+msgid "Appearance"
+msgstr "Välimus"
+
+msgid "Appearance:"
+msgstr "Välimus:"
+
+msgid "Applied!"
+msgstr "Rakendatud!"
+
+msgid "Army"
+msgstr "Vägi"
+
+msgid "Arranger"
+msgstr "Korraldaja"
+
+msgid "Blur radius (px):"
+msgstr "Hägustuse raadius (px):"
+
+msgid "Boar"
+msgstr "Kult"
+
+msgid "Boundless"
+msgstr "Piiritu"
+
+msgid "Bright"
+msgstr "Särav"
+
+msgid "Chameleon"
+msgstr "Kameeleon"
+
+msgid "Chromatic aberration (%):"
+msgstr "Kromaatiline aberratsioon (%):"
+
+msgid "City name…"
+msgstr "Linna nimi…"
+
+msgid "Clear (see-through)"
+msgstr "Läbipaistev"
+
+msgid "Companion"
+msgstr "Kaaslane"
+
+msgid "Copied!"
+msgstr "Kopeeritud!"
+
+msgid "Copy style"
+msgstr "Kopeeri stiil"
+
+msgid "Corner radius (px):"
+msgstr "Nurga raadius (px):"
+
+msgid "Creator"
+msgstr "Looja"
+
+msgid "Dark"
+msgstr "Tume"
+
+msgid "Fire"
+msgstr "Tuli"
+
+msgid "Follow system"
+msgstr "Süsteemi järgi"
+
+msgid "Fortune"
+msgstr "Õnn"
+
+msgid "Frame:"
+msgstr "Raam:"
+
+msgid "Friend"
+msgstr "Sõber"
+
+msgid "Glass"
+msgstr "Klaas"
+
+msgid "Glass effect"
+msgstr "Klaasiefekt"
+
+msgid "Goat-foot"
+msgstr "Kitsejalg"
+
+msgid "Horsemen"
+msgstr "Ratsanikud"
+
+msgid "Howler"
+msgstr "Ulguv"
+
+msgid "Index of refraction (×100):"
+msgstr "Murdumisnäitaja (×100):"
+
+msgid "Indra"
+msgstr "Indra"
+
+msgid "Invalid config string"
+msgstr "Vigane seadistusstring"
+
+msgid "Inverse"
+msgstr "Pööratud"
+
+msgid "Jupiter"
+msgstr "Jupiter"
+
+msgid "Koollook"
+msgstr "Koollook"
+
+msgid "Latitude:"
+msgstr "Laiuskraad:"
+
+msgid "Life / Amrita"
+msgstr "Elu / Amrita"
+
+msgid "Light"
+msgstr "Hele"
+
+msgid "Location"
+msgstr "Asukoht"
+
+msgid "Longitude:"
+msgstr "Pikkuskraad:"
+
+msgid "Lord of mountains"
+msgstr "Mägede isand"
+
+msgid "Mars"
+msgstr "Marss"
+
+msgid "Mercury"
+msgstr "Merkuur"
+
+msgid "Moon"
+msgstr "Kuu"
+
+msgid "Nectar-face"
+msgstr "Nektarinägu"
+
+msgid "Night-maker"
+msgstr "Öötegija"
+
+msgid "No borders / invisible frame"
+msgstr "Ilma ääristeta / nähtamatu raam"
+
+msgid "Nourisher"
+msgstr "Toitja"
+
+msgid "Ocean"
+msgstr "Ookean"
+
+msgid "Paste style"
+msgstr "Kleebi stiil"
+
+msgid "Periods start at local sunrise. Glass settings are on the Appearance tab."
+msgstr "Perioodid algavad kohaliku päikesetõusuga. Klaasiseaded on vahekaardil Välimus."
+
+msgid "Plasma"
+msgstr "Plasma"
+
+msgid "Preserver"
+msgstr "Alalhoidja"
+
+msgid "Preset:"
+msgstr "Eelseadistus:"
+
+msgid "Realtime refraction:"
+msgstr "Reaalajas murdumine:"
+
+msgid "Recapture every frame (enable for video wallpapers)"
+msgstr "Hõiva iga kaader uuesti (luba videotaustapiltide puhul)"
+
+msgid "Refraction strength:"
+msgstr "Murdumise tugevus:"
+
+msgid "Refraction thickness (px):"
+msgstr "Murdumise paksus (px):"
+
+msgid "Resplendent"
+msgstr "Hiilgav"
+
+msgid "Restrainer"
+msgstr "Taltsutaja"
+
+msgid "Roundness (×10, 2.0..10.0):"
+msgstr "Ümarus (×10, 2,0..10,0):"
+
+msgid "Saturn"
+msgstr "Saturn"
+
+msgid "Serpent"
+msgstr "Madu"
+
+msgid "Serpent of the deep"
+msgstr "Sügavuse madu"
+
+msgid "Solid"
+msgstr "Täidetud"
+
+msgid "Specular strength (%):"
+msgstr "Peegelduse tugevus (%):"
+
+msgid "Stem"
+msgstr "Vars"
+
+msgid "Style:"
+msgstr "Stiil:"
+
+msgid "Sun"
+msgstr "Päike"
+
+msgid "Sunrise %1 · Sunset %2"
+msgstr "Päikesetõus %1 · Päikeseloojang %2"
+
+msgid "Tint alpha (%):"
+msgstr "Tooni läbipaistmatus (%):"
+
+msgid "Venus"
+msgstr "Veenus"
+
+msgid "Waters"
+msgstr "Veed"
+
+msgid "art, union, pleasure"
+msgstr "kunst, liit, nauding"
+
+msgid "auspicious"
+msgstr "soodne"
+
+msgid "authority, leadership"
+msgstr "võim, juhtimine"
+
+msgid "beneficial"
+msgstr "kasulik"
+
+msgid "effort, conflict, body"
+msgstr "pingutus, konflikt, keha"
+
+msgid "fierce"
+msgstr "äge"
+
+msgid "fruitful"
+msgstr "viljakas"
+
+msgid "gentle"
+msgstr "õrn"
+
+msgid "heavy"
+msgstr "raske"
+
+msgid "home, travel, feeling"
+msgstr "kodu, reisimine, tunded"
+
+msgid "inauspicious"
+msgstr "ebasoodne"
+
+msgid "labour, delay, endurance"
+msgstr "töö, viivitus, vastupidavus"
+
+msgid "learning, blessing, wealth"
+msgstr "õppimine, õnnistus, rikkus"
+
+msgid "quick"
+msgstr "kiire"
+
+msgid "speech, trade, skill"
+msgstr "kõne, kaubandus, oskus"
+
+msgid "vigorous"
+msgstr "jõuline"
+

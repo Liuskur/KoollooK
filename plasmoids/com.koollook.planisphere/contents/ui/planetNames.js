@@ -53,37 +53,48 @@ var COUNTRY = {
 var LANG_IDS = ["auto", "system", "en", "et", "fi", "sv", "nb", "da", "de", "nl", "fr", "es", "it", "pt", "pl", "cs", "sk", "hu", "ru", "uk", "lv", "lt", "el", "tr", "ja", "zh", "ko", "ar"]
 
 function systemLanguage() {
-    var n = Qt.locale().name || "en"
-    n = n.replace(/-/g, "_")
+    var n = ""
+    try {
+        n = Qt.locale().name || ""
+    } catch (e) {
+        n = ""
+    }
+    n = String(n).replace(/-/g, "_")
     var p = n.split("_")[0].toLowerCase()
     if (p === "no")
         p = "nb"
-    return p || "en"
+    // "C"/"POSIX" locales and anything unrecognised fall back to English
+    // here rather than leaking a code no table has.
+    return NAMES.hasOwnProperty(p) ? p : "en"
 }
 
 function languageFromCountry(alpha2) {
     if (!alpha2)
         return ""
-    var k = String(alpha2).toUpperCase()
-    return COUNTRY[k] || ""
+    var k = String(alpha2).trim().toUpperCase()
+    // hasOwnProperty: a junk code like "constructor" must not resolve
+    // through the object prototype.
+    return COUNTRY.hasOwnProperty(k) ? COUNTRY[k] : ""
 }
 
 function displayName(key, lang) {
-    var l = (lang || "en").toLowerCase().replace(/-/g, "_")
+    if (typeof key !== "string" || !key.length)
+        return ""
+    var l = String(lang || "en").toLowerCase().replace(/-/g, "_")
     l = l.split("_")[0]
     if (l === "no")
         l = "nb"
-    var t = NAMES[l]
-    if (t && t[key])
+    var t = NAMES.hasOwnProperty(l) ? NAMES[l] : null
+    if (t && typeof t[key] === "string" && t[key].length)
         return t[key]
-    if (NAMES.en && NAMES.en[key])
+    if (typeof NAMES.en[key] === "string")
         return NAMES.en[key]
     return key
 }
 
 function hasLanguage(lang) {
-    var l = (lang || "").toLowerCase().split(/[_-]/)[0]
+    var l = String(lang || "").toLowerCase().split(/[_-]/)[0]
     if (l === "no")
         l = "nb"
-    return !!NAMES[l]
+    return NAMES.hasOwnProperty(l)
 }

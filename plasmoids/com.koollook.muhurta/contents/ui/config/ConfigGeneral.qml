@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "../org/koollook/location"
@@ -45,9 +46,18 @@ Item {
     property var cfg_hideFrameDefault
     property bool _ready: false
 
-    ColumnLayout {
+    QQC2.ScrollView {
+        id: scroll
         anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing * 2
+        clip: true
+        contentWidth: availableWidth
+        contentHeight: column.implicitHeight + (Kirigami.Units.largeSpacing * 2) * 2
+
+    ColumnLayout {
+        id: column
+        x: Kirigami.Units.largeSpacing * 2
+        y: Kirigami.Units.largeSpacing * 2
+        width: scroll.availableWidth - (Kirigami.Units.largeSpacing * 2) * 2
         spacing: Kirigami.Units.largeSpacing
 
         LocationSearch {
@@ -67,6 +77,7 @@ Item {
             opacity: 0.7
             text: i18n("Periods start at local sunrise. Glass settings are on the Appearance tab.")
         }
+    }
     }
 
     Component.onCompleted: _ready = true

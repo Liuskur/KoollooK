@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -96,22 +97,31 @@ Item {
         })
     }
 
+    function _clampInt(v, lo, hi, fallback) {
+        var n = Number(v)
+        if (!isFinite(n))
+            return fallback
+        return Math.max(lo, Math.min(hi, Math.round(n)))
+    }
+
     function _deserialize(text) {
         try {
             var o = JSON.parse(text)
-            if (o.s  !== undefined) cfg_styleMode = o.s
-            if (o.a  !== undefined) cfg_appearance = o.a
-            if (o.cr !== undefined) cfg_cornerRadius = o.cr
-            if (o.rn !== undefined) cfg_roundnessX10 = o.rn
-            if (o.rt !== undefined) cfg_refractThickness = o.rt
-            if (o.ri !== undefined) cfg_refractIORx100 = o.ri
-            if (o.rs !== undefined) cfg_refractScale = o.rs
-            if (o.ta !== undefined) cfg_tintAlphaPct = o.ta
-            if (o.ca !== undefined) cfg_chromaStrengthPct = o.ca
-            if (o.ss !== undefined) cfg_specStrengthPct = o.ss
-            if (o.br !== undefined) cfg_blurRadiusPx = o.br
-            if (o.rr !== undefined) cfg_realtimeRefraction = o.rr
-            if (o.hf !== undefined) cfg_hideFrame = o.hf
+            if (!o || typeof o !== "object" || Array.isArray(o))
+                throw new Error("not a style object")
+            if (o.s  !== undefined) cfg_styleMode = _clampInt(o.s, 0, 6, cfg_styleMode)
+            if (o.a  !== undefined) cfg_appearance = _clampInt(o.a, 0, 2, cfg_appearance)
+            if (o.cr !== undefined) cfg_cornerRadius = _clampInt(o.cr, 0, 200, cfg_cornerRadius)
+            if (o.rn !== undefined) cfg_roundnessX10 = _clampInt(o.rn, 20, 100, cfg_roundnessX10)
+            if (o.rt !== undefined) cfg_refractThickness = _clampInt(o.rt, 1, 80, cfg_refractThickness)
+            if (o.ri !== undefined) cfg_refractIORx100 = _clampInt(o.ri, 100, 400, cfg_refractIORx100)
+            if (o.rs !== undefined) cfg_refractScale = _clampInt(o.rs, 0, 300, cfg_refractScale)
+            if (o.ta !== undefined) cfg_tintAlphaPct = _clampInt(o.ta, 0, 100, cfg_tintAlphaPct)
+            if (o.ca !== undefined) cfg_chromaStrengthPct = _clampInt(o.ca, 0, 100, cfg_chromaStrengthPct)
+            if (o.ss !== undefined) cfg_specStrengthPct = _clampInt(o.ss, 0, 100, cfg_specStrengthPct)
+            if (o.br !== undefined) cfg_blurRadiusPx = _clampInt(o.br, 0, 100, cfg_blurRadiusPx)
+            if (o.rr !== undefined) cfg_realtimeRefraction = o.rr === true
+            if (o.hf !== undefined) cfg_hideFrame = o.hf === true
             pasteStatus.text = i18n("Applied!")
         } catch (e) {
             pasteStatus.text = i18n("Invalid config string")
@@ -126,9 +136,18 @@ Item {
         onTriggered: pasteStatus.visible = false
     }
 
-    ColumnLayout {
+    QQC2.ScrollView {
+        id: scroll
         anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing
+        clip: true
+        contentWidth: availableWidth
+        contentHeight: column.implicitHeight + (Kirigami.Units.largeSpacing) * 2
+
+    ColumnLayout {
+        id: column
+        x: Kirigami.Units.largeSpacing
+        y: Kirigami.Units.largeSpacing
+        width: scroll.availableWidth - (Kirigami.Units.largeSpacing) * 2
         spacing: Kirigami.Units.largeSpacing
 
         Kirigami.FormLayout {
@@ -280,5 +299,6 @@ Item {
                 onToggled: root.cfg_realtimeRefraction = checked
             }
         }
+    }
     }
 }

@@ -13,10 +13,12 @@
     ],
     "Category": "Date and Time",
     "Description": "Planetary hours (hora): 12 day and 12 night from local sunrise, Chaldean order, in a liquid-glass frame.",
+    "Description[et]": "Planeeditunnid (hora): 12 päeva- ja 12 öötundi kohalikust päikesetõusust, Kaldea järjestuses, vedela klaasi raamis.",
     "Icon": "clock",
     "Id": "com.koollook.hora",
     "License": "MIT",
     "Name": "Koollook Hora",
+    "Name[et]": "Koollook Hora",
     "Version": "0.7.6",
     "Website": "https://github.com/Liuskur/KoollooK"
   },

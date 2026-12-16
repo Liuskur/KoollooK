@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-ColumnLayout {
+Item {
     id: root
-    spacing: Kirigami.Units.largeSpacing
+    implicitWidth: Kirigami.Units.gridUnit * 28
+    implicitHeight: Kirigami.Units.gridUnit * 28
 
     property string cfg_commandsJson
     property string cfg_deleteClipPhrase
@@ -56,6 +58,20 @@ ColumnLayout {
     }
 
     Component.onCompleted: load()
+
+    QQC2.ScrollView {
+        id: scroll
+        anchors.fill: parent
+        clip: true
+        contentWidth: availableWidth
+        contentHeight: column.implicitHeight + Kirigami.Units.largeSpacing * 2
+
+    ColumnLayout {
+        id: column
+        x: Kirigami.Units.largeSpacing
+        y: Kirigami.Units.largeSpacing
+        width: scroll.availableWidth - Kirigami.Units.largeSpacing * 2
+        spacing: Kirigami.Units.largeSpacing
 
     Kirigami.FormLayout {
         Layout.fillWidth: true
@@ -130,6 +146,9 @@ ColumnLayout {
                 }
             }
         }
+    }
+
+    }
     }
 
     Dialog {

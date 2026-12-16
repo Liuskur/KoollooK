@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Build/check plasmoid translations.
+
+Plasma 6 loads a plasmoid's translations from
+  contents/locale/<lang>/LC_MESSAGES/plasma_applet_<plasmoid-id>.mo
+(domain plasma_applet_<id>). The .po files next to the .mo files are the
+editable source. This script:
+
+  --check   verify every i18n() source string (plasmoid + vendored shared
+            strings) has an entry in each plasmoid's et .po, and that the
+            .mo matches the .po
+  (default) compile every .po to .mo, using msgfmt when available and a
+            built-in MO writer otherwise
+
+Shared strings (shared/appearance, shared/location, shared/timekeeping)
+are vendored into plasmoids by scripts/sync-shared.sh, so their strings
+belong to each receiving plasmoid's domain. com.koollook.stt receives no
+shared code.
+"""
+import ast
+import glob
+import os
+import re
+import struct
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LANG = "et"
+SHARED_RECEIVERS = {
+    "com.koollook.planisphere", "com.koollook.calendar",
+    "com.koollook.weather", "com.koollook.sttclip",
+    "com.koollook.audioviz", "com.koollook.muhurta", "com.koollook.hora",
+}
+I18N_RE = re.compile(r"""i18n(?:c|p|cp)?\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')""")
+
+
+def extract(paths):
+    out = set()
+    for p in paths:
+        src = open(p, encoding="utf-8", errors="replace").read()
+        for m in I18N_RE.finditer(src):
+            raw = m.group(1) if m.group(1) is not None else m.group(2)
+            try:
+                out.add(ast.literal_eval('"' + raw.replace('"', '\\"') + '"')
+                        if m.group(2) is not None else
+                        ast.literal_eval('"' + raw + '"'))
+            except Exception:
+                out.add(raw)
+    return out
+
+
+def plasmoid_ids():
+    return sorted(os.path.basename(d) for d in
+                  glob.glob(os.path.join(ROOT, "plasmoids", "com.koollook.*"))
+                  if os.path.isdir(d))
+
+
+def expected_strings(pid):
+    base = os.path.join(ROOT, "plasmoids", pid)
+    paths = (glob.glob(base + "/contents/**/*.qml", recursive=True) +
+             glob.glob(base + "/contents/**/*.js", recursive=True))
+    # vendored copies (gitignored) would double-count; skip them
+    paths = [p for p in paths if "/contents/ui/org/" not in p
+             and not p.endswith("contents/ui/config/ConfigAppearance.qml")]
+    strings = extract(paths)
+    if pid in SHARED_RECEIVERS:
+        shared = (glob.glob(os.path.join(ROOT, "shared", "**", "*.qml"),
+                            recursive=True) +
+                  glob.glob(os.path.join(ROOT, "shared", "**", "*.js"),
+                            recursive=True))
+        strings |= extract(shared)
+    return strings
+
+
+def parse_po(path):
+    """Minimal .po parser: returns {msgid: msgstr} (no plurals/contexts)."""
+    entries, msgid, msgstr, state = {}, None, None, None
+
+    def flush():
+        if msgid is not None:
+            entries[msgid] = msgstr or ""
+
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if line.startswith("msgid "):
+            flush()
+            msgid, msgstr, state = ast.literal_eval(line[6:]), None, "id"
+        elif line.startswith("msgstr "):
+            msgstr, state = ast.literal_eval(line[7:]), "str"
+        elif line.startswith('"') and state:
+            if state == "id":
+                msgid += ast.literal_eval(line)
+            else:
+                msgstr = (msgstr or "") + ast.literal_eval(line)
+        elif not line:
+            state = None
+    flush()
+    return entries
+
+
+def write_mo(entries, path):
+    """Write a GNU gettext .mo file (little-endian, no hash table)."""
+    items = sorted(entries.items())
+    header = ("Content-Type: text/plain; charset=UTF-8\n"
+              "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+              "Language: %s\n" % LANG)
+    if "" not in entries:
+        items = [("", header)] + items
+    ids = b""
+    strs = b""
+    offsets = []
+    base = 28 + 16 * len(items)
+    for msgid, msgstr in items:
+        b_id = msgid.encode("utf-8")
+        b_str = msgstr.encode("utf-8")
+        offsets.append((len(b_id), base + len(ids),
+                        len(b_str), base + sum(len(i.encode()) + 1
+                                               for i, _ in items)
+                        + len(strs)))
+        ids += b_id + b"\0"
+        strs += b_str + b"\0"
+    out = struct.pack("<7I", 0x950412DE, 0, len(items), 28,
+                      28 + 8 * len(items), 0, 0)
+    for len_id, off_id, _, _ in offsets:
+        out += struct.pack("<2I", len_id, off_id)
+    for _, _, len_str, off_str in offsets:
+        out += struct.pack("<2I", len_str, off_str)
+    out += ids + strs
+    with open(path, "wb") as f:
+        f.write(out)
+
+
+def read_mo(path):
+    data = open(path, "rb").read()
+    magic, _rev, n, off_id, off_str, _h, _ho = struct.unpack("<7I", data[:28])
+    assert magic == 0x950412DE, "bad MO magic"
+    entries = {}
+    for i in range(n):
+        len_id, o_id = struct.unpack("<2I", data[off_id + 8 * i:off_id + 8 * i + 8])
+        len_str, o_str = struct.unpack("<2I", data[off_str + 8 * i:off_str + 8 * i + 8])
+        entries[data[o_id:o_id + len_id].decode("utf-8")] = \
+            data[o_str:o_str + len_str].decode("utf-8")
+    return entries
+
+
+def po_path(pid):
+    return os.path.join(ROOT, "plasmoids", pid, "contents", "locale",
+                        LANG, "LC_MESSAGES", "plasma_applet_%s.po" % pid)
+
+
+def main():
+    check = "--check" in sys.argv
+    failures = 0
+    for pid in plasmoid_ids():
+        po = po_path(pid)
+        mo = po[:-3] + ".mo"
+        if not os.path.exists(po):
+            print("%s: MISSING %s" % (pid, os.path.relpath(po, ROOT)))
+            failures += 1
+            continue
+        entries = parse_po(po)
+        expected = expected_strings(pid)
+        missing = sorted(s for s in expected if not entries.get(s))
+        extra = sorted(s for s in entries if s and s not in expected)
+        if missing:
+            failures += 1
+            print("%s: %d untranslated/missing:" % (pid, len(missing)))
+            for s in missing:
+                print("   %r" % s)
+        if extra:
+            print("%s: %d extra entries (kept, e.g. dynamic JS strings): %s"
+                  % (pid, len(extra), ", ".join(repr(s) for s in extra[:5])))
+        if check:
+            if not os.path.exists(mo):
+                print("%s: MISSING .mo" % pid)
+                failures += 1
+            else:
+                mo_entries = read_mo(mo)
+                stale = [s for s, t in entries.items()
+                         if s and mo_entries.get(s) != t]
+                if stale:
+                    failures += 1
+                    print("%s: .mo stale for %d entries; rebuild" % (pid, len(stale)))
+                else:
+                    print("%s: OK %d/%d strings" % (pid, len(expected & set(entries)),
+                                                    len(expected)))
+        else:
+            if subprocess.run(["which", "msgfmt"], capture_output=True).returncode == 0:
+                subprocess.run(["msgfmt", "--check", "-o", mo, po], check=True)
+            else:
+                write_mo({k: v for k, v in entries.items() if k}, mo)
+            print("%s: wrote %s (%d entries)" % (pid, os.path.relpath(mo, ROOT),
+                                                 len(entries)))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

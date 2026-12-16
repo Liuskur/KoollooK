@@ -9,7 +9,12 @@ QtObject {
     property int styleMode: 0
     property int appearance: 0
 
-    readonly property bool useSystem: appearance === 2
+    // Out-of-range config must not leave every is* flag false (no
+    // background at all); clamp to the known modes.
+    readonly property int _style: Math.max(0, Math.min(6, styleMode))
+    readonly property int _appearance: Math.max(0, Math.min(2, appearance))
+
+    readonly property bool useSystem: _appearance === 2
     readonly property bool systemIsDark: {
         var bg = Kirigami.Theme.backgroundColor
         var luminance = 0.299 * bg.r + 0.587 * bg.g + 0.114 * bg.b
@@ -20,15 +25,15 @@ QtObject {
         return 0.299 * bg.r + 0.587 * bg.g + 0.114 * bg.b
     }
     readonly property bool desktopIsDark: desktopLum < 0.5
-    readonly property bool isLight: useSystem ? !systemIsDark : (appearance === 1)
+    readonly property bool isLight: useSystem ? !systemIsDark : (_appearance === 1)
 
-    readonly property bool isGlass: styleMode === 0
-    readonly property bool isSolid: styleMode === 1
-    readonly property bool isClear: styleMode === 2
-    readonly property bool isPlasma: styleMode === 3
-    readonly property bool isChameleon: styleMode === 4
-    readonly property bool isInverse: styleMode === 5
-    readonly property bool isKoollook: styleMode === 6
+    readonly property bool isGlass: _style === 0
+    readonly property bool isSolid: _style === 1
+    readonly property bool isClear: _style === 2
+    readonly property bool isPlasma: _style === 3
+    readonly property bool isChameleon: _style === 4
+    readonly property bool isInverse: _style === 5
+    readonly property bool isKoollook: _style === 6
     readonly property bool usesBackdropShader: isGlass || isChameleon || isKoollook
     readonly property bool showSpecular: isGlass || isChameleon
     readonly property bool hideChrome: isClear

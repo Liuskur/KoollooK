@@ -32,7 +32,7 @@ PlasmoidItem {
     toolTipSubText: {
         var st = listening ? i18n("Listening") : i18n("Stopped")
         if (clipText.length)
-            return st + "\n" + clipText
+            return st + "\n" + clipText.slice(0, 500)
         return st
     }
 
@@ -40,16 +40,34 @@ PlasmoidItem {
         return "'" + String(t).replace(/'/g, "'\\''") + "'"
     }
 
+    // In-flight reload tracking: the 500ms timer must not pile up shells
+    // if --status hangs, but a hung reload must not wedge updates either.
+    property string _reloadCmd: ""
+    property double _reloadSinceMs: 0
+
     function reload() {
-        runner.exec("cat -- " + shellQuote(clipFile) + " 2>/dev/null; echo; echo __STATUS__; " + shellQuote(sttBin) + " --status 2>/dev/null | head -1")
+        var cmd = "cat -- " + shellQuote(clipFile)
+            + " 2>/dev/null; echo; echo __KOOLLOOK_STATUS_9f3__; "
+            + shellQuote(sttBin) + " --status 2>/dev/null | head -1"
+        if (_reloadCmd === cmd) {
+            if (Date.now() - _reloadSinceMs < 5000)
+                return
+            runner.disconnectSource(cmd)
+        }
+        _reloadCmd = cmd
+        _reloadSinceMs = Date.now()
+        runner.exec(cmd)
     }
 
-    function start() { runner.exec(sttBin + " --start") }
-    function stop() { runner.exec(sttBin + " --stop") }
-    function toggle() { runner.exec(sttBin + " --toggle") }
-    function sendClip() { runner.exec(sttBin + " --send-clip") }
-    function deleteClip() { runner.exec(sttBin + " --clear-clip") }
-    function listSources() { runner.exec(sttBin + " --list-sources") }
+    // sttBin is quoted everywhere: a home path with spaces/quotes must
+    // neither break the command nor inject into it. stderr is dropped so
+    // a missing binary does not spam the journal on every poll/click.
+    function start() { runner.exec(shellQuote(sttBin) + " --start 2>/dev/null") }
+    function stop() { runner.exec(shellQuote(sttBin) + " --stop 2>/dev/null") }
+    function toggle() { runner.exec(shellQuote(sttBin) + " --toggle 2>/dev/null") }
+    function sendClip() { runner.exec(shellQuote(sttBin) + " --send-clip 2>/dev/null") }
+    function deleteClip() { runner.exec(shellQuote(sttBin) + " --clear-clip 2>/dev/null") }
+    function listSources() { runner.exec(shellQuote(sttBin) + " --list-sources 2>/dev/null") }
 
     Plasma5Support.DataSource {
         id: runner
@@ -58,26 +76,36 @@ PlasmoidItem {
         function exec(cmd) { connectSource(cmd) }
         onNewData: function(source, data) {
             disconnectSource(source)
-            var out = data["stdout"] || ""
+            if (source === root._reloadCmd)
+                root._reloadCmd = ""
+            var out = (data && data["stdout"]) ? String(data["stdout"]) : ""
             if (source.indexOf("--list-sources") !== -1) {
-                root.sourcesText = out.trim()
+                root.sourcesText = out.trim().slice(0, 4000)
                 return
             }
-            if (source.indexOf("__STATUS__") !== -1 || source.indexOf("cat --") !== -1) {
-                var parts = out.split("__STATUS__")
-                root.clipText = (parts[0] || "").replace(/\n$/, "")
-                var st = (parts[1] || "").trim()
+            if (source.indexOf("__KOOLLOOK_STATUS_9f3__") !== -1) {
+                // Split on the LAST marker: dictated text may itself
+                // contain marker-like lines. Cap the clip kept for
+                // display so a corrupt/huge clip file cannot hang layout.
+                var marker = "\n__KOOLLOOK_STATUS_9f3__\n"
+                var at = out.lastIndexOf(marker)
+                var clip = at === -1 ? out : out.slice(0, at)
+                var st = at === -1 ? "" : out.slice(at + marker.length).trim()
+                root.clipText = clip.slice(-20000)
                 if (st.indexOf("running") === 0)
                     root.listenStatus = "listening"
-                else if (st.indexOf("stopped") === 0)
+                else if (st.indexOf("stopped") === 0 || !st.length)
+                    // Empty = binary missing/not running; do not stay
+                    // stuck on a stale "listening".
                     root.listenStatus = "stopped"
-                else if (st.length)
-                    root.listenStatus = st.split(/\s+/)[0]
+                else
+                    root.listenStatus = st.split(/\s+/)[0].slice(0, 32)
             }
         }
     }
 
     Timer {
+        id: pollTimer
         interval: 500
         running: true
         repeat: true
@@ -85,6 +113,7 @@ PlasmoidItem {
     }
 
     Component.onCompleted: reload()
+    Component.onDestruction: pollTimer.stop()
 
     PlasmaCore.Action {
         id: startAction

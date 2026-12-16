@@ -1,0 +1,227 @@
+# Estonian translation for com.koollook.weather
+# SPDX-License-Identifier: MIT
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Language: et\n"
+
+msgid " · Day lord %1"
+msgstr " · Päeva valitseja %1"
+
+msgid "%1 hPa"
+msgstr "%1 hPa"
+
+msgid "A weather station location and the weather service it comes from"
+msgstr "Ilmajaama asukoht ja ilmteenus, kust see pärit on"
+
+msgid "Appearance"
+msgstr "Välimus"
+
+msgid "Appearance:"
+msgstr "Välimus:"
+
+msgid "Applied!"
+msgstr "Rakendatud!"
+
+msgid "Blur radius (px):"
+msgstr "Hägustuse raadius (px):"
+
+msgid "Celsius"
+msgstr "Celsiuse järgi"
+
+msgid "Chameleon"
+msgstr "Kameeleon"
+
+msgid "Chromatic aberration (%):"
+msgstr "Kromaatiline aberratsioon (%):"
+
+msgid "City name…"
+msgstr "Linna nimi…"
+
+msgid "Clear"
+msgstr "Selge"
+
+msgid "Clear (see-through)"
+msgstr "Läbipaistev"
+
+msgid "Copied!"
+msgstr "Kopeeritud!"
+
+msgid "Copy style"
+msgstr "Kopeeri stiil"
+
+msgid "Corner radius (px):"
+msgstr "Nurga raadius (px):"
+
+msgid "Could not load forecast"
+msgstr "Ilmaennustust ei õnnestunud laadida"
+
+msgid "Could not read forecast"
+msgstr "Ilmaennustust ei õnnestunud lugeda"
+
+msgid "Dark"
+msgstr "Tume"
+
+msgid "Drizzle"
+msgstr "Uduvihm"
+
+msgid "Enter location"
+msgstr "Sisesta asukoht"
+
+msgid "Enter new location"
+msgstr "Sisesta uus asukoht"
+
+msgid "Fahrenheit"
+msgstr "Fahrenheiti järgi"
+
+msgid "Feels like %1"
+msgstr "Tundub nagu %1"
+
+msgid "Fog"
+msgstr "Udu"
+
+msgid "Follow system"
+msgstr "Süsteemi järgi"
+
+msgid "Frame:"
+msgstr "Raam:"
+
+msgid "Glass"
+msgstr "Klaas"
+
+msgid "Glass effect"
+msgstr "Klaasiefekt"
+
+msgid "Humidity %1%"
+msgstr "Õhuniiskus %1%"
+
+msgid "Index of refraction (×100):"
+msgstr "Murdumisnäitaja (×100):"
+
+msgid "Invalid config string"
+msgstr "Vigane seadistusstring"
+
+msgid "Inverse"
+msgstr "Pööratud"
+
+msgid "Koollook"
+msgstr "Koollook"
+
+msgid "Latitude:"
+msgstr "Laiuskraad:"
+
+msgid "Light"
+msgstr "Hele"
+
+msgid "Loading…"
+msgstr "Laadimine…"
+
+msgid "Location"
+msgstr "Asukoht"
+
+msgid "Location:"
+msgstr "Asukoht:"
+
+msgid "Longitude:"
+msgstr "Pikkuskraad:"
+
+msgid "Mainly clear"
+msgstr "Enamasti selge"
+
+msgid "No borders / invisible frame"
+msgstr "Ilma ääristeta / nähtamatu raam"
+
+msgid "No weather stations found for '%1'"
+msgstr "Päringule „%1“ ilmajaamu ei leitud"
+
+msgid "None selected"
+msgstr "Valimata"
+
+msgid "Overcast"
+msgstr "Pilves"
+
+msgid "Partly cloudy"
+msgstr "Vahelduva pilvisusega"
+
+msgid "Paste style"
+msgstr "Kleebi stiil"
+
+msgid "Periods start at local sunrise. Glass settings are on the Appearance tab."
+msgstr "Perioodid algavad kohaliku päikesetõusuga. Klaasiseaded on vahekaardil Välimus."
+
+msgid "Pick a weather station"
+msgstr "Vali ilmajaam"
+
+msgid "Plasma"
+msgstr "Plasma"
+
+msgid "Preset:"
+msgstr "Eelseadistus:"
+
+msgid "Provider:"
+msgstr "Teenusepakkuja:"
+
+msgid "Rain"
+msgstr "Vihm"
+
+msgid "Realtime refraction:"
+msgstr "Reaalajas murdumine:"
+
+msgid "Recapture every frame (enable for video wallpapers)"
+msgstr "Hõiva iga kaader uuesti (luba videotaustapiltide puhul)"
+
+msgid "Refraction strength:"
+msgstr "Murdumise tugevus:"
+
+msgid "Refraction thickness (px):"
+msgstr "Murdumise paksus (px):"
+
+msgid "Roundness (×10, 2.0..10.0):"
+msgstr "Ümarus (×10, 2,0..10,0):"
+
+msgid "Search for a weather station to change your location"
+msgstr "Asukoha muutmiseks otsi ilmajaama"
+
+msgid "Search for a weather station to set your location"
+msgstr "Asukoha määramiseks otsi ilmajaama"
+
+msgid "Showers"
+msgstr "Hoovihm"
+
+msgid "Snow"
+msgstr "Lumi"
+
+msgid "Snow showers"
+msgstr "Lumehood"
+
+msgid "Solid"
+msgstr "Täidetud"
+
+msgid "Specular strength (%):"
+msgstr "Peegelduse tugevus (%):"
+
+msgid "Style:"
+msgstr "Stiil:"
+
+msgid "Sunrise %1 · Sunset %2"
+msgstr "Päikesetõus %1 · Päikeseloojang %2"
+
+msgid "Temperature:"
+msgstr "Temperatuur:"
+
+msgid "Thunderstorm"
+msgstr "Äike"
+
+msgid "Tint alpha (%):"
+msgstr "Tooni läbipaistmatus (%):"
+
+msgid "Unknown"
+msgstr "Teadmata"
+
+msgid "Weather"
+msgstr "Ilm"
+
+msgid "Wind condition"
+msgstr "Tuuleolud"
+

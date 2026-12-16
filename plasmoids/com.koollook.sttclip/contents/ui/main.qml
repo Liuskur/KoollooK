@@ -36,12 +36,39 @@ PlasmoidItem {
 
     function syncCommands() {
         var js = Plasmoid.configuration.commandsJson || ""
-        if (js.length)
-            runner.exec(sttBin + " --write-commands-json " + shellQuote(js))
+        if (!js.length || js.length > 65536)
+            return
+        // Never hand corrupt JSON to the daemon (it could overwrite the
+        // last good command set); shellQuote keeps it one argument.
+        try {
+            JSON.parse(js)
+        } catch (e) {
+            return
+        }
+        runner.exec(shellQuote(sttBin) + " --write-commands-json "
+                    + shellQuote(js) + " 2>/dev/null")
     }
 
+    function sendClip() { runner.exec(shellQuote(sttBin) + " --send-clip 2>/dev/null") }
+    function deleteClip() { runner.exec(shellQuote(sttBin) + " --clear-clip 2>/dev/null") }
+
+    // In-flight reload tracking, as in the STT widget: no shell pile-up
+    // from the poll timer, and a hung reload cannot wedge updates.
+    property string _reloadCmd: ""
+    property double _reloadSinceMs: 0
+
     function reloadClip() {
-        runner.exec("cat -- " + shellQuote(clipFile) + " 2>/dev/null; echo; echo __STATUS__; cat -- " + shellQuote(statusFile) + " 2>/dev/null")
+        var cmd = "cat -- " + shellQuote(clipFile)
+            + " 2>/dev/null; echo; echo __KOOLLOOK_STATUS_9f3__; cat -- "
+            + shellQuote(statusFile) + " 2>/dev/null"
+        if (_reloadCmd === cmd) {
+            if (Date.now() - _reloadSinceMs < 5000)
+                return
+            runner.disconnectSource(cmd)
+        }
+        _reloadCmd = cmd
+        _reloadSinceMs = Date.now()
+        runner.exec(cmd)
     }
 
     Plasma5Support.DataSource {
@@ -51,18 +78,27 @@ PlasmoidItem {
         function exec(cmd) { connectSource(cmd) }
         onNewData: function(source, data) {
             disconnectSource(source)
-            var out = data["stdout"] || ""
-            if (source.indexOf("cat --") !== -1 || source.indexOf("__STATUS__") !== -1) {
-                var parts = out.split("__STATUS__")
-                root.clipText = (parts[0] || "").replace(/\n$/, "")
-                var st = (parts[1] || "").trim()
-                if (st.length)
-                    root.listenStatus = st
+            if (source === root._reloadCmd)
+                root._reloadCmd = ""
+            var out = (data && data["stdout"]) ? String(data["stdout"]) : ""
+            if (source.indexOf("__KOOLLOOK_STATUS_9f3__") !== -1) {
+                // Last marker wins: dictated text may contain marker-like
+                // lines. Cap the clip kept for display.
+                var marker = "\n__KOOLLOOK_STATUS_9f3__\n"
+                var at = out.lastIndexOf(marker)
+                var clip = at === -1 ? out : out.slice(0, at)
+                var st = at === -1 ? "" : out.slice(at + marker.length).trim()
+                root.clipText = clip.slice(-20000)
+                // Normalise: only an explicit "listening" is listening;
+                // a missing/empty/garbled status file is idle, not stale.
+                root.listenStatus = st.split(/\s+/)[0] === "listening"
+                    ? "listening" : "stopped"
             }
         }
     }
 
     Timer {
+        id: pollTimer
         interval: 400
         running: true
         repeat: true
@@ -82,6 +118,7 @@ PlasmoidItem {
         syncCommands()
         reloadClip()
     }
+    Component.onDestruction: pollTimer.stop()
 
     compactRepresentation: MouseArea {
         Layout.minimumWidth: Kirigami.Units.gridUnit * 4
@@ -141,8 +178,8 @@ PlasmoidItem {
                     width: parent.width
                     wrapMode: Text.Wrap
                     text: root.clipText.length ? root.clipText : i18n("Dictate to fill this clip. Say “%1” to send, “%2” to clear.",
-                        Plasmoid.configuration.sendClipPhrase || "send clip",
-                        Plasmoid.configuration.deleteClipPhrase || "delete clip")
+                        String(Plasmoid.configuration.sendClipPhrase || "send clip").slice(0, 80),
+                        String(Plasmoid.configuration.deleteClipPhrase || "delete clip").slice(0, 80))
                     color: colors.foreground
                     opacity: root.clipText.length ? 1 : 0.55
                 }
@@ -153,13 +190,13 @@ PlasmoidItem {
                 PlasmaComponents.Button {
                     text: i18n("Delete clip")
                     focusPolicy: Qt.NoFocus
-                    onClicked: runner.exec(root.sttBin + " --clear-clip")
+                    onClicked: root.deleteClip()
                 }
                 Item { Layout.fillWidth: true }
                 PlasmaComponents.Button {
                     text: i18n("Send clip")
                     focusPolicy: Qt.NoFocus
-                    onClicked: runner.exec(root.sttBin + " --send-clip")
+                    onClicked: root.sendClip()
                 }
             }
         }

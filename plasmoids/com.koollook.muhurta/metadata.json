@@ -13,10 +13,12 @@
     ],
     "Category": "Date and Time",
     "Description": "Vedic day of 30 named muhūrtas from local sunrise to the next sunrise, in a liquid-glass frame.",
+    "Description[et]": "Veeda päev 30 nimetatud muhūrtaga kohalikust päikesetõusust järgmise päikesetõusuni, vedela klaasi raamis.",
     "Icon": "chronometer",
     "Id": "com.koollook.muhurta",
     "License": "MIT",
     "Name": "Koollook Muhurta",
+    "Name[et]": "Koollook Muhurta",
     "Version": "0.7.6",
     "Website": "https://github.com/Liuskur/KoollooK"
   },

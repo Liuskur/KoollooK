@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import ".."
@@ -46,14 +47,23 @@ Item {
     property var cfg_hideFrame
     property var cfg_hideFrameDefault
 
-    ColumnLayout {
+    QQC2.ScrollView {
+        id: scroll
         anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing * 2
+        clip: true
+        contentWidth: availableWidth
+        contentHeight: column.implicitHeight + (Kirigami.Units.largeSpacing * 2) * 2
+
+    ColumnLayout {
+        id: column
+        x: Kirigami.Units.largeSpacing * 2
+        y: Kirigami.Units.largeSpacing * 2
+        width: scroll.availableWidth - (Kirigami.Units.largeSpacing * 2) * 2
         spacing: Kirigami.Units.largeSpacing
         WeatherStationSearch {
             id: loc
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            Layout.preferredHeight: Kirigami.Units.gridUnit * 20
         }
 
         Kirigami.FormLayout {
@@ -66,5 +76,6 @@ Item {
                 onActivated: function (idx) { root.cfg_temperatureUnit = idx }
             }
         }
+    }
     }
 }

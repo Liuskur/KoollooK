@@ -9,10 +9,12 @@
         ],
         "Category": "Accessibility",
         "Description": "System tray for local Koollook STT: start/stop listening, send or delete clip.",
+        "Description[et]": "Süsteemisalve kohalikule Koollook STT-le [Speech-to-Text]: alusta/peata kuulamist, saada või kustuta klipp.",
         "Icon": "audio-input-microphone",
         "Id": "com.koollook.stt",
         "License": "MIT",
         "Name": "Koollook STT",
+        "Name[et]": "Koollook STT [Speech-to-Text]",
     "Version": "0.7.6",
         "Website": "https://github.com/Liuskur/KoollooK"
     },

@@ -29,9 +29,9 @@ Item {
     implicitHeight: compact ? nameLab.implicitHeight : Kirigami.Units.gridUnit * 20
 
     function periodAt(i) {
-        if (!day || !day.periods)
+        if (!day || !day.periods || !(i >= 0) || i >= day.periods.length)
             return null
-        return day.periods[i]
+        return day.periods[i] || null
     }
 
     function isHarsh(q) {
@@ -45,17 +45,20 @@ Item {
             : KT.muhurtaSchedule(latitude, longitude, now)
         day = snap
         current = snap ? snap.current : null
-        frac = KT.progress(current, now)
-        currentName = current ? current.name : "…"
+        var f = KT.progress(current, now)
+        frac = (typeof f === "number" && isFinite(f)) ? Math.max(0, Math.min(1, f)) : 0
+        currentName = (current && current.name) ? String(current.name) : "…"
         periodCount = snap && snap.periods ? snap.periods.length : 0
     }
 
     Timer {
         interval: 15000
-        running: true
+        running: root.visible
         repeat: true
         onTriggered: root.refresh()
     }
+
+    onVisibleChanged: if (visible) refresh()
 
     Component.onCompleted: refresh()
     onKindChanged: refresh()
@@ -66,7 +69,7 @@ Item {
         id: nameLab
         visible: root.compact
         anchors.centerIn: parent
-        text: root.currentName
+        text: root.currentName ? i18n(root.currentName) : ""
         font.weight: Font.DemiBold
         color: root.foreground
     }
@@ -101,7 +104,7 @@ Item {
             text: {
                 if (!root.current)
                     return ""
-                return root.current.meaning + " · " + root.current.quality + " · " + root.current.label
+                return i18n(root.current.meaning || "") + " · " + i18n(root.current.quality || "") + " · " + (root.current.label || "")
             }
         }
 
@@ -111,7 +114,7 @@ Item {
             radius: 2
             color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.15)
             Rectangle {
-                width: parent.width * root.frac
+                width: isFinite(parent.width) ? Math.max(0, parent.width) * root.frac : 0
                 height: parent.height
                 radius: 2
                 color: root.accent
@@ -126,9 +129,9 @@ Item {
             text: {
                 if (!root.day)
                     return ""
-                var s = i18n("Sunrise %1 · Sunset %2", root.day.sunriseLabel, root.day.sunsetLabel)
+                var s = i18n("Sunrise %1 · Sunset %2", root.day.sunriseLabel || "--:--", root.day.sunsetLabel || "--:--")
                 if (root.day.dayLord)
-                    s += i18n(" · Day lord %1", root.day.dayLord)
+                    s += i18n(" · Day lord %1", i18n(String(root.day.dayLord)))
                 return s
             }
         }
@@ -153,7 +156,7 @@ Item {
                         required property int index
                         width: rows.width
                         readonly property var p: root.periodAt(index)
-                        readonly property bool here: root.current && p && p.index === root.current.index
+                        readonly property bool here: !!(root.current && p && p.index === root.current.index)
 
                         PlasmaComponents.Label {
                             text: p ? String(p.index) : ""
@@ -162,14 +165,14 @@ Item {
                             font.weight: here ? Font.DemiBold : Font.Normal
                         }
                         PlasmaComponents.Label {
-                            text: p ? p.name : ""
+                            text: p ? i18n(p.name || "") : ""
                             Layout.fillWidth: true
                             elide: Text.ElideRight
                             color: here ? root.accent : root.foreground
                             font.weight: here ? Font.DemiBold : Font.Normal
                         }
                         PlasmaComponents.Label {
-                            text: p ? p.quality : ""
+                            text: p ? i18n(p.quality || "") : ""
                             Layout.preferredWidth: Kirigami.Units.gridUnit * 6
                             elide: Text.ElideRight
                             color: p && root.isHarsh(p.quality) ? root.bad : (here ? root.accent : root.muted)

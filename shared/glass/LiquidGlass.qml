@@ -62,6 +62,25 @@ Item {
 
     property vector4d overlayDarken: Qt.vector4d(0, 0, 0, 0)
 
+    // Sanitized copies for shader uniforms / geometry: NaN or extreme
+    // values (bad config, zero-size layout) must not reach the shader
+    // (asin(sin/IOR) and pow(..., 1/roundness) go NaN for IOR < 1 or
+    // roundness <= 0) or textureSize.
+    function _clamp(v, lo, hi, fallback) {
+        return (typeof v === "number" && isFinite(v))
+            ? Math.max(lo, Math.min(hi, v)) : fallback
+    }
+    readonly property real _radius: _clamp(radius, 0, 10000, 100)
+    readonly property real _roundness: _clamp(roundness, 1, 16, 7.5)
+    readonly property real _refractThickness: _clamp(refractThickness, 0, 512, 35)
+    readonly property real _refractIOR: _clamp(refractIOR, 1, 4, 1.7)
+    readonly property real _refractScale: _clamp(refractScale, 0, 1000, 65)
+    readonly property real _tintAlpha: _clamp(tintAlpha, 0, 1, 0.10)
+    readonly property real _chromaStrength: _clamp(chromaStrength, 0, 1, 0.30)
+    readonly property real _specStrength: _clamp(specStrength, 0, 1, 0.70)
+    readonly property real _blurRadius: _clamp(blurRadius, 0, 1000, 0)
+    readonly property real _fallbackOpacity: _clamp(fallbackOpacity, 0, 1, 0.55)
+
     readonly property var wallpaperItem: {
         const c = Plasmoid.containment
         if (!c) return null
@@ -82,13 +101,13 @@ Item {
     // wrapper has no size yet (e.g. a Loader still resolving). Drilling
     // past a sized parent caused us to land on hidden iChannel Images
     // inside shader-wallpaper plugins (online.knowmad.shaderwallpaper).
-    function findRenderableSource(node) {
-        if (!node) return null
-        if (isLoader(node)) return findRenderableSource(node.item)
+    function findRenderableSource(node, depth) {
+        if (!node || (depth || 0) > 32) return null
+        if (isLoader(node)) return findRenderableSource(node.item, (depth || 0) + 1)
         if (node.width > 0 && node.height > 0) return node
         if (node.children && node.children.length > 0) {
             for (var i = 0; i < node.children.length; i++) {
-                const inner = findRenderableSource(node.children[i])
+                const inner = findRenderableSource(node.children[i], (depth || 0) + 1)
                 if (inner) return inner
             }
         }
@@ -100,6 +119,7 @@ Item {
     function updateGeometry() {
         if (!wallpaperItem) return
         const p = glass.mapToItem(wallpaperItem, 0, 0)
+        if (!p || !isFinite(p.x) || !isFinite(p.y)) return
         let moved = false
         if (p.x !== _offX) { _offX = p.x; moved = true }
         if (p.y !== _offY) { _offY = p.y; moved = true }
@@ -126,8 +146,8 @@ Item {
         propagateComposedEvents: true
 
         onPositionChanged: (mouse) => {
-            glass._mouseU = mouse.x / Math.max(1, glass.width)
-            glass._mouseV = mouse.y / Math.max(1, glass.height)
+            glass._mouseU = Math.max(0, Math.min(1, mouse.x / glass._widgetW))
+            glass._mouseV = Math.max(0, Math.min(1, mouse.y / glass._widgetH))
             glass._mouseFade = 1
         }
         onEntered: glass._mouseFade = 1
@@ -192,7 +212,7 @@ Item {
     // inert and the glass shader samples wallpaperTex directly with
     // the standard uvOffset/uvScale.
 
-    readonly property bool _blurActive: !glass.solidMode && glass.blurRadius > 0 && glass.active
+    readonly property bool _blurActive: !glass.solidMode && glass._blurRadius > 0 && glass.active
 
     // Dual Kawase: number of downsample iterations (each doubles blur reach).
     // radius ~2→1, ~4→2, ~8→3, ~16→4, ~32→5, ~64→6, ~100→6.
@@ -207,7 +227,7 @@ Item {
     readonly property int _maxBlurIters: glass.realtimeRefraction ? 4 : 6
     readonly property int _blurIters: {
         if (!_blurActive) return 0;
-        var r = glass.blurRadius;
+        var r = glass._blurRadius;
         var iters;
         if (r <= 2) iters = 1;
         else if (r <= 4) iters = 2;
@@ -227,8 +247,8 @@ Item {
                       glass.height / glass.wallpaperItem.height)
         : Qt.vector2d(1, 1)
 
-    readonly property real _widgetW: Math.max(1, glass.width)
-    readonly property real _widgetH: Math.max(1, glass.height)
+    readonly property real _widgetW: (isFinite(glass.width) && glass.width > 0) ? Math.max(1, glass.width) : 1
+    readonly property real _widgetH: (isFinite(glass.height) && glass.height > 0) ? Math.max(1, glass.height) : 1
 
     ShaderEffect {
         id: cropPass
@@ -441,7 +461,7 @@ Item {
         id: up1Tex; anchors.fill: parent; opacity: 0
         sourceItem: glass._blurActive ? up1 : null
         live: glass._blurActive; hideSource: true; smooth: true
-        textureSize: Qt.size(Math.round(glass._widgetW), Math.round(glass._widgetH))
+        textureSize: Qt.size(Math.max(1, Math.round(glass._widgetW)), Math.max(1, Math.round(glass._widgetH)))
     }
 
     // --- Glass shader (refraction + chroma + tint + specular + mask) ---
@@ -454,27 +474,27 @@ Item {
     ShaderEffect {
         id: glassShader
         anchors.fill: parent
-        visible: glass.solidMode || glass.active
+        visible: (glass.solidMode || glass.active) && glass.width > 0 && glass.height > 0
         fragmentShader: Qt.resolvedUrl("shaders/liquidglass.frag.qsb")
 
         property variant backdrop: glass._blurActive ? up1Tex : wallpaperTex
         property size size: Qt.size(glass._widgetW, glass._widgetH)
-        property real radius: glass.radius
-        property real roundness: glass.roundness
-        property real refractThickness: glass.solidMode ? 0.0 : glass.refractThickness
-        property real refractIOR: glass.refractIOR
-        property real refractScale: glass.solidMode ? 0.0 : glass.refractScale
-        property real chromaStrength: glass.solidMode ? 0.0 : glass.chromaStrength
+        property real radius: glass._radius
+        property real roundness: glass._roundness
+        property real refractThickness: glass.solidMode ? 0.0 : glass._refractThickness
+        property real refractIOR: glass._refractIOR
+        property real refractScale: glass.solidMode ? 0.0 : glass._refractScale
+        property real chromaStrength: glass.solidMode ? 0.0 : glass._chromaStrength
         property vector4d tint: glass.solidMode
             ? Qt.vector4d(glass.solidColor.r, glass.solidColor.g, glass.solidColor.b, 1.0)
-            : Qt.vector4d(glass.tint.r, glass.tint.g, glass.tint.b, glass.tintAlpha)
+            : Qt.vector4d(glass.tint.r, glass.tint.g, glass.tint.b, glass._tintAlpha)
         property vector4d tintBottom: glass.solidMode && glass.solidColorBottom.a > 0
             ? Qt.vector4d(glass.solidColorBottom.r, glass.solidColorBottom.g, glass.solidColorBottom.b, 1.0)
             : Qt.vector4d(0, 0, 0, 0)
 
         property vector2d mousePos: Qt.vector2d(glass._mouseU, glass._mouseV)
         property real mouseFade: glass._mouseFade
-        property real specStrength: glass.specEnabled ? glass.specStrength : 0.0
+        property real specStrength: glass.specEnabled ? glass._specStrength : 0.0
         property vector4d overlayDarken: glass.overlayDarken
 
         property vector2d uvOffset: glass._blurActive
@@ -494,7 +514,7 @@ Item {
         anchors.fill: parent
         visible: !glass.solidMode && !glass.active
         color: glass.tint
-        opacity: glass.fallbackOpacity
-        radius: glass.radius
+        opacity: glass._fallbackOpacity
+        radius: glass._radius
     }
 }

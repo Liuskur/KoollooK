@@ -13,10 +13,12 @@
     ],
     "Category": "Utilities",
     "Description": "Live local STT clip: everything you dictate, until you say send clip or delete clip.",
+    "Description[et]": "Elav kohalik STT [Speech-to-Text] klipp: kõik, mida dikteerid, kuni ütled send clip või delete clip.",
     "Icon": "audio-input-microphone",
     "Id": "com.koollook.sttclip",
     "License": "MIT",
     "Name": "Koollook STT Clip",
+    "Name[et]": "Koollook STT [Speech-to-Text] klipp",
     "Version": "0.7.6",
     "Website": "https://github.com/Liuskur/KoollooK"
   },

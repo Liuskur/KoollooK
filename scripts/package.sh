@@ -15,6 +15,7 @@ else
 fi
 
 "$ROOT/scripts/sync-shared.sh"
+python3 "$ROOT/scripts/build-translations.py"
 
 rm -rf "$DIST"
 mkdir -p "$DIST"

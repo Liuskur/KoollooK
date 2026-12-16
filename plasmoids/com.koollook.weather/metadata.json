@@ -13,10 +13,12 @@
     ],
     "Category": "Environment and Weather",
     "Description": "KoollooK weather using the same stations and town search as Plasma Weather Report.",
+    "Description[et]": "KoollooK ilm samade jaamade ja linnaotsinguga nagu Plasma ilmaennustus.",
     "Icon": "weather-clouds",
     "Id": "com.koollook.weather",
     "License": "MIT",
     "Name": "Koollook Weather",
+    "Name[et]": "Koollook Ilm",
     "Version": "0.7.6",
     "Website": "https://github.com/Liuskur/KoollooK"
   },

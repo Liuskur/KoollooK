@@ -18,13 +18,21 @@ PlasmoidItem {
         appearance: Plasmoid.configuration.appearance
     }
     // ── Location / sky (same lat/lon keys as Weather widget) ──────────
-    readonly property real userLat: Plasmoid.configuration.latitude
-    readonly property real userLon: Plasmoid.configuration.longitude
-    readonly property real planetScale: Plasmoid.configuration.planetScale
-    readonly property real bgOpacity: Plasmoid.configuration.bgOpacity
+    // Config is user-editable: clamp on read (ranges match the config
+    // page: planetScale 0.5…3.0, bgOpacity 0…1) and fall back to the
+    // defaults for NaN, so no NaN can reach the astronomy or the canvas.
+    function _clampConfig(value, lo, hi, fallback) {
+        var n = Number(value)
+        return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fallback
+    }
+    readonly property real userLat: _clampConfig(Plasmoid.configuration.latitude, -90, 90, 59.43696)
+    readonly property real userLon: _clampConfig(Plasmoid.configuration.longitude, -180, 180, 24.75353)
+    readonly property real planetScale: _clampConfig(Plasmoid.configuration.planetScale, 0.5, 3.0, 1.8)
+    readonly property real bgOpacity: _clampConfig(Plasmoid.configuration.bgOpacity, 0, 1, 0)
+    readonly property bool showSkyLabels: Plasmoid.configuration.showSkyLabels === true
 
     readonly property string planetNameLang: {
-        var mode = Plasmoid.configuration.planetNameLanguage || "auto"
+        var mode = String(Plasmoid.configuration.planetNameLanguage || "auto")
         if (mode === "system")
             return PlanetNames.systemLanguage()
         if (mode !== "auto" && mode.length)
@@ -51,9 +59,11 @@ PlasmoidItem {
         function onLatitudeChanged() { root.refreshSky() }
         function onLongitudeChanged() { root.refreshSky() }
         function onPlanetScaleChanged() { root.refreshSky() }
+        function onShowSkyLabelsChanged() { root.skyPaintTick++ }
         function onBgOpacityChanged() {
-            if (typeof skyCanvas !== "undefined" && skyCanvas)
-                skyCanvas.requestPaint()
+            // skyCanvas lives inside fullRepresentation and is not in
+            // scope here; the canvas repaints on skyPaintTick changes.
+            root.skyPaintTick++
         }
     }
 
@@ -88,7 +98,10 @@ PlasmoidItem {
     property color tabloidTint: "#000000"
 
     function recomputeObjects() {
-        try { objects = computeObjects() } catch (e) {
+        try {
+            var out = computeObjects()
+            objects = Array.isArray(out) ? out : []
+        } catch (e) {
             console.log("computeObjects failed:", e)
             objects = []
         }
@@ -104,7 +117,8 @@ PlasmoidItem {
     property int skyPaintTick: 0
 
     function setTimeOffsetHours(h) {
-        var v = Math.round(Number(h))
+        var n = Number(h)
+        var v = isFinite(n) ? Math.round(n) : 0
         if (v < -72) v = -72
         if (v > 72) v = 72
         if (timeOffsetHours !== v)
@@ -118,6 +132,179 @@ PlasmoidItem {
     }
 
     onTimeOffsetHoursChanged: skyPaintTick++
+
+    // ── Sky layout: display-only overlap avoidance ────────────────────
+    // Astronomy positions (tx, ty) are never changed. Markers are nudged
+    // (ox, oy) by a deterministic relaxation until their discs keep a
+    // minimum separation, with heavier bodies (Sun > Moon > giants >
+    // small planets) moving least; the Sun does not move at all. Nudges
+    // are capped and kept inside the sky, and paint() marks the true
+    // position with a dot + leader line whenever a body was moved.
+    // [sky-layout-begin]
+    function _skyEffRadius(name, sz) {
+        // The PNG glyphs do not fill their square box (alpha bbox):
+        // Moon ≈97% of the half-box, Saturn's rings ≈95% wide, Jupiter
+        // ≈79%, Sun and the small planets ≈71%. Separating by the
+        // effective radius avoids pushing bodies further than needed.
+        var f = 0.71
+        if (name === "Moon") f = 0.97
+        else if (name === "Saturn") f = 0.95
+        else if (name === "Jupiter") f = 0.79
+        return Math.max(2, sz * f)
+    }
+
+    function _skyMass(name) {
+        if (name === "Sun") return 0        // anchored
+        if (name === "Moon") return 4
+        if (name === "Jupiter" || name === "Saturn") return 2
+        if (name === "Venus" || name === "Mars") return 1.5
+        return 1
+    }
+
+    function layoutSkyBodies(items, W, hy, R) {
+        var maxDisp = Math.max(36, R * 0.45)
+        var xLo = 10
+        var xHi = Math.max(xLo, W - 10)
+
+        function clampItem(it) {
+            var yLo = Math.max(8, Math.min(it.sz + 2, 26))
+            var yHi = Math.max(yLo, hy - 6)
+            it.ox = Math.max(xLo, Math.min(xHi, it.ox))
+            it.oy = Math.max(yLo, Math.min(yHi, it.oy))
+            var cap = it.mass === 0 ? 0 : maxDisp
+            var dx = it.ox - it.tx
+            var dy = it.oy - it.ty
+            var d = Math.sqrt(dx * dx + dy * dy)
+            if (d > cap && d > 0) {
+                it.ox = it.tx + dx / d * cap
+                it.oy = it.ty + dy / d * cap
+            }
+        }
+
+        var i, j, it
+        for (i = 0; i < items.length; i++) {
+            it = items[i]
+            it.ox = it.tx
+            it.oy = it.ty
+            clampItem(it)
+        }
+
+        for (var iter = 0; iter < 80; iter++) {
+            var moved = false
+            for (i = 0; i < items.length; i++) {
+                for (j = i + 1; j < items.length; j++) {
+                    var a = items[i]
+                    var b = items[j]
+                    var want = Math.max(18, a.effR + b.effR + 3)
+                    var dx = b.ox - a.ox
+                    var dy = b.oy - a.oy
+                    var dist = Math.sqrt(dx * dx + dy * dy)
+                    if (dist >= want)
+                        continue
+                    var ux, uy
+                    if (dist < 0.01) {
+                        // Coincident: separate along a deterministic
+                        // direction (golden angle) so frames don't jitter.
+                        var ang = (i * 7 + j * 13 + 1) * 2.399963
+                        ux = Math.cos(ang)
+                        uy = Math.sin(ang) * 0.6
+                        var ul = Math.sqrt(ux * ux + uy * uy)
+                        ux /= ul
+                        uy /= ul
+                        dist = 0
+                    } else {
+                        ux = dx / dist
+                        uy = dy / dist
+                    }
+                    var wa = a.mass === 0 ? 0 : 1 / a.mass
+                    var wb = b.mass === 0 ? 0 : 1 / b.mass
+                    if (wa + wb === 0)
+                        continue
+                    var push = (want - dist) * 0.85
+                    a.ox -= ux * push * wa / (wa + wb)
+                    a.oy -= uy * push * wa / (wa + wb)
+                    b.ox += ux * push * wb / (wa + wb)
+                    b.oy += uy * push * wb / (wa + wb)
+                    clampItem(a)
+                    clampItem(b)
+                    if (want - dist > 0.05)
+                        moved = true
+                }
+            }
+            if (!moved)
+                break
+        }
+        return items
+    }
+
+    // Pick a label box beside each (already nudged) marker: the first
+    // candidate direction with the least overlap against other labels,
+    // marker discs, the sky bounds and any avoid-boxes (the clock).
+    function placeSkyLabels(items, W, hy, fontPx, measure, avoid) {
+        var placed = []
+        var i, k
+        if (avoid) {
+            for (i = 0; i < avoid.length; i++)
+                placed.push(avoid[i])
+        }
+        for (i = 0; i < items.length; i++) {
+            var it = items[i]
+            it.showLabel = false
+            if (!it.label || !it.label.length)
+                continue
+            var w = Math.ceil(measure(it.label)) + 8
+            var h = fontPx + 5
+            var gap = it.effR + 4
+            var cand = [
+                [0, -(gap + h / 2)], [0, gap + h / 2],
+                [gap + w / 2, 0], [-(gap + w / 2), 0],
+                [gap * 0.72 + w / 2, -(gap * 0.72 + h / 2)],
+                [-(gap * 0.72 + w / 2), -(gap * 0.72 + h / 2)],
+                [gap * 0.72 + w / 2, gap * 0.72 + h / 2],
+                [-(gap * 0.72 + w / 2), gap * 0.72 + h / 2]
+            ]
+            var best = null
+            var bestScore = Infinity
+            for (k = 0; k < cand.length; k++) {
+                var bx = it.ox + cand[k][0] - w / 2
+                var by = it.oy + cand[k][1] - h / 2
+                var score = k * 0.1
+                if (bx < 2) score += (2 - bx) * 10
+                if (bx + w > W - 2) score += (bx + w - (W - 2)) * 10
+                if (by < 2) score += (2 - by) * 10
+                if (by + h > hy + 10) score += (by + h - (hy + 10)) * 10
+                var q
+                for (q = 0; q < placed.length; q++) {
+                    var p = placed[q]
+                    var oxv = Math.min(bx + w, p.x + p.w) - Math.max(bx, p.x)
+                    var oyv = Math.min(by + h, p.y + p.h) - Math.max(by, p.y)
+                    if (oxv > 0 && oyv > 0)
+                        score += oxv * oyv * 3
+                }
+                for (q = 0; q < items.length; q++) {
+                    var m = items[q]
+                    var nx = Math.max(bx, Math.min(bx + w, m.ox))
+                    var ny = Math.max(by, Math.min(by + h, m.oy))
+                    var dd = Math.sqrt((m.ox - nx) * (m.ox - nx)
+                                       + (m.oy - ny) * (m.oy - ny))
+                    if (dd < m.effR)
+                        score += (m.effR - dd) * 20
+                }
+                if (score < bestScore) {
+                    bestScore = score
+                    best = { x: bx, y: by }
+                }
+            }
+            it.labelX = Math.max(2, Math.min(Math.max(2, W - 2 - w), best.x))
+            it.labelY = Math.max(2, best.y)
+            it.labelW = w
+            it.labelH = h
+            it.showLabel = true
+            placed.push({ x: it.labelX, y: it.labelY, w: w, h: h })
+        }
+        return items
+    }
+    // [sky-layout-end]
 
     fullRepresentation: Item {
         id: full
@@ -237,7 +424,7 @@ PlasmoidItem {
                         ctx.fill()
                     }
 
-                    if (W < 40 || H < 40) return
+                    if (!isFinite(W) || !isFinite(H) || W < 40 || H < 40) return
 
                     // Horizon sits just above the time scrubber / tabloid strip
                     var stripTop = scrubBar.y
@@ -245,6 +432,8 @@ PlasmoidItem {
                         stripTop = infoPanel.y
                     if (!(stripTop > 0 && stripTop < H))
                         stripTop = H - infoPanel.height - 30
+                    if (!(stripTop > 40))
+                        return
 
                     var cx = W / 2
                     // Horizon above scrubber/tabloids; peak sized so Sun top edge meets canvas top
@@ -308,13 +497,16 @@ PlasmoidItem {
                     ctx.stroke()
 
                     // Arc lanes: Sun at max height, planets lower, Moon between them
-                    var bodies = root.objects.slice()
+                    var bodies = Array.isArray(root.objects) ? root.objects.slice() : []
                     var maxPlanetAlt = 0
                     for (var j = 0; j < bodies.length; j++) {
+                        if (!bodies[j] || typeof bodies[j] !== "object")
+                            continue
                         var bn = bodies[j].name
-                        if (bn !== "Sun" && bn !== "Moon")
+                        if (bn !== "Sun" && bn !== "Moon" && isFinite(bodies[j].maxAlt))
                             maxPlanetAlt = Math.max(maxPlanetAlt, bodies[j].maxAlt)
                     }
+                    maxPlanetAlt = Math.max(0, Math.min(90, maxPlanetAlt))
                     if (maxPlanetAlt < 5)
                         maxPlanetAlt = 5
                     var sunDisplayAlt = 90
@@ -325,7 +517,10 @@ PlasmoidItem {
                     var drawn = []
                     for (var i = 0; i < bodies.length; i++) {
                         var o = bodies[i]
-                        var pathAlt = o.maxAlt
+                        if (!o || typeof o !== "object" || typeof o.name !== "string")
+                            continue
+                        var pathAlt = isFinite(o.maxAlt)
+                            ? Math.max(5, Math.min(90, o.maxAlt)) : 10
                         if (o.name === "Sun")
                             pathAlt = sunDisplayAlt
                         else if (o.name === "Moon")
@@ -339,8 +534,10 @@ PlasmoidItem {
                         ctx.lineWidth = 1
                         ctx.stroke()
 
-                        // Night cycle: body fully off the sky (no horizon stick / ghost dots)
-                        if (!o.aboveHorizon || o.frac < 0 || o.frac > 1)
+                        // Night cycle: body fully off the sky (no horizon stick / ghost dots).
+                        // A NaN frac must not slip through the range check
+                        // into NaN canvas coordinates.
+                        if (!o.aboveHorizon || !isFinite(o.frac) || o.frac < 0 || o.frac > 1)
                             continue
 
                         var riseAngle  = Math.PI / 2 + altRad
@@ -350,21 +547,58 @@ PlasmoidItem {
                         var ox = cx + R * Math.cos(angle)
                         var oy = acy - R * Math.sin(angle)
                         var sz = o.size * bodyScale
+                        if (!isFinite(ox) || !isFinite(oy) || !isFinite(sz) || sz <= 0)
+                            continue
+                        // planetScale is honoured, but a disc may not
+                        // swallow the whole sky at extreme settings.
+                        sz = Math.min(sz, Math.max(12, R * 0.6))
                         // Lateral pad only; Sun may sit with top edge on canvas top (y≈0)
-                        var edgePad = sz + 2
+                        var edgePad = Math.min(sz + 2, W / 2)
                         if (ox < edgePad) ox = edgePad
                         if (ox > W - edgePad) ox = W - edgePad
                         if (o.name !== "Sun") {
-                            if (oy < edgePad) oy = edgePad
+                            var topPad = Math.min(sz + 2, Math.max(8, hy * 0.5))
+                            if (oy < topPad) oy = topPad
                         } else {
                             // Keep exact peak geometry: center at sunPeakY when high
                             if (oy < sunSz) oy = sunSz
                         }
                         if (oy > hy - 2) oy = hy - 2
                         drawn.push({
-                            o: o, ox: ox, oy: oy, sz: sz,
+                            o: o, tx: ox, ty: oy, ox: ox, oy: oy, sz: sz,
+                            effR: root._skyEffRadius(o.name, sz),
+                            mass: root._skyMass(o.name),
+                            label: (root.showSkyLabels && o.name !== "Sun") ? root.bodyLabel(o.name) : "",
                             above: true, pathAlt: pathAlt
                         })
+                    }
+
+                    // Display-only separation: true positions (tx, ty)
+                    // stay put; markers/labels move around them.
+                    root.layoutSkyBodies(drawn, W, hy, R)
+                    var labelFont = Math.max(10, Math.min(12, Math.round(R * 0.085)))
+                    ctx.font = "600 " + labelFont + "px sans-serif"
+                    root.placeSkyLabels(drawn, W, hy, labelFont,
+                        function(t) { return ctx.measureText(t).width },
+                        W > 300 ? [{ x: W - 116, y: 6, w: 110, h: 42 }] : [])
+
+                    // True-position dot + leader for every nudged body.
+                    for (var li = 0; li < drawn.length; li++) {
+                        var ld = drawn[li]
+                        var ldx = ld.ox - ld.tx
+                        var ldy = ld.oy - ld.ty
+                        if (ldx * ldx + ldy * ldy <= 36)
+                            continue
+                        ctx.beginPath()
+                        ctx.moveTo(ld.tx, ld.ty)
+                        ctx.lineTo(ld.ox, ld.oy)
+                        ctx.strokeStyle = "rgba(255,255,255,0.35)"
+                        ctx.lineWidth = 1
+                        ctx.stroke()
+                        ctx.beginPath()
+                        ctx.arc(ld.tx, ld.ty, 2.2, 0, Math.PI * 2)
+                        ctx.fillStyle = "rgba(255,255,255,0.85)"
+                        ctx.fill()
                     }
 
                     drawn.sort(function(a, b) { return b.sz - a.sz })
@@ -376,10 +610,18 @@ PlasmoidItem {
                         var oy2 = d.oy
                         var sz2 = d.sz
 
-                        if (o2.mode === "image") {
-                            var src = (o2.images && o2.images.length > 0)
-                                ? iconUrl(o2.images[o2.imageIndex || 0])
-                                : iconUrl(o2.image)
+                        var imgName = ""
+                        if (o2.images && o2.images.length > 0) {
+                            var imgIdx = isFinite(o2.imageIndex)
+                                ? Math.max(0, Math.min(o2.images.length - 1,
+                                                       Math.round(o2.imageIndex)))
+                                : 0
+                            imgName = o2.images[imgIdx] || ""
+                        } else if (typeof o2.image === "string") {
+                            imgName = o2.image
+                        }
+                        if (o2.mode === "image" && imgName.length) {
+                            var src = iconUrl(imgName)
                             // Draw full PNG with its own alpha — no circular clip
                             function paintBody(alpha) {
                                 ctx.save()
@@ -464,6 +706,27 @@ PlasmoidItem {
                         }
                     }
 
+                    // Name labels on top of the discs, on a faint pill so
+                    // they stay readable over glass and bright bodies.
+                    ctx.font = "600 " + labelFont + "px sans-serif"
+                    ctx.textAlign = "center"
+                    ctx.textBaseline = "middle"
+                    for (var ki = 0; ki < drawn.length; ki++) {
+                        var kd = drawn[ki]
+                        if (!kd.showLabel)
+                            continue
+                        ctx.beginPath()
+                        if (typeof ctx.roundRect === "function")
+                            ctx.roundRect(kd.labelX, kd.labelY, kd.labelW, kd.labelH, kd.labelH / 2)
+                        else
+                            ctx.rect(kd.labelX, kd.labelY, kd.labelW, kd.labelH)
+                        ctx.fillStyle = "rgba(10,14,24,0.38)"
+                        ctx.fill()
+                        ctx.fillStyle = "rgba(255,255,255,0.94)"
+                        ctx.fillText(kd.label, kd.labelX + kd.labelW / 2,
+                                     kd.labelY + kd.labelH / 2 + 0.5)
+                    }
+
                     ctx.restore()
                     // No below-horizon fill — glass continues uninterrupted into tabloid strip
                 }
@@ -507,7 +770,8 @@ PlasmoidItem {
                 property int hours: root.timeOffsetHours
 
                 function applyHours(h) {
-                    var v = Math.round(h)
+                    var n = Number(h)
+                    var v = isFinite(n) ? Math.round(n) : 0
                     if (v < -72) v = -72
                     if (v > 72) v = 72
                     root.setTimeOffsetHours(v)
@@ -551,8 +815,8 @@ PlasmoidItem {
                     radius: 6
                     anchors.verticalCenter: parent.verticalCenter
                     x: {
-                        var t = (scrubBar.hours + 72) / 144
-                        return t * (scrubBar.width - width)
+                        var t = Math.max(0, Math.min(1, (scrubBar.hours + 72) / 144))
+                        return t * Math.max(0, scrubBar.width - width)
                     }
                     color: Qt.rgba(1, 1, 1, scrubBar.hovered ? 0.45 : 0.28)
                     border.color: Qt.rgba(1, 1, 1, 0.35)
@@ -590,12 +854,17 @@ PlasmoidItem {
                             wheel.accepted = false
                             return
                         }
+                        if (!isFinite(dy)) {
+                            wheel.accepted = false
+                            return
+                        }
                         // Scroll up / finger up → later time (+h); down → earlier (−h)
                         var steps = dy > 0 ? 1 : -1
                         if (Math.abs(dy) >= 120)
                             steps = Math.round(dy / 120)
                         if (steps === 0)
                             steps = dy > 0 ? 1 : -1
+                        steps = Math.max(-24, Math.min(24, steps))
                         scrubBar.nudgeHours(steps)
                         wheel.accepted = true
                     }
@@ -615,18 +884,22 @@ PlasmoidItem {
                         var dy = event.angleDelta.y
                         if (dy === 0)
                             dy = event.pixelDelta.y
-                        if (dy === 0)
+                        if (!isFinite(dy) || dy === 0)
                             return
-                        // Accumulate fractional touchpad motion into 1 h steps
+                        if (!isFinite(scrubWheel._accum))
+                            scrubWheel._accum = 0
+                        // Accumulate fractional touchpad motion into 1 h
+                        // steps, then apply them in ONE recompute — a fast
+                        // flick used to trigger an astronomy recompute
+                        // (and repaint) per hour stepped.
                         scrubWheel._accum += dy
                         var stepUnit = event.pixelDelta.y !== 0 ? 40 : 120
-                        while (scrubWheel._accum >= stepUnit) {
-                            scrubBar.nudgeHours(1)
-                            scrubWheel._accum -= stepUnit
-                        }
-                        while (scrubWheel._accum <= -stepUnit) {
-                            scrubBar.nudgeHours(-1)
-                            scrubWheel._accum += stepUnit
+                        var steps = scrubWheel._accum >= 0
+                            ? Math.floor(scrubWheel._accum / stepUnit)
+                            : Math.ceil(scrubWheel._accum / stepUnit)
+                        if (steps !== 0) {
+                            scrubWheel._accum -= steps * stepUnit
+                            scrubBar.nudgeHours(Math.max(-144, Math.min(144, steps)))
                         }
                         event.accepted = true
                     }
@@ -670,8 +943,10 @@ PlasmoidItem {
 
                 // Always show all body tabloids (day and night); times reorder by cycle
                 property var skyObjects: root.objects
-                // Layout: equal gaps, equal side margins, never overflow right edge.
-                // Ideal gap 5px — if sparse, shrink every gap by the same amount first.
+                // Layout: equal gaps, equal side margins, never overflow
+                // right edge. Cards shrink to fit; the gap keeps a sane
+                // minimum instead of collapsing to 0 (cards touching)
+                // while cards stay at their ideal width.
                 readonly property int tabloidMinSide: 16
                 readonly property int tabloidIdealGap: 5
                 readonly property int tabloidIdealCardW: 112
@@ -680,31 +955,25 @@ PlasmoidItem {
                 readonly property int tabloidGap: {
                     var n = tabloidCount
                     var W = width
-                    if (n <= 1 || W <= 0)
+                    if (n <= 1 || !isFinite(W) || W <= 0)
                         return 0
                     var maxInner = Math.max(0, W - 2 * tabloidMinSide)
-                    var cardW = tabloidIdealCardW
-                    var gap = tabloidIdealGap
-                    var need = n * cardW + (n - 1) * gap
-                    if (need > maxInner)
-                        gap = Math.max(0, Math.floor((maxInner - n * cardW) / (n - 1)))
-                    return gap
+                    var need = n * tabloidIdealCardW + (n - 1) * tabloidIdealGap
+                    if (need <= maxInner)
+                        return tabloidIdealGap
+                    return W < 360 ? 3 : 4
                 }
 
                 readonly property int tabloidCardW: {
                     var n = tabloidCount
                     var W = width
-                    if (n <= 0 || W <= 0)
+                    if (n <= 0 || !isFinite(W) || W <= 0)
                         return tabloidIdealCardW
                     var maxInner = Math.max(0, W - 2 * tabloidMinSide)
-                    var gap = tabloidGap
-                    var cardW = tabloidIdealCardW
                     if (n === 1)
-                        return Math.min(cardW, maxInner)
-                    var need = n * cardW + (n - 1) * gap
-                    if (need > maxInner)
-                        cardW = Math.max(36, Math.floor((maxInner - (n - 1) * gap) / n))
-                    return cardW
+                        return Math.max(20, Math.min(tabloidIdealCardW, maxInner))
+                    var cardW = Math.floor((maxInner - (n - 1) * tabloidGap) / n)
+                    return Math.max(20, Math.min(tabloidIdealCardW, cardW))
                 }
 
                 readonly property int tabloidRowW: {
@@ -734,9 +1003,10 @@ PlasmoidItem {
                             height: 92
                             // Day: rise (orange) then set (blue)
                             // Night: last set (blue) then next rise (orange)
-                            readonly property bool night: modelData.aboveHorizon === false
-                            readonly property var topTime: night ? modelData.setTime : modelData.riseTime
-                            readonly property var botTime: night ? modelData.riseTime : modelData.setTime
+                            readonly property var body: modelData ? modelData : ({})
+                            readonly property bool night: body.aboveHorizon === false
+                            readonly property var topTime: night ? body.setTime : body.riseTime
+                            readonly property var botTime: night ? body.riseTime : body.setTime
                             readonly property color topColor: night ? "#7ec8ff" : "#ffc864"
                             readonly property color botColor: night ? "#ffc864" : "#7ec8ff"
 
@@ -751,34 +1021,36 @@ PlasmoidItem {
 
                             Column {
                                 anchors.centerIn: parent
-                                spacing: 4
-                                width: parent.width - 8
+                                spacing: infoPanel.tabloidCardW < 36 ? 2 : 4
+                                width: Math.max(0, parent.width - 8)
 
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     width: parent.width
                                     horizontalAlignment: Text.AlignHCenter
                                     elide: Text.ElideRight
-                                    text: root.bodyLabel(modelData.name)
+                                    text: root.bodyLabel(body.name || "")
                                     color: night ? "#c8d0d8" : "#f2ffffff"
-                                    font.pixelSize: Math.max(12, Math.min(18, infoPanel.tabloidCardW * 0.16))
+                                    font.pixelSize: Math.max(10, Math.min(15, infoPanel.tabloidCardW * 0.26))
                                     font.bold: true
                                 }
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     width: parent.width
                                     horizontalAlignment: Text.AlignHCenter
+                                    elide: Text.ElideRight
                                     text: topTime ? formatTime(topTime) : "--:--"
                                     color: topColor
-                                    font.pixelSize: Math.max(11, Math.min(16, infoPanel.tabloidCardW * 0.14))
+                                    font.pixelSize: Math.max(9, Math.min(13, infoPanel.tabloidCardW * 0.24))
                                 }
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     width: parent.width
                                     horizontalAlignment: Text.AlignHCenter
+                                    elide: Text.ElideRight
                                     text: botTime ? formatTime(botTime) : "--:--"
                                     color: botColor
-                                    font.pixelSize: Math.max(11, Math.min(16, infoPanel.tabloidCardW * 0.14))
+                                    font.pixelSize: Math.max(9, Math.min(13, infoPanel.tabloidCardW * 0.24))
                                 }
                             }
                         }
@@ -792,11 +1064,20 @@ PlasmoidItem {
 
     function computeObjects() {
         var date = new Date(new Date().getTime() + root.timeOffsetHours * 3600000)
+        if (isNaN(date.getTime()))
+            date = new Date()
+        var observer
         try {
-            var observer = new Astronomy.Observer(userLat, userLon, 0)
+            observer = new Astronomy.Observer(userLat, userLon, 0)
         } catch (e) {
             console.log("Astronomy not available:", e)
             return []
+        }
+
+        // SearchRiseSet/SearchHourAngle may return null (polar day/night,
+        // body never rises) or an invalid date; normalise both to null.
+        function validTime(t) {
+            return (t && t.date && isFinite(t.date.getTime())) ? t : null
         }
 
         var bodyNames = ["Sun","Moon","Mercury","Venus","Mars","Jupiter","Saturn","Uranus","Neptune"]
@@ -804,119 +1085,143 @@ PlasmoidItem {
 
         for (var i = 0; i < bodyNames.length; i++) {
             var name = bodyNames[i]
-            var body = Astronomy.Body[name]
-            var cfg  = iconConfig[name] || { mode: "color", color: "#ffffff", halo: "#33ffffff", size: 7 }
+            // One body failing (missing from the library, polar geometry,
+            // …) must not blank the whole sky.
+            try {
+                var body = Astronomy.Body ? Astronomy.Body[name] : undefined
+                if (body === undefined || body === null)
+                    continue
+                var cfg  = iconConfig[name] || { mode: "color", color: "#ffffff", halo: "#33ffffff", size: 7 }
 
-            var eq  = Astronomy.Equator(body, date, observer, true, true)
-            var hor = Astronomy.Horizon(date, observer, eq.ra, eq.dec, "normal")
-            var alt = hor.altitude
-            var aboveHorizon = alt >= 0
+                var eq  = Astronomy.Equator(body, date, observer, true, true)
+                if (!eq || !isFinite(eq.ra) || !isFinite(eq.dec))
+                    continue
+                var hor = Astronomy.Horizon(date, observer, eq.ra, eq.dec, "normal")
+                var alt = hor ? hor.altitude : NaN
+                if (!isFinite(alt))
+                    continue
+                var aboveHorizon = alt >= 0
 
-            // Times for tabloids + arc frac:
-            // Day:  riseTime = last rise, setTime = next set
-            // Night: riseTime = next rise, setTime = last set  (UI swaps order + colors)
-            var rise = null
-            var set  = null
-            var frac = 0
+                // Times for tabloids + arc frac:
+                // Day:  riseTime = last rise, setTime = next set
+                // Night: riseTime = next rise, setTime = last set  (UI swaps order + colors)
+                var rise = null
+                var set  = null
+                var frac = 0
 
-            if (aboveHorizon) {
-                rise = Astronomy.SearchRiseSet(body, observer, +1, date, -1)
-                set  = Astronomy.SearchRiseSet(body, observer, -1, date, +1)
-                if (rise && set) {
-                    var span = set.date.getTime() - rise.date.getTime()
-                    frac = span > 0
-                        ? (date.getTime() - rise.date.getTime()) / span
-                        : 0.5
+                if (aboveHorizon) {
+                    rise = validTime(Astronomy.SearchRiseSet(body, observer, +1, date, -1))
+                    set  = validTime(Astronomy.SearchRiseSet(body, observer, -1, date, +1))
+                    if (rise && set) {
+                        var span = set.date.getTime() - rise.date.getTime()
+                        frac = span > 0
+                            ? (date.getTime() - rise.date.getTime()) / span
+                            : 0.5
+                    } else {
+                        frac = 0.5
+                    }
                 } else {
-                    frac = 0.5
-                }
-            } else {
-                var lastSet  = Astronomy.SearchRiseSet(body, observer, -1, date, -1)
-                var nextRise = Astronomy.SearchRiseSet(body, observer, +1, date, +1)
-                set  = lastSet
-                rise = nextRise
-                // Frac outside [0,1] so paint skips the body (true night)
-                if (lastSet) {
-                    var prevRise = Astronomy.SearchRiseSet(body, observer, +1, lastSet.date, -1)
-                    if (prevRise && lastSet) {
-                        var daySpan = lastSet.date.getTime() - prevRise.date.getTime()
-                        frac = daySpan > 0
-                            ? (date.getTime() - prevRise.date.getTime()) / daySpan
-                            : 1.5
+                    var lastSet  = validTime(Astronomy.SearchRiseSet(body, observer, -1, date, -1))
+                    var nextRise = validTime(Astronomy.SearchRiseSet(body, observer, +1, date, +1))
+                    set  = lastSet
+                    rise = nextRise
+                    // Frac outside [0,1] so paint skips the body (true night)
+                    if (lastSet) {
+                        var prevRise = validTime(Astronomy.SearchRiseSet(body, observer, +1, lastSet.date, -1))
+                        if (prevRise) {
+                            var daySpan = lastSet.date.getTime() - prevRise.date.getTime()
+                            frac = daySpan > 0
+                                ? (date.getTime() - prevRise.date.getTime()) / daySpan
+                                : 1.5
+                        } else {
+                            frac = 1.5
+                        }
+                    } else if (nextRise) {
+                        frac = -0.5
                     } else {
                         frac = 1.5
                     }
-                } else if (nextRise) {
-                    frac = -0.5
-                } else {
-                    frac = 1.5
                 }
-            }
+                if (!isFinite(frac))
+                    frac = aboveHorizon ? 0.5 : 1.5
+                frac = Math.max(-1, Math.min(2, frac))
 
-            var transit = Astronomy.SearchHourAngle(body, observer, 0, date, +1)
-            var maxAlt  = (transit && transit.hor) ? transit.hor.altitude : Math.max(alt, 10)
-            maxAlt = Math.max(5, Math.min(90, maxAlt))
+                var transit = Astronomy.SearchHourAngle(body, observer, 0, date, +1)
+                var maxAlt  = (transit && transit.hor && isFinite(transit.hor.altitude))
+                    ? transit.hor.altitude : Math.max(alt, 10)
+                maxAlt = Math.max(5, Math.min(90, maxAlt))
 
-            var moonImageIndex = 0
-            if (name === "Moon") {
-                var phase = Astronomy.MoonPhase(date)
-                var phaseMap = [4, 3, 2, 1, 0, 7, 6, 5]
-                moonImageIndex = phaseMap[Math.floor(phase / 45) % 8]
-            }
-
-            var saturnImageIndex = 4
-            var saturnFlip = false
-            if (name === "Saturn") {
-                var illum = Astronomy.Illumination(body, date)
-                var tilt = illum.ring_tilt || 0
-                saturnFlip = tilt > 0
-                saturnImageIndex = 4 - Math.min(4, Math.floor(Math.abs(tilt) / 6))
-            }
-
-            var jupiterImageIndex = 0
-            var jupiterFlip = false
-            if (name === "Jupiter") {
-                var periodMs = 9.925 * 3600000
-                var epochOffset = 9.5
-                var epoch = new Date("2000-01-01T12:00:00Z").getTime() + epochOffset * 3600000
-                var elapsed = date.getTime() - epoch
-                var cml = ((-(elapsed % periodMs) / periodMs * 360) + 360) % 360
-                var grsDist = Math.min(cml, 360 - cml)
-                var pos = grsDist / 180
-                if (pos < 0.5) {
-                    var spotPos = pos * 2
-                    var step = Math.floor(spotPos * 4)
-                    jupiterImageIndex = 4 - step
-                    jupiterFlip = cml > 180
+                var moonImageIndex = 0
+                if (name === "Moon") {
+                    var phase = Astronomy.MoonPhase(date)
+                    var phaseMap = [4, 3, 2, 1, 0, 7, 6, 5]
+                    if (isFinite(phase)) {
+                        var phaseIdx = Math.floor(phase / 45) % 8
+                        moonImageIndex = phaseMap[(phaseIdx + 8) % 8]
+                    }
                 }
-            }
 
-            result.push({
-                name: name,
-                maxAlt: maxAlt,
-                aboveHorizon: aboveHorizon,
-                riseTime: rise ? rise.date : null,
-                setTime:  set  ? set.date  : null,
-                frac: frac,
-                mode: cfg.mode,
-                size: cfg.size * root.planetScale,
-                color: cfg.color  || "#ffffff",
-                halo:  cfg.halo   || "#33ffffff",
-                image: cfg.image  || (cfg.images ? cfg.images[0] : ""),
-                images: cfg.images || null,
-                imageIndex: name === "Moon"    ? moonImageIndex
-                          : name === "Saturn"  ? saturnImageIndex
-                          : name === "Jupiter" ? jupiterImageIndex
-                          : 0,
-                imageFlip: name === "Jupiter" ? jupiterFlip
-                         : name === "Saturn"  ? saturnFlip
-                         : false
-            })
+                var saturnImageIndex = 4
+                var saturnFlip = false
+                if (name === "Saturn") {
+                    var illum = Astronomy.Illumination(body, date)
+                    var tilt = (illum && isFinite(illum.ring_tilt)) ? illum.ring_tilt : 0
+                    saturnFlip = tilt > 0
+                    saturnImageIndex = 4 - Math.min(4, Math.floor(Math.abs(tilt) / 6))
+                }
+
+                var jupiterImageIndex = 0
+                var jupiterFlip = false
+                if (name === "Jupiter") {
+                    var periodMs = 9.925 * 3600000
+                    var epochOffset = 9.5
+                    var epoch = new Date("2000-01-01T12:00:00Z").getTime() + epochOffset * 3600000
+                    var elapsed = date.getTime() - epoch
+                    var cml = ((-(elapsed % periodMs) / periodMs * 360) + 360) % 360
+                    if (isFinite(cml)) {
+                        var grsDist = Math.min(cml, 360 - cml)
+                        var pos = grsDist / 180
+                        if (pos < 0.5) {
+                            var spotPos = pos * 2
+                            var step = Math.floor(spotPos * 4)
+                            jupiterImageIndex = Math.max(0, Math.min(4, 4 - step))
+                            jupiterFlip = cml > 180
+                        }
+                    }
+                }
+
+                var cfgSize = isFinite(cfg.size) && cfg.size > 0 ? cfg.size : 7
+                result.push({
+                    name: name,
+                    maxAlt: maxAlt,
+                    aboveHorizon: aboveHorizon,
+                    riseTime: rise ? rise.date : null,
+                    setTime:  set  ? set.date  : null,
+                    frac: frac,
+                    mode: cfg.mode,
+                    size: Math.max(1, cfgSize * root.planetScale),
+                    color: cfg.color  || "#ffffff",
+                    halo:  cfg.halo   || "#33ffffff",
+                    image: cfg.image  || (cfg.images ? cfg.images[0] : ""),
+                    images: cfg.images || null,
+                    imageIndex: name === "Moon"    ? moonImageIndex
+                              : name === "Saturn"  ? saturnImageIndex
+                              : name === "Jupiter" ? jupiterImageIndex
+                              : 0,
+                    imageFlip: name === "Jupiter" ? jupiterFlip
+                             : name === "Saturn"  ? saturnFlip
+                             : false
+                })
+            } catch (e) {
+                console.log("computeObjects: skipping", name, e)
+            }
         }
         return result
     }
 
     function formatTime(d) {
+        if (!d || !isFinite(d.getTime()))
+            return "--:--"
         var local = new Date(d.getTime())
         var hh = local.getHours()
         var mm = local.getMinutes()
@@ -936,7 +1241,13 @@ PlasmoidItem {
             for (var k = 0; k < counts[nm]; k++)
                 allImages.push(nm + k + ".png")
         }
-        for (var n = 0; n < allImages.length; n++)
-            canvas.loadImage(iconUrl(allImages[n]))
+        for (var n = 0; n < allImages.length; n++) {
+            try {
+                canvas.loadImage(iconUrl(allImages[n]))
+            } catch (e) {
+                // Canvas already gone / image missing: paint falls back
+                // to the colour dot for bodies without a loaded image.
+            }
+        }
     }
 }
