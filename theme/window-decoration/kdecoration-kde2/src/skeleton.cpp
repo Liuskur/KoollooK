@@ -31,6 +31,7 @@
 #include <KDecoration3/DecorationSettings>
 #include <KDecoration3/DecorationShadow>
 
+#include <KColorScheme>
 #include <KPluginFactory>
 
 #include <QPainter>
@@ -496,16 +497,20 @@ void Decoration::updateLayout()
         QBitmap mask(132, m_captionRect.height());
         mask.fill(Qt::color0);
 
+        // Exact accent (Window DecorationFocus), with a darker offset
+        // shade for the two-tone stipple.
+        const QColor accent = KColorScheme(QPalette::Active, KColorScheme::Window).decoration(KColorScheme::FocusColor).color();
+        const QColor accentDark = accent.dark(130);
         p.begin(titlePix);
         maskPainter.begin(&mask);
         maskPainter.setPen(Qt::color1);
         for(i=0, y=2; i < m_captionRect.height()/4; ++i, y+=4)
             for(x=1; x <= 132; x+=3)
             {
-                p.setPen(window()->color(KDecoration3::ColorGroup::Active, KDecoration3::ColorRole::TitleBar).light(150));
+                p.setPen(accent);
                 p.drawPoint(x, y);
                 maskPainter.drawPoint(x, y);
-                p.setPen(window()->color(KDecoration3::ColorGroup::Active, KDecoration3::ColorRole::TitleBar).dark(150));
+                p.setPen(accentDark);
                 p.drawPoint(x+1, y+1);
                 maskPainter.drawPoint(x+1, y+1);
             }
@@ -629,12 +634,15 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
         painter->setFont(settings()->font());
         painter->drawText(captionRect, Qt::AlignVCenter, caption);
 
-    // Draw the titlebar stipple if active
-    if (window()->isActive())
+    // Draw the titlebar stipple; dimmed on inactive windows.
+    if (titlePix)
     {
         QFontMetrics fm(settings()->font());
         int captionWidth = fm.width(caption);
+        painter->save();
+        painter->setOpacity(window()->isActive() ? 1.0 : 0.4);
         painter->drawTiledPixmap( m_captionRect.adjusted(captionWidth+4, stippleTop, -sepRight, 0), *titlePix );
+        painter->restore();
     }
 
     }

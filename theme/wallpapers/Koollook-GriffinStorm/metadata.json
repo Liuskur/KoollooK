@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "Koollook-GriffinStorm",
+        "Name": "Koollook Griffin Storm",
+        "Name[et]": "Koollooki greifitorm",
+        "Description": "Dapper mechanical eagle-griffin and DJ rabbit joined by lightning over a steampunk rooftop stage",
+        "Description[et]": "Mehhaaniline kotkas-greif ja DJ-jänes välgukaarte all aurupungi katuselaval",
+        "Authors": [
+            {
+                "Name": "Rait Liiv (griffin artwork), Porgand"
+            }
+        ],
+        "License": "MIT"
+    }
+}

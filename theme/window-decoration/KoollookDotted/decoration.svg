@@ -4,7 +4,7 @@
     <style type="text/css" id="current-color-scheme">
       .ColorScheme-Text { color:#e7bf7e; }
       .ColorScheme-Background { color:#1d1d27; }
-      .ColorScheme-Highlight { color:#00d3b8; }
+      .ColorScheme-Highlight { color:#e7bf7e; }
       .ColorScheme-TooltipBackground { color:#353945; }
     </style>
   </defs>

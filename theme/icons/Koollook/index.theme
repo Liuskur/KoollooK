@@ -1,6 +1,6 @@
 [Icon Theme]
 Name=Koollook
-Comment=Liwi griffin brand icons for Koollook
+Comment=Porgand default icon: KoollooK griffin brand icons
 Inherits=breeze,hicolor
 Directories=apps/16,apps/22,apps/24,apps/32,apps/48,apps/64,apps/128,apps/256,apps/scalable,places/16,places/22,places/24,places/32,places/48,places/64,places/128,places/256,places/scalable
 FollowsColorScheme=true
@@ -18,6 +18,9 @@ PanelSizes=16,22,24,32,48,64,128,256
 DialogDefault=32
 DialogSizes=16,22,24,32,48,64,128,256
 Example=koollook
+X-KDE-PluginInfo-Author=Tamás Máté (Koollook)
+X-KDE-PluginInfo-License=MIT
+X-KDE-PluginInfo-Website=https://github.com/Liuskur/KoollooK
 
 [apps/16]
 Size=16

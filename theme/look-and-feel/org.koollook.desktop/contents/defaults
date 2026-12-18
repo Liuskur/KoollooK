@@ -1,7 +1,7 @@
 [kdeglobals][General]
 ColorScheme=Koollook
-AccentColor=0,211,184
-LastUsedCustomAccentColor=0,211,184
+AccentColor=231,191,126
+LastUsedCustomAccentColor=231,191,126
 
 [kdeglobals][Icons]
 Theme=Koollook
@@ -11,7 +11,7 @@ widgetStyle=Breeze
 LookAndFeelPackage=org.koollook.desktop
 
 [kcminputrc][Mouse]
-cursorTheme=Qogir-Ubuntu-Dark
+cursorTheme=breeze_cursors
 cursorSize=24
 
 [plasmarc][Theme]
@@ -24,7 +24,7 @@ Theme=org.koollook.desktop
 [kwinrc][org.kde.kdecoration2]
 BorderSizeAuto=false
 ButtonsOnLeft=M
-ButtonsOnRight=IAX
+ButtonsOnRight=_IAX
 NoPlugin=false
 library=org.kde.kwin.aurorae.v2
 theme=__aurorae__svg__Koollook

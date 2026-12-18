@@ -18,7 +18,7 @@ bar = Sprite();
 fun DrawBar() {
     w = Window.GetWidth() * 0.22 * progress;
     if (w < 1) w = 1;
-    img = Image.Box(Math.Int(w), 4, 0.0, 0.83, 0.72);
+    img = Image.Box(Math.Int(w), 4, 0.91, 0.75, 0.49);
     bar.SetImage(img);
     bar.SetX(Window.GetWidth() / 2 - (Window.GetWidth() * 0.22) / 2);
     bar.SetY(Window.GetHeight() / 2 + logo.sprite.GetHeight() / 2);
@@ -30,3 +30,31 @@ fun progress_callback(p) {
     DrawBar();
 }
 Plymouth.SetBootProgressFunction(progress_callback);
+
+// Password prompt (e.g. LUKS) and messages must stay visible.
+message = "";
+message_sprite = Sprite();
+fun DrawMessage() {
+    img = Image.Text(message, 0.91, 0.75, 0.49, 1, "Sans 14");
+    message_sprite.SetImage(img);
+    message_sprite.SetX(Window.GetWidth() / 2 - img.GetWidth() / 2);
+    message_sprite.SetY(Window.GetHeight() / 2 + logo.sprite.GetHeight() / 2 + 24);
+}
+fun message_callback(text) {
+    message = text;
+    DrawMessage();
+}
+Plymouth.SetMessageFunction(message_callback);
+fun password_callback(prompt, bullets) {
+    dots = "";
+    for (i = 0; i < bullets; i++)
+        dots = dots + "*";
+    message = prompt + " " + dots;
+    DrawMessage();
+}
+Plymouth.SetDisplayPasswordFunction(password_callback);
+fun quit_callback() {
+    message = "";
+    DrawMessage();
+}
+Plymouth.SetQuitFunction(quit_callback);

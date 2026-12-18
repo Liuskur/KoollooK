@@ -13,6 +13,7 @@ else
   echo "need 7z or zip" >&2
   exit 1
 fi
+command -v zstd >/dev/null || { echo "need zstd" >&2; exit 1; }
 
 "$ROOT/scripts/sync-shared.sh"
 
@@ -26,7 +27,7 @@ pack_zst() {
   tar -C "$ROOT" \
     --exclude 'theme/window-decoration/kdecoration-kde2/build' \
     --exclude 'theme/window-decoration/kdecoration-kde2/.git' \
-    -c "$@" | zstd -19 -o "$out"
+    -c LICENSE theme/CREDITS.md "$@" | zstd -19 -o "$out"
   echo "wrote $out"
 }
 
@@ -67,7 +68,7 @@ pack_zst "$DIST/koollook-dotted-${SUITE_VER}.tar.zst" \
   theme/window-decoration/KoollookDotted \
   theme/window-decoration/org.koollook.dotted \
   theme/window-decoration/kdecoration-kde2
-pack_zst "$DIST/koollook-splash-${SUITE_VER}.tar.zst" theme/look-and-feel
+pack_zst "$DIST/koollook-look-and-feel-${SUITE_VER}.tar.zst" theme/look-and-feel
 pack_zst "$DIST/koollook-sddm-${SUITE_VER}.tar.zst" theme/sddm
 pack_zst "$DIST/koollook-plymouth-${SUITE_VER}.tar.zst" theme/plymouth
 
@@ -78,10 +79,22 @@ for d in "$ROOT"/theme/wallpapers/*; do
     pack_zst "$DIST/koollook-wallpaper-${SUITE_VER}.tar.zst" "theme/wallpapers/$name"
   elif [[ "$name" =~ ^Koollook-([0-9]+)$ ]]; then
     pack_zst "$DIST/koollook-wallpaper-${BASH_REMATCH[1]}-${SUITE_VER}.tar.zst" "theme/wallpapers/$name"
+  elif [[ "$name" == "Koollook-Light" ]]; then
+    pack_zst "$DIST/koollook-wallpaper-light-${SUITE_VER}.tar.zst" "theme/wallpapers/$name"
   else
     pack_zst "$DIST/koollook-wallpaper-${name}-${SUITE_VER}.tar.zst" "theme/wallpapers/$name"
   fi
 done
+
+# Standalone theme bundle: extract, cd koollook-theme, ./theme/install.sh
+THEME_STAGE="$(mktemp -d)"
+mkdir -p "$THEME_STAGE/koollook-theme"
+cp -a "$ROOT/theme" "$THEME_STAGE/koollook-theme/theme"
+cp -a "$ROOT/LICENSE" "$THEME_STAGE/koollook-theme/LICENSE"
+rm -rf "$THEME_STAGE/koollook-theme/theme/window-decoration/kdecoration-kde2/build"
+tar -C "$THEME_STAGE" -c koollook-theme | zstd -19 -o "$DIST/koollook-theme-${SUITE_VER}.tar.zst"
+rm -rf "$THEME_STAGE"
+echo "wrote $DIST/koollook-theme-${SUITE_VER}.tar.zst"
 
 pack_zst "$DIST/koollook-accessibility-${SUITE_VER}.tar.zst" accessibility
 

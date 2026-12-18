@@ -108,6 +108,12 @@ Tray: after install, **Koollook STT** is in the system tray (Panel → System Tr
 
 See `LICENSE`. Default MIT. KoollooK title-bar SVGs (Willow) are GPL-3.0-only. `theme/kwin-aurorae` QML is GPL-2.0-or-later.
 
+KoollooK (KDE widgets + theme) is one of the Porgand programs released
+under MIT. Porgand as a whole is open source / source-available for
+noncommercial use, with commercial use reserved exclusively to
+**Nider OÜ**; individual Porgand programs state their own licence
+(some, like this one, MIT). Upstream components keep their licences.
+
 ## Changelog
 
 See `CHANGELOG.md`.

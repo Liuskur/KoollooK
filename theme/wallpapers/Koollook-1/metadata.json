@@ -1,11 +1,16 @@
 {
     "KPackageStructure": "Plasma/Wallpaper",
     "KPlugin": {
-        "Authors": [{"Name": "Koollook", "Email": ""}],
+        "Authors": [
+            {
+                "Name": "Tamás Máté (Koollook)"
+            }
+        ],
         "Id": "Koollook-1",
         "License": "MIT",
         "Name": "Koollook 1",
         "Description": "Koollook wallpaper 1",
-        "Version": "0.7.6"
+        "Version": "0.7.6",
+        "Website": "https://github.com/Liuskur/KoollooK"
     }
 }

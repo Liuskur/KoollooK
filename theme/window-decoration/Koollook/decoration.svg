@@ -4,7 +4,7 @@
     <style type="text/css" id="current-color-scheme">
       .ColorScheme-Text { color:#ffffff; }
       .ColorScheme-Background { color:#191919; }
-      .ColorScheme-Highlight { color:#00d3b8; }
+      .ColorScheme-Highlight { color:#e7bf7e; }
     </style>
   </defs>
   <rect id="decoration-center" class="ColorScheme-Background" fill="currentColor" x="8" y="22" width="50" height="50"/>

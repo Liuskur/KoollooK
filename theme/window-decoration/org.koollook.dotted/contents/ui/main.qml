@@ -1,3 +1,8 @@
+/*
+    SPDX-FileCopyrightText: KoollooK
+
+    SPDX-License-Identifier: GPL-3.0-only
+*/
 import QtQuick
 import org.kde.kwin.decoration
 import org.kde.kirigami as Kirigami
@@ -29,7 +34,7 @@ Decoration {
     readonly property color barColor: options.titleBarColor
     readonly property color textColor: options.fontColor
     readonly property color frameColor: options.borderColor
-    readonly property color dotColor: tooltipColors.Kirigami.Theme.backgroundColor
+    readonly property color dotColor: tooltipColors.Kirigami.Theme.focusColor
 
     property real marginLeftPct: 0
     property real marginRightPct: 0
@@ -96,8 +101,8 @@ Decoration {
             keepAboveButton: aboveComp
             keepBelowButton: belowComp
             allDesktopsButton: allDeskComp
-            helpButton: minComp
-            shadeButton: minComp
+            helpButton: helpComp
+            shadeButton: shadeComp
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
@@ -188,8 +193,8 @@ Decoration {
             keepAboveButton: aboveComp
             keepBelowButton: belowComp
             allDesktopsButton: allDeskComp
-            helpButton: minComp
-            shadeButton: minComp
+            helpButton: helpComp
+            shadeButton: shadeComp
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.bottom: parent.bottom
@@ -244,6 +249,22 @@ Decoration {
             svgFile: "alldesktops.svg"
             btnWidth: 44
             buttonType: DecorationOptions.DecorationButtonOnAllDesktops
+        }
+    }
+    Component {
+        id: helpComp
+        KoollookButton {
+            svgFile: "help.svg"
+            btnWidth: 43
+            buttonType: DecorationOptions.DecorationButtonQuickHelp
+        }
+    }
+    Component {
+        id: shadeComp
+        KoollookButton {
+            svgFile: "shade.svg"
+            btnWidth: 43
+            buttonType: DecorationOptions.DecorationButtonShade
         }
     }
     Component {

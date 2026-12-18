@@ -1,11 +1,16 @@
 {
     "KPackageStructure": "Plasma/Wallpaper",
     "KPlugin": {
-        "Authors": [{"Name": "Koollook", "Email": ""}],
+        "Authors": [
+            {
+                "Name": "Tamás Máté (Koollook)"
+            }
+        ],
         "Id": "Koollook-Light",
         "License": "MIT",
         "Name": "Koollook Light",
         "Description": "Teal griffin on a light cloudy field.",
-        "Version": "0.7.6"
+        "Version": "0.7.6",
+        "Website": "https://github.com/Liuskur/KoollooK"
     }
 }

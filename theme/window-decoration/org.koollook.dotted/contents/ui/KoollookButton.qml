@@ -1,3 +1,8 @@
+/*
+    SPDX-FileCopyrightText: KoollooK
+
+    SPDX-License-Identifier: GPL-3.0-only
+*/
 import QtQuick
 import org.kde.kwin.decoration
 import org.kde.ksvg as KSvg

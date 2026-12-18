@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="7" height="7" viewBox="0 0 7 7">
   <style type="text/css" id="current-color-scheme">
-    .ColorScheme-TooltipBackground { color:#fffad4; }
+    .ColorScheme-ActiveText { color:#e7bf7e; }
   </style>
-  <circle class="ColorScheme-TooltipBackground" fill="currentColor" cx="3.35" cy="3.35" r="1.35"/>
+  <circle class="ColorScheme-ActiveText" fill="currentColor" cx="3.35" cy="3.35" r="1.35"/>
 </svg>

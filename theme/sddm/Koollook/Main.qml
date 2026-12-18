@@ -10,7 +10,7 @@ Rectangle {
 
     Image {
         anchors.fill: parent
-        source: "background.png"
+        source: (typeof config !== "undefined" && config.background) ? config.background : "background.png"
         fillMode: Image.PreserveAspectCrop
     }
 
@@ -41,7 +41,7 @@ Rectangle {
             radius: 22
             color: "transparent"
             border.width: 2
-            border.color: "#00d3b8"
+            border.color: "#e7bf7e"
             opacity: 0
         }
 
@@ -51,7 +51,7 @@ Rectangle {
             radius: lockFrame.radius
             color: "transparent"
             border.width: 5
-            border.color: "#00d3b8"
+            border.color: "#e7bf7e"
             opacity: 0
         }
     }
@@ -85,7 +85,7 @@ Rectangle {
             text: typeof userModel !== "undefined" && userModel.lastUser ? userModel.lastUser : ""
             color: "#e7bf7e"
             placeholderTextColor: "#66706c"
-            background: Rectangle { color: "#1d1d27"; border.color: "#00d3b8"; border.width: 1; radius: 6 }
+            background: Rectangle { color: "#1d1d27"; border.color: "#e7bf7e"; border.width: 1; radius: 6 }
             KeyNavigation.tab: pass
             onAccepted: pass.forceActiveFocus()
         }
@@ -96,15 +96,16 @@ Rectangle {
             echoMode: TextInput.Password
             color: "#e7bf7e"
             placeholderTextColor: "#66706c"
-            background: Rectangle { color: "#1d1d27"; border.color: "#00d3b8"; border.width: 1; radius: 6 }
+            background: Rectangle { color: "#1d1d27"; border.color: "#e7bf7e"; border.width: 1; radius: 6 }
             onAccepted: loginBtn.clicked()
+            Component.onCompleted: forceActiveFocus()
         }
         Button {
             id: loginBtn
             width: parent.width
             text: "Log in"
             contentItem: Text { text: loginBtn.text; color: "#12121a"; horizontalAlignment: Text.AlignHCenter; anchors.centerIn: parent }
-            background: Rectangle { color: "#00d3b8"; radius: 6 }
+            background: Rectangle { color: "#e7bf7e"; radius: 6 }
             onClicked: {
                 if (typeof sddm !== "undefined")
                     sddm.login(user.text, pass.text, sessionCombo.currentIndex)
@@ -115,6 +116,22 @@ Rectangle {
             width: parent.width
             model: typeof sessionModel !== "undefined" ? sessionModel : ["plasma"]
             visible: typeof sessionModel !== "undefined"
+        }
+        Row {
+            width: parent.width
+            spacing: 12
+            Button {
+                width: (parent.width - 12) / 2
+                text: "Shut down"
+                visible: typeof sddm !== "undefined" && sddm.canPowerOff
+                onClicked: sddm.powerOff()
+            }
+            Button {
+                width: (parent.width - 12) / 2
+                text: "Restart"
+                visible: typeof sddm !== "undefined" && sddm.canReboot
+                onClicked: sddm.reboot()
+            }
         }
         Text {
             id: err
