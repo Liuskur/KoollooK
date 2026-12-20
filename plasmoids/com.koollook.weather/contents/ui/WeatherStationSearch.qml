@@ -32,6 +32,12 @@ ColumnLayout {
     property bool userPicked: false
     property bool everSearched: false
     property bool _syncing: false
+    property bool _alive: true
+    property string _currentQuery: ""
+    // Validate-source names still awaited for the current search, so a
+    // duplicate/late DataSource update cannot decrement `pending` twice
+    // or leak results from a previous query into this one.
+    property var _awaiting: ({})
     readonly property bool searching: pending > 0
     readonly property bool hasSource: source.length > 0
 
@@ -65,14 +71,19 @@ ColumnLayout {
         return 1
     }
 
+    function _clampCoord(value, lo, hi) {
+        var n = Number(value)
+        return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : 0
+    }
+
     function restoreSaved() {
         var c = Plasmoid.configuration
-        source = c.source || ""
-        locationName = c.location || ""
-        provider = c.provider || ""
-        placeInfo = c.placeInfo || ""
-        latitude = c.latitude || 0
-        longitude = c.longitude || 0
+        source = typeof c.source === "string" ? c.source : ""
+        locationName = typeof c.location === "string" ? c.location : ""
+        provider = typeof c.provider === "string" ? c.provider : ""
+        placeInfo = typeof c.placeInfo === "string" ? c.placeInfo : ""
+        latitude = _clampCoord(c.latitude, -90, 90)
+        longitude = _clampCoord(c.longitude, -180, 180)
         userPicked = false
     }
 
@@ -83,19 +94,19 @@ ColumnLayout {
             userPicked = true
         else if (userPicked)
             return
-        source = h.src
-        provider = h.provider
-        locationName = h.display
-        placeInfo = h.placeInfo
-        if (h.hasCoords) {
-            latitude = h.latitude
-            longitude = h.longitude
+        source = typeof h.src === "string" ? h.src : ""
+        provider = typeof h.provider === "string" ? h.provider : ""
+        locationName = typeof h.display === "string" ? h.display : ""
+        placeInfo = typeof h.placeInfo === "string" ? h.placeInfo : ""
+        if (h.hasCoords && isFinite(Number(h.latitude)) && isFinite(Number(h.longitude))) {
+            latitude = _clampCoord(h.latitude, -90, 90)
+            longitude = _clampCoord(h.longitude, -180, 180)
         }
     }
 
     function parseValidate(sourceName, data) {
         var out = []
-        if (!data)
+        if (!data || typeof data !== "object")
             return out
         var pid = String(sourceName).split("|")[0]
         var v = data["validate"]
@@ -161,10 +172,18 @@ ColumnLayout {
     }
 
     function addHits(list) {
+        if (!Array.isArray(list) || !list.length)
+            return
         var i, j, h, dup
         var next = hits.slice()
         for (i = 0; i < list.length; i++) {
             h = list[i]
+            if (!h || typeof h.src !== "string" || !h.src.length)
+                continue
+            if (typeof h.display !== "string")
+                h.display = h.src
+            if (!isFinite(Number(h.quality)))
+                h.quality = 0
             dup = false
             for (j = 0; j < next.length; j++) {
                 if (next[j].src === h.src) {
@@ -181,6 +200,10 @@ ColumnLayout {
             return String(a.display).localeCompare(String(b.display))
         })
         hits = next
+        // Rebuilding the model drops the list selection; remember the
+        // picked source so a late-arriving provider cannot visually
+        // un-pick what the user already chose.
+        var pickedSrc = userPicked ? source : ""
         _syncing = true
         resultsModel.clear()
         for (i = 0; i < next.length; i++)
@@ -188,6 +211,14 @@ ColumnLayout {
         if (!userPicked && next.length) {
             applyHit(next[0], false)
             locationList.currentIndex = 0
+        } else if (pickedSrc.length) {
+            locationList.currentIndex = -1
+            for (i = 0; i < next.length; i++) {
+                if (next[i].src === pickedSrc) {
+                    locationList.currentIndex = i
+                    break
+                }
+            }
         }
         _syncing = false
     }
@@ -202,7 +233,13 @@ ColumnLayout {
     }
 
     function search(query) {
-        var q = (query || "").trim()
+        var q = String(query || "").trim()
+        // Invalidate any in-flight search first — including when the
+        // query was just cleared, or its late results would repopulate
+        // the emptied list.
+        searchGen += 1
+        _awaiting = {}
+        _currentQuery = q
         userPicked = false
         hits = []
         _syncing = true
@@ -218,14 +255,29 @@ ColumnLayout {
             return
         }
         everSearched = true
-        searchGen += 1
         var gen = searchGen
-        var ids = ionIds.length ? ionIds : ["bbcukmet", "noaa", "dwd", "wettercom", "envcan"]
+        var rawIds = (Array.isArray(ionIds) && ionIds.length)
+            ? ionIds : ["bbcukmet", "noaa", "dwd", "wettercom", "envcan"]
+        var ids = []
+        var i
+        for (i = 0; i < rawIds.length && ids.length < 12; i++) {
+            // Ion ids come from the engine; only plain ids are safe to
+            // embed in a source name, and Open-Meteo is searched below.
+            if (typeof rawIds[i] === "string"
+                    && /^[a-z0-9_-]+$/i.test(rawIds[i])
+                    && rawIds[i] !== "openmeteo"
+                    && ids.indexOf(rawIds[i]) < 0)
+                ids.push(rawIds[i])
+        }
         pending = ids.length + 1
         var srcs = []
-        var i
-        for (i = 0; i < ids.length; i++)
-            srcs.push(ids[i] + "|validate|" + q)
+        var awaiting = {}
+        for (i = 0; i < ids.length; i++) {
+            var srcName = ids[i] + "|validate|" + q
+            srcs.push(srcName)
+            awaiting[srcName] = true
+        }
+        _awaiting = awaiting
         valSrc.connectedSources = srcs
         searchOpenMeteo(q, gen)
         searchTimeout.restart()
@@ -240,12 +292,18 @@ ColumnLayout {
                 return
             var list = []
             try {
-                if (xhr.status === 200) {
+                if (xhr.status === 200 && xhr.responseText) {
                     var resp = JSON.parse(xhr.responseText)
-                    var rs = resp.results || []
+                    var rs = (resp && Array.isArray(resp.results)) ? resp.results : []
                     var i, r, parts, display, src
                     for (i = 0; i < rs.length; i++) {
                         r = rs[i]
+                        if (!r || typeof r.name !== "string" || !r.name.length
+                                || !isFinite(Number(r.latitude))
+                                || !isFinite(Number(r.longitude)))
+                            continue
+                        r.latitude = root._clampCoord(r.latitude, -90, 90)
+                        r.longitude = root._clampCoord(r.longitude, -180, 180)
                         parts = [r.name]
                         if (r.admin1)
                             parts.push(r.admin1)
@@ -267,12 +325,19 @@ ColumnLayout {
                 }
             } catch (e) {
             }
+            if (!root._alive)
+                return
             root.addHits(list)
             root.doneOne(gen)
         }
-        xhr.open("GET", "https://geocoding-api.open-meteo.com/v1/search?name="
-                 + encodeURIComponent(q) + "&count=8&language=en&format=json")
-        xhr.send()
+        try {
+            xhr.open("GET", "https://geocoding-api.open-meteo.com/v1/search?name="
+                     + encodeURIComponent(q) + "&count=8&language=en&format=json")
+            xhr.send()
+        } catch (e) {
+            if (gen === root.searchGen)
+                root.doneOne(gen)
+        }
     }
 
     Plasma5Support.DataSource {
@@ -294,12 +359,15 @@ ColumnLayout {
             }
             var k, info
             for (k = 0; k < keys.length; k++) {
-                if (keys[k] === "engine")
+                if (keys[k] === "engine" || data[keys[k]] === null
+                        || data[keys[k]] === undefined)
                     continue
                 info = String(data[keys[k]]).split("|")
-                if (info.length > 1) {
-                    names[info[1]] = info[0]
-                    if (ids.indexOf(info[1]) < 0)
+                if (info.length > 1 && /^[a-z0-9_-]+$/i.test(info[1])) {
+                    if (info[0].length)
+                        names[info[1]] = info[0]
+                    if (info[1] !== "openmeteo" && ids.indexOf(info[1]) < 0
+                            && ids.length < 12)
                         ids.push(info[1])
                 }
             }
@@ -314,9 +382,16 @@ ColumnLayout {
         engine: "weather"
         connectedSources: []
         onNewData: function (sourceName, data) {
-            var gen = root.searchGen
+            // Only the first answer per validate source of the *current*
+            // query counts; repeats and stragglers from an older query
+            // are dropped instead of polluting this search.
+            if (!root._alive || !root._awaiting[sourceName])
+                return
+            var awaiting = root._awaiting
+            delete awaiting[sourceName]
+            root._awaiting = awaiting
             root.addHits(root.parseValidate(sourceName, data))
-            root.doneOne(gen)
+            root.doneOne(root.searchGen)
         }
     }
 
@@ -331,7 +406,12 @@ ColumnLayout {
     Timer {
         id: searchTimeout
         interval: 8000
-        onTriggered: root.pending = 0
+        onTriggered: {
+            // Give up waiting, but keep _awaiting: a provider answering
+            // just after the timeout may still add its hits (doneOne is
+            // a no-op once pending reaches 0).
+            root.pending = 0
+        }
     }
 
     Kirigami.FormLayout {
@@ -381,16 +461,18 @@ ColumnLayout {
         model: resultsModel
         keyNavigationEnabled: true
         onCurrentIndexChanged: {
-            if (root._syncing || currentIndex < 0)
+            if (root._syncing || currentIndex < 0 || currentIndex >= count)
                 return
             root.applyHit(resultsModel.get(currentIndex), true)
         }
         delegate: ItemDelegate {
-            width: ListView.view.width
+            width: ListView.view ? ListView.view.width : 0
             text: i18nc("A weather station location and the weather service it comes from",
-                        "%1 (%2)", model.display, root.providerLabel(model.provider))
+                        "%1 (%2)", model.display || "", root.providerLabel(model.provider || ""))
             highlighted: ListView.isCurrentItem
             onClicked: {
+                if (index < 0 || index >= resultsModel.count)
+                    return
                 locationList.currentIndex = index
                 root.applyHit(resultsModel.get(index), true)
             }
@@ -398,7 +480,7 @@ ColumnLayout {
 
         Kirigami.PlaceholderMessage {
             anchors.centerIn: parent
-            width: parent.width - Kirigami.Units.largeSpacing * 4
+            width: Math.max(0, parent.width - Kirigami.Units.largeSpacing * 4)
             visible: locationList.count === 0 && !root.searching
             text: {
                 if (searchField.text.trim().length >= 2)
@@ -417,4 +499,12 @@ ColumnLayout {
     }
 
     Component.onCompleted: searchField.forceActiveFocus()
+    Component.onDestruction: {
+        _alive = false
+        searchGen += 1
+        _awaiting = {}
+        searchDelay.stop()
+        searchTimeout.stop()
+        valSrc.connectedSources = []
+    }
 }

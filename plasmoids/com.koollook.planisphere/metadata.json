@@ -1,7 +1,9 @@
 {
     "KPlugin": {
         "Name": "Koollook Planisphere",
+        "Name[et]": "Koollook Planisfäär",
         "Description": "Local sky at your location. Planet names follow the location’s language or Plasma Regional Settings.",
+        "Description[et]": "Kohalik taevas sinu asukohas. Planeetide nimed järgivad asukoha keelt või Plasma piirkondlikke seadeid.",
         "Icon": "weather-clear-night",
         "Id": "com.koollook.planisphere",
     "Version": "0.7.6",

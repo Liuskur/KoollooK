@@ -7,10 +7,12 @@
     ],
     "Category": "Multimedia",
     "Description": "Circular wavebar for Plasma 6. Visualize microphone or speaker output.",
+    "Description[et]": "Ringikujuline laineriba Plasma 6 jaoks. Visualiseeri mikrofoni või kõlari väljundit.",
     "Icon": "audio-input-microphone",
     "Id": "com.koollook.audioviz",
     "License": "MIT",
     "Name": "Koollook Wavebar",
+    "Name[et]": "Koollook Wavebar",
     "Version": "0.7.6",
     "Website": "https://github.com/Liuskur/KoollooK"
   },

@@ -1,0 +1,206 @@
+# Estonian translation for com.koollook.sttclip
+# SPDX-License-Identifier: MIT
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Language: et\n"
+
+msgid " · Day lord %1"
+msgstr " · Päeva valitseja %1"
+
+msgid "Add"
+msgstr "Lisa"
+
+msgid "Add command"
+msgstr "Lisa käsk"
+
+msgid "Appearance"
+msgstr "Välimus"
+
+msgid "Appearance:"
+msgstr "Välimus:"
+
+msgid "Applied!"
+msgstr "Rakendatud!"
+
+msgid "Blur radius (px):"
+msgstr "Hägustuse raadius (px):"
+
+msgid "Chameleon"
+msgstr "Kameeleon"
+
+msgid "Choose…"
+msgstr "Vali…"
+
+msgid "Chromatic aberration (%):"
+msgstr "Kromaatiline aberratsioon (%):"
+
+msgid "City name…"
+msgstr "Linna nimi…"
+
+msgid "Clear (see-through)"
+msgstr "Läbipaistev"
+
+msgid "Clip"
+msgstr "Klipp"
+
+msgid "Command:"
+msgstr "Käsk:"
+
+msgid "Copied!"
+msgstr "Kopeeritud!"
+
+msgid "Copy style"
+msgstr "Kopeeri stiil"
+
+msgid "Corner radius (px):"
+msgstr "Nurga raadius (px):"
+
+msgid "Custom commands"
+msgstr "Kohandatud käsud"
+
+msgid "Dark"
+msgstr "Tume"
+
+msgid "Delete clip"
+msgstr "Kustuta klipp"
+
+msgid "Delete clip, say:"
+msgstr "Klipi kustutamiseks ütle:"
+
+msgid "Dictate to fill this clip. Say “%1” to send, “%2” to clear."
+msgstr "Dikteeri klipi täitmiseks. Saatmiseks ütle „%1“, tühjendamiseks „%2“."
+
+msgid "Edit command"
+msgstr "Muuda käsku"
+
+msgid "Follow system"
+msgstr "Süsteemi järgi"
+
+msgid "Frame:"
+msgstr "Raam:"
+
+msgid "Glass"
+msgstr "Klaas"
+
+msgid "Glass effect"
+msgstr "Klaasiefekt"
+
+msgid "Hard commands (clip)"
+msgstr "Püsikäsud (klipp)"
+
+msgid "Index of refraction (×100):"
+msgstr "Murdumisnäitaja (×100):"
+
+msgid "Invalid config string"
+msgstr "Vigane seadistusstring"
+
+msgid "Inverse"
+msgstr "Pööratud"
+
+msgid "Koollook"
+msgstr "Koollook"
+
+msgid "Latitude:"
+msgstr "Laiuskraad:"
+
+msgid "Light"
+msgstr "Hele"
+
+msgid "Like KDE Connect Run Command: when STT hears the match phrase, Plasma 6 runs the command locally."
+msgstr "Nagu KDE Connecti käskude käivitamine: kui STT [Speech-to-Text] kuuleb sobivat fraasi, käivitab Plasma 6 käsu kohapeal."
+
+msgid "Location"
+msgstr "Asukoht"
+
+msgid "Lock screen"
+msgstr "Lukusta ekraan"
+
+msgid "Longitude:"
+msgstr "Pikkuskraad:"
+
+msgid "Mute"
+msgstr "Vaigista"
+
+msgid "Name:"
+msgstr "Nimi:"
+
+msgid "No borders / invisible frame"
+msgstr "Ilma ääristeta / nähtamatu raam"
+
+msgid "Overview"
+msgstr "Ülevaade"
+
+msgid "Paste style"
+msgstr "Kleebi stiil"
+
+msgid "Periods start at local sunrise. Glass settings are on the Appearance tab."
+msgstr "Perioodid algavad kohaliku päikesetõusuga. Klaasiseaded on vahekaardil Välimus."
+
+msgid "Plasma"
+msgstr "Plasma"
+
+msgid "Preset:"
+msgstr "Eelseadistus:"
+
+msgid "Realtime refraction:"
+msgstr "Reaalajas murdumine:"
+
+msgid "Recapture every frame (enable for video wallpapers)"
+msgstr "Hõiva iga kaader uuesti (luba videotaustapiltide puhul)"
+
+msgid "Refraction strength:"
+msgstr "Murdumise tugevus:"
+
+msgid "Refraction thickness (px):"
+msgstr "Murdumise paksus (px):"
+
+msgid "Roundness (×10, 2.0..10.0):"
+msgstr "Ümarus (×10, 2,0..10,0):"
+
+msgid "STT"
+msgstr "STT"
+
+msgid "STT clip"
+msgstr "STT [Speech-to-Text] klipp"
+
+msgid "Samples:"
+msgstr "Näited:"
+
+msgid "Say (match):"
+msgstr "Ütle (sobiv fraas):"
+
+msgid "Send clip"
+msgstr "Saada klipp"
+
+msgid "Send clip, say:"
+msgstr "Klipi saatmiseks ütle:"
+
+msgid "Solid"
+msgstr "Täidetud"
+
+msgid "Specular strength (%):"
+msgstr "Peegelduse tugevus (%):"
+
+msgid "Style:"
+msgstr "Stiil:"
+
+msgid "Sunrise %1 · Sunset %2"
+msgstr "Päikesetõus %1 · Päikeseloojang %2"
+
+msgid "Tint alpha (%):"
+msgstr "Tooni läbipaistmatus (%):"
+
+msgid "idle"
+msgstr "ootel"
+
+msgid "listening"
+msgstr "kuulab"
+
+msgid "lock screen"
+msgstr "lock screen"
+
+msgid "loginctl lock-session"
+msgstr "loginctl lock-session"
+

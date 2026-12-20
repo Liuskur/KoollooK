@@ -13,10 +13,12 @@
     ],
     "Category": "Date and Time",
     "Description": "KoollooK month calendar using Plasma holiday and sky-event plugins; event names under the date.",
+    "Description[et]": "KoollooK kuukalender Plasma püha- ja taevasündmuste pluginatega; sündmuste nimed kuupäeva all.",
     "Icon": "office-calendar",
     "Id": "com.koollook.calendar",
     "License": "MIT",
     "Name": "Koollook Calendar",
+    "Name[et]": "KoollooK kalender",
     "Version": "0.7.6",
     "Website": "https://github.com/Liuskur/KoollooK"
   },

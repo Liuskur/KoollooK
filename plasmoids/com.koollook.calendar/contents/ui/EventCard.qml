@@ -13,10 +13,13 @@ Item {
     implicitHeight: Kirigami.Units.gridUnit * 1.45
     height: implicitHeight
 
+    readonly property color _pill: pillColor.a > 0 ? pillColor : "#4B9EFF"
+    readonly property color _text: textColor.a > 0 ? textColor : "#ffffff"
+
     Rectangle {
         anchors.fill: parent
         radius: 6
-        color: textColor
+        color: card._text
         opacity: 0.08
     }
 
@@ -30,7 +33,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.topMargin: 5
         anchors.bottomMargin: 5
-        color: card.pillColor
+        color: card._pill
     }
 
     PlasmaComponents.Label {
@@ -41,7 +44,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: card.title
         elide: Text.ElideRight
-        color: card.textColor
+        color: card._text
     }
 
     PlasmaComponents.Label {
@@ -49,8 +52,11 @@ Item {
         anchors.right: parent.right
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
+        width: Math.min(implicitWidth, Math.max(0, card.width * 0.45))
+        elide: Text.ElideRight
+        horizontalAlignment: Text.AlignRight
         text: card.timeLabel
-        color: card.textColor
+        color: card._text
         opacity: 0.55
         font.pointSize: Kirigami.Theme.smallFont.pointSize
     }

@@ -1,0 +1,152 @@
+# Estonian translation for com.koollook.audioviz
+# SPDX-License-Identifier: MIT
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Language: et\n"
+
+msgid " · Day lord %1"
+msgstr " · Päeva valitseja %1"
+
+msgid "Appearance"
+msgstr "Välimus"
+
+msgid "Appearance:"
+msgstr "Välimus:"
+
+msgid "Applied!"
+msgstr "Rakendatud!"
+
+msgid "Bars:"
+msgstr "Ribad:"
+
+msgid "Blur radius (px):"
+msgstr "Hägustuse raadius (px):"
+
+msgid "Chameleon"
+msgstr "Kameeleon"
+
+msgid "Chromatic aberration (%):"
+msgstr "Kromaatiline aberratsioon (%):"
+
+msgid "City name…"
+msgstr "Linna nimi…"
+
+msgid "Clear (see-through)"
+msgstr "Läbipaistev"
+
+msgid "Copied!"
+msgstr "Kopeeritud!"
+
+msgid "Copy style"
+msgstr "Kopeeri stiil"
+
+msgid "Corner radius (px):"
+msgstr "Nurga raadius (px):"
+
+msgid "Dark"
+msgstr "Tume"
+
+msgid "Follow system"
+msgstr "Süsteemi järgi"
+
+msgid "Frame:"
+msgstr "Raam:"
+
+msgid "Glass"
+msgstr "Klaas"
+
+msgid "Glass effect"
+msgstr "Klaasiefekt"
+
+msgid "Index of refraction (×100):"
+msgstr "Murdumisnäitaja (×100):"
+
+msgid "Inner radius (%):"
+msgstr "Sisemine raadius (%):"
+
+msgid "Invalid config string"
+msgstr "Vigane seadistusstring"
+
+msgid "Inverse"
+msgstr "Pööratud"
+
+msgid "Koollook"
+msgstr "Koollook"
+
+msgid "Latitude:"
+msgstr "Laiuskraad:"
+
+msgid "Light"
+msgstr "Hele"
+
+msgid "Location"
+msgstr "Asukoht"
+
+msgid "Longitude:"
+msgstr "Pikkuskraad:"
+
+msgid "Microphone"
+msgstr "Mikrofon"
+
+msgid "No borders / invisible frame"
+msgstr "Ilma ääristeta / nähtamatu raam"
+
+msgid "Paste style"
+msgstr "Kleebi stiil"
+
+msgid "Periods start at local sunrise. Glass settings are on the Appearance tab."
+msgstr "Perioodid algavad kohaliku päikesetõusuga. Klaasiseaded on vahekaardil Välimus."
+
+msgid "Plasma"
+msgstr "Plasma"
+
+msgid "Plasma 6 only. Playback uses the default sink monitor (PipeWire/Pulse). Microphone uses the default source."
+msgstr "Ainult Plasma 6. Taasesitus kasutab vaikimisi väljundi monitori (PipeWire/Pulse). Mikrofon kasutab vaikimisi sisendit."
+
+msgid "Playback (speakers)"
+msgstr "Taasesitus (kõlarid)"
+
+msgid "Preset:"
+msgstr "Eelseadistus:"
+
+msgid "Realtime refraction:"
+msgstr "Reaalajas murdumine:"
+
+msgid "Recapture every frame (enable for video wallpapers)"
+msgstr "Hõiva iga kaader uuesti (luba videotaustapiltide puhul)"
+
+msgid "Refraction strength:"
+msgstr "Murdumise tugevus:"
+
+msgid "Refraction thickness (px):"
+msgstr "Murdumise paksus (px):"
+
+msgid "Roundness (×10, 2.0..10.0):"
+msgstr "Ümarus (×10, 2,0..10,0):"
+
+msgid "Sensitivity:"
+msgstr "Tundlikkus:"
+
+msgid "Signal:"
+msgstr "Signaal:"
+
+msgid "Solid"
+msgstr "Täidetud"
+
+msgid "Specular strength (%):"
+msgstr "Peegelduse tugevus (%):"
+
+msgid "Style:"
+msgstr "Stiil:"
+
+msgid "Sunrise %1 · Sunset %2"
+msgstr "Päikesetõus %1 · Päikeseloojang %2"
+
+msgid "Tint alpha (%):"
+msgstr "Tooni läbipaistmatus (%):"
+
+msgid "Visualizer"
+msgstr "Visualiseerija"
+

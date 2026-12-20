@@ -27,12 +27,19 @@ PlasmoidItem {
         var p = Plasmoid.configuration.enabledCalendarPlugins
         if (p === undefined || p === null || p === "")
             return ["holidaysevents", "astronomicalevents"]
-        if (typeof p === "string")
-            return p.split(",").filter(function (s) { return s.length > 0 })
+        var raw = typeof p === "string" ? p.split(",") : p
+        if (!raw || typeof raw.length !== "number")
+            return ["holidaysevents", "astronomicalevents"]
         var a = []
-        var i
-        for (i = 0; i < p.length; i++)
-            a.push(p[i])
+        for (var i = 0; i < raw.length; i++) {
+            // Hand-edited config may hold non-strings/blanks; the backend
+            // expects plugin id strings only.
+            if (typeof raw[i] !== "string")
+                continue
+            var id = raw[i].trim()
+            if (id.length > 0 && a.indexOf(id) === -1)
+                a.push(id)
+        }
         return a
     }
 
@@ -43,7 +50,12 @@ PlasmoidItem {
         return 14
     }
 
-    readonly property int firstDow: Plasmoid.configuration.firstDayOfWeek
+    // 0=Sunday..6=Saturday; clamp hand-edited config so the backend and
+    // weekday-name lookups never see an out-of-range day.
+    readonly property int firstDow: {
+        var n = Number(Plasmoid.configuration.firstDayOfWeek)
+        return isFinite(n) ? Math.max(0, Math.min(6, Math.round(n))) : 1
+    }
 
     PlasmaCalendar.EventPluginsManager {
         id: eventPlugins
@@ -58,7 +70,7 @@ PlasmoidItem {
         weeks: 6
         firstDayOfWeek: root.firstDow
         today: root.today
-        Component.onCompleted: daysModel.setPluginsManager(eventPlugins)
+        Component.onCompleted: { if (daysModel) daysModel.setPluginsManager(eventPlugins) }
     }
     PlasmaCalendar.Calendar {
         id: cal1
@@ -67,7 +79,8 @@ PlasmoidItem {
         firstDayOfWeek: root.firstDow
         today: root.today
         Component.onCompleted: {
-            daysModel.setPluginsManager(eventPlugins)
+            if (daysModel)
+                daysModel.setPluginsManager(eventPlugins)
             var d = new Date(root.today.getFullYear(), root.today.getMonth() + 1, 1)
             goToYearAndMonth(d.getFullYear(), d.getMonth() + 1)
         }
@@ -79,25 +92,45 @@ PlasmoidItem {
         firstDayOfWeek: root.firstDow
         today: root.today
         Component.onCompleted: {
-            daysModel.setPluginsManager(eventPlugins)
+            if (daysModel)
+                daysModel.setPluginsManager(eventPlugins)
             var d = new Date(root.today.getFullYear(), root.today.getMonth() + 2, 1)
             goToYearAndMonth(d.getFullYear(), d.getMonth() + 1)
         }
     }
 
     function _daysModelForDate(d) {
+        if (!d || isNaN(d.getTime()))
+            return null
         var y = d.getFullYear()
         var m = d.getMonth()
         if (y === cal0.year && m === cal0.month - 1)
             return cal0.daysModel
         if (y === cal1.year && m === cal1.month - 1)
             return cal1.daysModel
-        return cal2.daysModel
+        if (y === cal2.year && m === cal2.month - 1)
+            return cal2.daysModel
+        // Beyond the three loaded months (e.g. 60-day lookahead late in a
+        // month): no model, rather than querying the wrong month.
+        return null
+    }
+
+    // Milliseconds for a backend date value, 0 if missing/invalid/not a Date.
+    function _timeMs(v) {
+        if (!v || typeof v.getTime !== "function")
+            return 0
+        var t = v.getTime()
+        return isFinite(t) ? t : 0
     }
 
     function _pillColor(ev) {
-        var c = ev.eventColor ? ev.eventColor.toString() : ""
-        if (c.length > 0 && c !== "#000000" && c !== "#00000000")
+        if (!ev)
+            return colors.todayAccent
+        var c = ev.eventColor ? String(ev.eventColor) : ""
+        // Only pass well-formed hex colours on; anything else would make
+        // the delegate's colour assignment warn on every rebuild.
+        if (/^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(c)
+                && c !== "#000000" && c !== "#00000000")
             return c
         if (ev.eventType === "Holiday")
             return "#FF6B6B"
@@ -109,9 +142,11 @@ PlasmoidItem {
     }
 
     function _formatTime(ev) {
+        if (!ev)
+            return ""
         if (ev.isAllDay)
             return i18n("All day")
-        if (!ev.startDateTime)
+        if (!_timeMs(ev.startDateTime))
             return ""
         return Qt.formatTime(ev.startDateTime, "hh:mm")
     }
@@ -128,42 +163,45 @@ PlasmoidItem {
             daysUntilNextWeek = weekEndDay === 0 ? 1 : (8 - weekEndDay)
         else
             daysUntilNextWeek = weekEndDay === 0 ? 7 : (7 - weekEndDay)
-        var weekEnd = new Date(todayStart.getTime() + daysUntilNextWeek * 86400000)
-        var lookaheadEnd = new Date(todayStart.getTime() + lookaheadDays * 86400000)
+        // Calendar arithmetic, not +86400000ms, so DST transitions cannot
+        // duplicate/skip a day; lookaheadDays is whitelisted above.
+        var weekEnd = new Date(now.getFullYear(), now.getMonth(),
+                               now.getDate() + daysUntilNextWeek)
         var todayEvents = []
         var weekEvents = []
         var upcomingEvents = []
         var seen = ({})
-        var d, dm, raw, ei, events, i, ev, key, entry, dTime
-        for (d = new Date(todayStart); d < lookaheadEnd; d = new Date(d.getTime() + 86400000)) {
+        var d, dm, raw, ei, events, i, ev, key, entry, dTime, dayOffset
+        for (dayOffset = 0; dayOffset < lookaheadDays; dayOffset++) {
+            d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset)
             dm = _daysModelForDate(d)
-            if (!dm || !dm.eventsForDate)
+            if (!dm || typeof dm.eventsForDate !== "function")
                 continue
             raw = dm.eventsForDate(d)
-            if (!raw || raw.length === 0)
+            if (!raw || typeof raw.length !== "number" || raw.length === 0)
                 continue
             events = []
-            for (ei = 0; ei < raw.length; ei++)
-                events.push(raw[ei])
+            for (ei = 0; ei < raw.length; ei++) {
+                if (raw[ei])
+                    events.push(raw[ei])
+            }
             events.sort(function (a, b) {
                 if (a.isAllDay && !b.isAllDay)
                     return -1
                 if (!a.isAllDay && b.isAllDay)
                     return 1
-                var at = a.startDateTime ? a.startDateTime.getTime() : 0
-                var bt = b.startDateTime ? b.startDateTime.getTime() : 0
-                return at - bt
+                return root._timeMs(a.startDateTime) - root._timeMs(b.startDateTime)
             })
             for (i = 0; i < events.length; i++) {
                 ev = events[i]
-                key = (ev.title || "") + "|" + (ev.startDateTime ? ev.startDateTime.getTime() : 0)
+                key = String(ev.title || "") + "|" + _timeMs(ev.startDateTime)
                 if (seen[key])
                     continue
                 seen[key] = true
                 entry = {
                     isHeader: false,
-                    title: ev.title || "",
-                    pillColor: _pillColor(ev),
+                    title: String(ev.title || ""),
+                    pillColor: String(_pillColor(ev)),
                     timeLabel: ""
                 }
                 dTime = d.getTime()
@@ -230,6 +268,10 @@ PlasmoidItem {
     }
 
     Component.onCompleted: initialLoad.start()
+    Component.onDestruction: {
+        rebuildDebounce.stop()
+        initialLoad.stop()
+    }
 
     fullRepresentation: Item {
         id: calRoot
@@ -238,9 +280,15 @@ PlasmoidItem {
         Layout.minimumWidth: Kirigami.Units.gridUnit * 12
         Layout.minimumHeight: Kirigami.Units.gridUnit * 12
         clip: true
-        readonly property real innerPad: Math.max(Kirigami.Units.largeSpacing,
-            Plasmoid.configuration.hideFrame ? Kirigami.Units.smallSpacing
-                : Math.min(28, (Plasmoid.configuration.cornerRadius || 48) * 0.18))
+        readonly property real innerPad: {
+            // A NaN/negative cornerRadius must not reach anchors.margins.
+            var r = Number(Plasmoid.configuration.cornerRadius)
+            if (!isFinite(r))
+                r = 48
+            r = Math.max(0, Math.min(28, r * 0.18))
+            return Math.max(Kirigami.Units.largeSpacing,
+                Plasmoid.configuration.hideFrame ? Kirigami.Units.smallSpacing : r)
+        }
         readonly property bool showEvents: width >= Kirigami.Units.gridUnit * 16
 
         KoollookFrame { anchors.fill: parent }
@@ -270,7 +318,7 @@ PlasmoidItem {
                 PlasmaComponents.Label {
                     anchors.centerIn: parent
                     visible: eventsModel.count === 0
-                    width: parent.width - 8
+                    width: Math.max(0, parent.width - 8)
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
                     text: i18n("No upcoming events")
@@ -291,8 +339,8 @@ PlasmoidItem {
                     id: monthView
                     anchors.fill: parent
                     today: root.today
-                    showWeekNumbers: Plasmoid.configuration.showWeekNumbers
-                    firstDayOfWeek: Plasmoid.configuration.firstDayOfWeek
+                    showWeekNumbers: !!Plasmoid.configuration.showWeekNumbers
+                    firstDayOfWeek: root.firstDow
                     eventPluginsManager: eventPlugins
                 }
             }
@@ -308,7 +356,7 @@ PlasmoidItem {
             PlasmaComponents.Label {
                 visible: model.isHeader
                 anchors.fill: parent
-                text: model.title
+                text: model.title || ""
                 color: colors.foreground
                 opacity: 0.55
                 font.weight: Font.DemiBold
@@ -319,8 +367,8 @@ PlasmoidItem {
             EventCard {
                 visible: !model.isHeader
                 anchors.fill: parent
-                title: model.title
-                timeLabel: model.timeLabel
+                title: model.title || ""
+                timeLabel: model.timeLabel || ""
                 pillColor: model.pillColor || colors.todayAccent
                 textColor: colors.foreground
             }

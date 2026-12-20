@@ -65,9 +65,18 @@ Item {
         cfg_enabledCalendarPlugins = arr
     }
 
-    ColumnLayout {
+    QQC2.ScrollView {
+        id: scroll
         anchors.fill: parent
-        anchors.margins: Kirigami.Units.smallSpacing
+        clip: true
+        contentWidth: availableWidth
+        contentHeight: column.implicitHeight + (Kirigami.Units.smallSpacing) * 2
+
+    ColumnLayout {
+        id: column
+        x: Kirigami.Units.smallSpacing
+        y: Kirigami.Units.smallSpacing
+        width: scroll.availableWidth - (Kirigami.Units.smallSpacing) * 2
         spacing: Kirigami.Units.smallSpacing
 
         Kirigami.SearchField {
@@ -77,7 +86,7 @@ Item {
 
         QQC2.ScrollView {
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            Layout.preferredHeight: Kirigami.Units.gridUnit * 18
             clip: true
 
             ListView {
@@ -111,5 +120,6 @@ Item {
                 }
             }
         }
+    }
     }
 }

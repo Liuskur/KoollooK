@@ -1,0 +1,50 @@
+# Estonian translation for com.koollook.stt
+# SPDX-License-Identifier: MIT
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Language: et\n"
+
+msgid "Audio sources"
+msgstr "Heliallikad"
+
+msgid "Clip empty. Start listening, then say send clip."
+msgstr "Klipp on tühi. Alusta kuulamist ja ütle seejärel „send clip“."
+
+msgid "Delete clip"
+msgstr "Kustuta klipp"
+
+msgid "Koollook STT"
+msgstr "Koollook STT [Speech-to-Text]"
+
+msgid "Listening"
+msgstr "Kuulab"
+
+msgid "Send clip"
+msgstr "Saada klipp"
+
+msgid "Start"
+msgstr "Alusta"
+
+msgid "Start listening"
+msgstr "Alusta kuulamist"
+
+msgid "Stop"
+msgstr "Peata"
+
+msgid "Stop listening"
+msgstr "Peata kuulamine"
+
+msgid "Stopped"
+msgstr "Peatatud"
+
+msgid "Toggle listening"
+msgstr "Kuulamise sisse/välja"
+
+msgid "listening"
+msgstr "kuulab"
+
+msgid "stopped"
+msgstr "peatatud"
+

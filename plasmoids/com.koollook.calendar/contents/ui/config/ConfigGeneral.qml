@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: MIT
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-Kirigami.FormLayout {
+Item {
     id: root
+    implicitWidth: Kirigami.Units.gridUnit * 28
+    implicitHeight: Kirigami.Units.gridUnit * 24
 
     property alias cfg_firstDayOfWeek: firstDayCombo.currentIndex
     property alias cfg_showWeekNumbers: weekNumbers.checked
@@ -13,6 +16,15 @@ Kirigami.FormLayout {
     property int cfg_eventLookaheadDays: 14
     property int cfg_eventLookaheadDaysDefault: 14
     property bool _ready: false
+
+    QQC2.ScrollView {
+        id: scroll
+        anchors.fill: parent
+        clip: true
+        contentWidth: availableWidth
+
+        Kirigami.FormLayout {
+            width: scroll.availableWidth
 
     ComboBox {
         id: firstDayCombo
@@ -53,7 +65,7 @@ Kirigami.FormLayout {
         id: holidays
         Kirigami.FormData.label: i18n("Holidays:")
         text: i18n("Show regional holidays")
-        checked: cfg_enabledCalendarPlugins.indexOf("holidaysevents") !== -1
+        checked: (cfg_enabledCalendarPlugins || []).indexOf("holidaysevents") !== -1
         onToggled: root._syncPlugins()
     }
 
@@ -61,8 +73,10 @@ Kirigami.FormLayout {
         id: astronomical
         Kirigami.FormData.label: i18n("Sky events:")
         text: i18n("Show astronomical events")
-        checked: cfg_enabledCalendarPlugins.indexOf("astronomicalevents") !== -1
+        checked: (cfg_enabledCalendarPlugins || []).indexOf("astronomicalevents") !== -1
         onToggled: root._syncPlugins()
+    }
+        }
     }
 
     function _syncPlugins() {
