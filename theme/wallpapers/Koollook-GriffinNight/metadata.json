@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "Koollook-GriffinNight",
+        "Name": "Koollook Griffin Night",
+        "Name[et]": "Koollooki greifiöö",
+        "Description": "Griffin knight guardian and DJ rabbit over a snowy Estonian coast under Livonian green-purple and Estonian blue aurora",
+        "Description[et]": "Greifirüütel ja DJ-jänes lumise Eesti ranniku kohal Liivi rohe-lilla ja Eesti sinise virmaliste all",
+        "Authors": [
+            {
+                "Name": "Rait Liiv (griffin artwork), Porgand"
+            }
+        ],
+        "License": "MIT"
+    }
+}

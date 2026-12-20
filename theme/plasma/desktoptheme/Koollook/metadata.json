@@ -1,13 +1,20 @@
 {
     "KPackageStructure": "Plasma/Theme",
     "KPlugin": {
-        "Authors": [{"Name": "Koollook", "Email": ""}],
-        "Description": "Koollook Plasma style (Stone layout, follows the active color scheme).",
+        "Authors": [
+            {
+                "Name": "Dharam Dhurandhar (Stone, original)"
+            },
+            {
+                "Name": "Tamás Máté (Koollook)"
+            }
+        ],
+        "Description": "KoollooK Plasma style, derived from the Stone Plasma style by Dharam Dhurandhar; follows the active color scheme.",
         "EnabledByDefault": true,
         "Id": "Koollook",
         "License": "LGPL-2.1-or-later",
         "Name": "Koollook",
-    "Version": "0.7.6",
+        "Version": "0.7.6",
         "Website": "https://github.com/Liuskur/KoollooK"
     },
     "X-Plasma-API": "5.0"

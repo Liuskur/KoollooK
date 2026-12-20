@@ -1,9 +1,22 @@
 #!/usr/bin/env bash
-# Install Koollook color scheme, Plasma style, window decoration, look-and-feel, KWin effects.
+# Install KoollooK theme (Porgand's native theme suite; also standalone):
+# color schemes, Plasma style, window decorations, look-and-feel, KWin effects.
+# Flags: KOOLLOOK_APPLY=0 files only; KOOLLOOK_SYSTEM_AURORAE=1 also overwrite
+# system Aurorae engine QML (all themes affected); APPLY_LAYOUT=1 apply LNF layout.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 HOME_SHARE="${XDG_DATA_HOME:-$HOME/.local/share}"
 APPLY_LAYOUT="${APPLY_LAYOUT:-0}"
+APPLY="${KOOLLOOK_APPLY:-1}"
+SYSTEM_AURORAE="${KOOLLOOK_SYSTEM_AURORAE:-0}"
+
+# Preflight: fail before mutating anything.
+[[ -n "${HOME:-}" && "$HOME" == /* ]] || { echo "HOME must be an absolute path" >&2; exit 1; }
+[[ "$HOME_SHARE" == /* ]] || { echo "XDG_DATA_HOME must be absolute: $HOME_SHARE" >&2; exit 1; }
+if [[ "$APPLY" == 1 ]] && ! command -v kwriteconfig6 >/dev/null; then
+  echo "kwriteconfig6 not found; install KDE Plasma 6 tools or run KOOLLOOK_APPLY=0" >&2
+  exit 1
+fi
 
 mkdir -p "$HOME_SHARE/color-schemes" \
          "$HOME_SHARE/aurorae/themes" \
@@ -21,13 +34,19 @@ cp -a "$ROOT/theme/window-decoration/KoollookDotted" "$HOME_SHARE/aurorae/themes
 mkdir -p "$HOME_SHARE/kwin/aurorae"
 cp -a "$ROOT/theme/kwin-aurorae/"*.qml "$HOME_SHARE/kwin/aurorae/"
 SYS_AURORAE="/usr/share/kwin/aurorae"
-if [[ -d "$SYS_AURORAE" ]]; then
+if [[ "$SYSTEM_AURORAE" == 1 ]]; then
+  echo "WARNING: overwriting system Aurorae engine QML in $SYS_AURORAE (affects ALL Aurorae themes; backups: *.bak-koollook, restore by copying them back)"
   for f in aurorae.qml AuroraeButtonGroup.qml AppMenuButton.qml; do
     if [[ -f "$SYS_AURORAE/$f" && ! -f "$SYS_AURORAE/$f.bak-koollook" ]]; then
-      cp -a "$SYS_AURORAE/$f" "$SYS_AURORAE/$f.bak-koollook" 2>/dev/null || true
+      cp -a "$SYS_AURORAE/$f" "$SYS_AURORAE/$f.bak-koollook"
     fi
-    cp -a "$ROOT/theme/kwin-aurorae/$f" "$SYS_AURORAE/$f" 2>/dev/null || true
+    cp -a "$ROOT/theme/kwin-aurorae/$f" "$SYS_AURORAE/$f"
   done
+  echo "System Aurorae engine QML replaced."
+else
+  echo "Note: dotted stipple in Aurorae themes needs the KoollooK Aurorae engine QML;"
+  echo "      re-run with KOOLLOOK_SYSTEM_AURORAE=1 (sudo) to install it system-wide."
+  echo "      The QML dotted decoration (org.koollook.dotted) works without it."
 fi
 mkdir -p "$HOME_SHARE/kwin/decorations"
 rm -rf "$HOME_SHARE/kwin/decorations/org.koollook.dotted"
@@ -39,7 +58,9 @@ cp -a "$ROOT/theme/look-and-feel/org.koollook.light.desktop" "$HOME_SHARE/plasma
 rm -rf "$HOME_SHARE/plasma/desktoptheme/Koollook"
 cp -a "$ROOT/theme/plasma/desktoptheme/Koollook" "$HOME_SHARE/plasma/desktoptheme/Koollook"
 rm -rf "$HOME_SHARE/icons/Koollook"
-cp -a "$ROOT/theme/icons/Koollook" "$HOME_SHARE/icons/Koollook"
+mkdir -p "$HOME_SHARE/icons/Koollook"
+cp -a "$ROOT/theme/icons/Koollook/index.theme" "$ROOT/theme/icons/Koollook/apps" "$ROOT/theme/icons/Koollook/places" "$HOME_SHARE/icons/Koollook/"
+command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true
 for d in "$ROOT/theme/wallpapers/"*; do
   [[ -d "$d" ]] || continue
   name="$(basename "$d")"
@@ -48,6 +69,16 @@ for d in "$ROOT/theme/wallpapers/"*; do
 done
 rm -rf "$HOME_SHARE/sddm/themes/Koollook"
 cp -a "$ROOT/theme/sddm/Koollook" "$HOME_SHARE/sddm/themes/Koollook"
+
+if [[ "$APPLY" != 1 ]]; then
+  echo "KoollooK theme files installed to $HOME_SHARE (KOOLLOOK_APPLY=0: nothing applied)."
+  echo "Apply in System Settings: Global Theme Koollook / Koollook Light."
+  exit 0
+fi
+
+# Accent first, so applying the color scheme materializes it.
+kwriteconfig6 --file kdeglobals --group General --key AccentColor "231,191,126"
+kwriteconfig6 --file kdeglobals --group General --key LastUsedCustomAccentColor "231,191,126"
 
 if command -v plasma-apply-colorscheme >/dev/null; then
   plasma-apply-colorscheme Koollook >/dev/null || true
@@ -60,13 +91,12 @@ if command -v plasma-apply-desktoptheme >/dev/null; then
 fi
 
 kwriteconfig6 --file kdeglobals --group General --key ColorScheme Koollook
-kwriteconfig6 --file kdeglobals --group General --key AccentColor "0,211,184"
 kwriteconfig6 --file kdeglobals --group Icons --key Theme Koollook
 kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage org.koollook.desktop
 kwriteconfig6 --file plasmarc --group Theme --key name Koollook
 kwriteconfig6 --file ksplashrc --group KSplash --key Engine KSplashQML
 kwriteconfig6 --file ksplashrc --group KSplash --key Theme org.koollook.desktop
-WP="$HOME_SHARE/wallpapers/Koollook/contents/images/3840x2160.png"
+WP="$HOME_SHARE/wallpapers/Koollook-GriffinNight/contents/images/2560x1440.webp"
 if command -v plasma-apply-wallpaperimage >/dev/null && [[ -f "$WP" ]]; then
   plasma-apply-wallpaperimage "$WP" >/dev/null 2>&1 || true
 fi
@@ -74,7 +104,7 @@ fi
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae.v2
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme '__aurorae__svg__Koollook'
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft M
-kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight IAX
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight _IAX
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key BorderSizeAuto false
 kwriteconfig6 --file kwinrc --group Plugins --key translucencyEnabled true
 kwriteconfig6 --file kwinrc --group Plugins --key hidecursorEnabled true
@@ -101,16 +131,20 @@ fi
 
 DECO="$ROOT/theme/window-decoration/kdecoration-kde2"
 if command -v cmake >/dev/null && [[ -f "$DECO/CMakeLists.txt" ]]; then
-  cmake -B "$DECO/build" -S "$DECO" \
+  KDE2_BUILD="$(mktemp -d)"
+  cmake -B "$KDE2_BUILD" -S "$DECO" \
     -DCMAKE_INSTALL_PREFIX="${HOME}/.local" \
     -DCMAKE_BUILD_TYPE=Release >/tmp/koollook-kde2-cmake.log 2>&1 \
-    && cmake --build "$DECO/build" -j"$(nproc)" >/tmp/koollook-kde2-build.log 2>&1 \
-    && cmake --install "$DECO/build" >/tmp/koollook-kde2-install.log 2>&1 \
+    && cmake --build "$KDE2_BUILD" -j"$(nproc)" >/tmp/koollook-kde2-build.log 2>&1 \
+    && cmake --install "$KDE2_BUILD" >/tmp/koollook-kde2-install.log 2>&1 \
     && echo "Koollook KDE 2 decoration installed to ~/.local" \
     || echo "KDE 2 decoration build skipped (see /tmp/koollook-kde2-*.log)"
 fi
 
-echo "KoollooK theme installed (color schemes, griffin icons, Plasma style, title bar, KWin)."
-echo "Window decorations: Koollook (default) and Koollook Dotted."
-echo "Plasma style: Koollook. Global themes: Koollook (dark) and Koollook Light."
-echo "Colors: Koollook Dark, Koollook Light, Aqua, Eesti, Liwi"
+echo "KoollooK theme installed and applied (dark; elephant-bone accent #e7bf7e)."
+echo "Window decorations: Koollook (default), Koollook Dotted (Aurorae + QML), KDE 2 (if built)."
+echo "Global themes: Koollook (dark) and Koollook Light. Colors: Dark, Light, Aqua, Eesti, Liwi."
+echo "Griffin is the Porgand default icon (launcher: start-here-kde)."
+echo "Manual system pieces (not installed user-locally):"
+echo "  SDDM:    sudo cp -a theme/sddm/Koollook /usr/share/sddm/themes/ and set Current=Koollook in /etc/sddm.conf"
+echo "  Plymouth: sudo theme/plymouth/install.sh"

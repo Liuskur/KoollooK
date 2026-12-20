@@ -10,7 +10,7 @@
         "Category": "Global Themes (Plasma 6)",
         "Description": "Koollook Light: gold/teal on paper, Koollook Plasma style, light griffin wallpaper. Plasma 6.",
         "EnabledByDefault": false,
-        "Id": "org.koollook.light",
+        "Id": "org.koollook.light.desktop",
         "License": "MIT",
         "Name": "Koollook Light",
     "Version": "0.7.6",

@@ -56,11 +56,6 @@ Decoration {
         }
         return hasSp(options.titleButtonsLeft) || hasSp(options.titleButtonsRight)
     }
-    readonly property string dottedTile: {
-        var p = String(auroraeTheme.decorationPath || "")
-        var i = p.lastIndexOf("/")
-        return (i >= 0 ? p.substring(0, i) : "") + "/dots.svg"
-    }
     readonly property real captionTextW: caption ? Math.min(caption.contentWidth, caption.width) : 0
     readonly property real captionTextX: {
         if (!caption)
@@ -74,7 +69,7 @@ Decoration {
     readonly property int dottedCell: 4
     readonly property int dottedRows: 3
     readonly property int dottedH: 10
-    readonly property color dottedInk: tooltipColors.Kirigami.Theme.backgroundColor
+    readonly property color dottedInk: tooltipColors.Kirigami.Theme.focusColor
     readonly property real barTop: decoration.client.maximized ? auroraeTheme.titleEdgeTopMaximized : (auroraeTheme.titleEdgeTop + root.padding.top)
     readonly property real barH: Math.max(auroraeTheme.titleHeight, auroraeTheme.buttonHeight * auroraeTheme.buttonSizeFactor)
     readonly property bool dottedBar: String(auroraeTheme.decorationPath || "").indexOf("KoollookDotted") >= 0
@@ -119,14 +114,6 @@ Decoration {
         Component.onCompleted: {
             decoration.installTitleItem(titleRect);
         }
-    }
-    Stipple {
-        visible: root.dottedBar
-        z: 0
-        x: decoration.client.maximized ? 0 : root.borders.left
-        y: decoration.client.maximized ? 0 : root.padding.top
-        width: Math.max(0, root.width - x - (decoration.client.maximized ? 0 : root.borders.right))
-        height: root.barH
     }
     KSvg.FrameSvg {
         property bool supportsInactive: hasElementPrefix("decoration-inactive")
@@ -211,6 +198,14 @@ Decoration {
                 duration: auroraeTheme.animationTime
             }
         }
+    }
+    Stipple {
+        visible: root.dottedBar
+        z: 0
+        x: decoration.client.maximized ? 0 : root.borders.left
+        y: (decoration.client.maximized ? 0 : root.padding.top) + Math.max(0, (root.barH - root.dottedH) / 2)
+        width: Math.max(0, root.width - x - (decoration.client.maximized ? 0 : root.borders.right))
+        height: root.dottedH
     }
     AuroraeButtonGroup {
         id: leftButtonGroup

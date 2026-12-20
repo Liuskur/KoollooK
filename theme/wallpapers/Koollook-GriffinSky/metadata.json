@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "Koollook-GriffinSky",
+        "Name": "Koollook Griffin Sky",
+        "Name[et]": "Koollooki greifitaevas",
+        "Description": "Golden mechanical griffin and DJ rabbit among floating islands in morning light",
+        "Description[et]": "Kuldne mehaaniline greif ja DJ-jänes hõljuvate saarte vahel hommikuvalguses",
+        "Authors": [
+            {
+                "Name": "Rait Liiv (griffin artwork), Porgand"
+            }
+        ],
+        "License": "MIT"
+    }
+}

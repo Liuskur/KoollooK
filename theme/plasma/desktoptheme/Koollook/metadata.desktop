@@ -10,12 +10,12 @@ saturation=1.7
 [Desktop Entry]
 Name=Koollook
 Comment=Koollook Plasma style
-X-KDE-PluginInfo-Author=Koollook
+X-KDE-PluginInfo-Author=Dharam Dhurandhar (Stone), Tamás Máté (Koollook)
 X-KDE-PluginInfo-Category=
 X-KDE-PluginInfo-Depends=
 X-KDE-PluginInfo-Email=
 X-KDE-PluginInfo-EnabledByDefault=true
-X-KDE-PluginInfo-License=LGPL
+X-KDE-PluginInfo-License=LGPL-2.1-or-later
 X-KDE-PluginInfo-Name=Koollook
 X-KDE-PluginInfo-Version=0.7.6
 X-KDE-PluginInfo-Website=https://github.com/Liuskur/KoollooK

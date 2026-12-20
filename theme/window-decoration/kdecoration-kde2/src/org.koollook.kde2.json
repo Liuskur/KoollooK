@@ -3,6 +3,17 @@
         "Id": "org.koollook.kde2",
         "Name": "Koollook KDE 2",
         "Description": "KDE 2 window decoration ported to Plasma 6 for Koollook",
+        "Authors": [
+            {
+                "Name": "Christoph Feck",
+                "Email": "cfeck@kde.org"
+            },
+            {
+                "Name": "KoollooK"
+            }
+        ],
+        "License": "BSD-2-Clause",
+        "Website": "https://github.com/Liuskur/KoollooK",
         "ServiceTypes": [
             "org.kde.kdecoration2"
         ]

@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="7" height="7" viewBox="0 0 7 7">
-  <circle cx="3.85" cy="4.2" r="2.15" fill="#050506" opacity="0.62"/>
-  <circle cx="3.35" cy="3.35" r="2.15" fill="#2f2c28"/>
-  <ellipse cx="2.95" cy="2.85" rx="1.45" ry="1.25" fill="#4a453e"/>
-  <ellipse cx="2.7" cy="2.55" rx="0.75" ry="0.55" fill="#7a7164" opacity="0.72"/>
-  <circle cx="2.55" cy="2.4" r="0.32" fill="#c4b49a" opacity="0.42"/>
+  <style type="text/css" id="current-color-scheme">
+    .ColorScheme-ActiveText { color:#e7bf7e; }
+  </style>
+  <circle class="ColorScheme-ActiveText" fill="currentColor" cx="3.35" cy="3.35" r="1.35"/>
 </svg>

@@ -1,8 +1,9 @@
 [Desktop Entry]
 Name=Koollook Dotted
-Comment=KDE 2-style dotted title bar for Koollook
+Comment=KDE 2-style dotted title bar for Koollook, based on Willow Dark Alt Shader (author unknown)
 X-KDE-PluginInfo-Author=Koollook
 X-KDE-PluginInfo-Name=org.koollook.dotted.aurorae
 X-KDE-PluginInfo-Version=0.7.6
-X-KDE-PluginInfo-License=MIT
+X-KDE-PluginInfo-License=GPL-3.0-only
 X-KDE-PluginInfo-EnabledByDefault=false
+X-KDE-PluginInfo-Website=https://github.com/Liuskur/KoollooK

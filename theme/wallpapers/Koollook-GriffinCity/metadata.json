@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "Koollook-GriffinCity",
+        "Name": "Koollook Griffin City",
+        "Name[et]": "Koollooki greifilinn",
+        "Description": "Golden mechanical griffin over a steampunk sky city, DJ rabbit on a garden terrace",
+        "Description[et]": "Kuldne mehhaaniline greif aurupungi taevalinna kohal, DJ-jänes aiaterassil",
+        "Authors": [
+            {
+                "Name": "Rait Liiv (griffin artwork), Porgand"
+            }
+        ],
+        "License": "MIT"
+    }
+}

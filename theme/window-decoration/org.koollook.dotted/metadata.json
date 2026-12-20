@@ -1,15 +1,19 @@
 {
     "KPackageStructure": "KWin/Decoration",
     "KPlugin": {
-        "Authors": [ { "Name": "Koollook" } ],
-        "Description": "Dotted title bar with Koollook buttons; grip stops before title and buttons.",
+        "Authors": [
+            {
+                "Name": "Koollook"
+            }
+        ],
+        "Description": "Dotted title bar with Koollook buttons; grip stops before title and buttons. Buttons based on Willow Dark Alt Shader (author unknown).",
         "Id": "org.koollook.dotted",
-        "License": "MIT",
+        "License": "GPL-3.0-only",
         "Name": "Koollook Dotted",
         "Version": "0.7.6",
-        "EnabledByDefault": true
+        "EnabledByDefault": true,
+        "Website": "https://github.com/Liuskur/KoollooK"
     },
     "X-Plasma-API": "declarativeappletscript",
-    "X-Plasma-MainScript": "ui/main.qml",
-    "X-KWin-Config-TranslationDomain": "aurorae"
+    "X-Plasma-MainScript": "ui/main.qml"
 }

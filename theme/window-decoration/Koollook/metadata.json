@@ -6,11 +6,12 @@
                 "Email": ""
             }
         ],
-        "Description": "KoollooK window decoration for Plasma 6.",
+        "Description": "KoollooK window decoration for Plasma 6, based on Willow Dark Alt Shader (author unknown).",
         "EnabledByDefault": true,
         "Id": "org.koollook.aurorae",
         "License": "GPL-3.0-only",
         "Name": "Koollook",
-        "Version": "0.7.6"
+        "Version": "0.7.6",
+        "Website": "https://github.com/Liuskur/KoollooK"
     }
 }

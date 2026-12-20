@@ -1,16 +1,16 @@
 [SddmGreeterTheme]
 Name=Koollook
-Description=Koollook Dark teal griffin login
-Author=Koollook
+Description=KoollooK Dark griffin login (Porgand native theme)
+Author=Tamás Máté (Koollook)
 Copyright=Koollook
 License=MIT
 Type=sddm-theme
 Version=0.7.6
-Website=
+Website=https://github.com/Liuskur/KoollooK
 Screenshot=preview.png
 MainScript=Main.qml
 ConfigFile=theme.conf
 Email=
-Theme-Id=koollook
+Theme-Id=Koollook
 Theme-API=2.0
 QtVersion=6

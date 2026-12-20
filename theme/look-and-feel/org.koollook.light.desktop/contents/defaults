@@ -8,10 +8,10 @@ Theme=Koollook
 
 [kdeglobals][KDE]
 widgetStyle=Breeze
-LookAndFeelPackage=org.koollook.light
+LookAndFeelPackage=org.koollook.light.desktop
 
 [kcminputrc][Mouse]
-cursorTheme=Qogir-Ubuntu-Dark
+cursorTheme=breeze_cursors
 cursorSize=24
 
 [plasmarc][Theme]
@@ -19,12 +19,12 @@ name=Koollook
 
 [ksplashrc][KSplash]
 Engine=KSplashQML
-Theme=org.koollook.light
+Theme=org.koollook.light.desktop
 
 [kwinrc][org.kde.kdecoration2]
 BorderSizeAuto=false
 ButtonsOnLeft=M
-ButtonsOnRight=IAX
+ButtonsOnRight=_IAX
 NoPlugin=false
 library=org.kde.kwin.aurorae.v2
 theme=__aurorae__svg__Koollook
