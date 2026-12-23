@@ -14,11 +14,11 @@ locale-following hover text. Theme-susceptible like the built-in:
 all colors/fonts from the Plasma/Kirigami theme.
 
 Moved here 2026-12-23 from the standalone
-`JuurPorgand/koollook-digital-clock-mask` repo (v1.1.19, working on
+`JuurPorgand/koollook-digital-clock-mask` repo (v1.1.20, working on
 Queen Plasma 6.8.4); that repo is superseded. The legacy
 patch-overlay mode stayed there — Plasma 6.8 ships the stock clock
 compiled, so the clean own plasmoid is the only supported path.
-Clock version stays 1.1.19 (its own scheme) until the KoollooK
+Clock version stays 1.1.20 (its own scheme) until the KoollooK
 suite version catches up; suite `VERSION` is unchanged.
 
 ## Install / update
@@ -30,7 +30,7 @@ cd KoollooK
 ```
 
 Or clock only, from a clone: `./scripts/package.sh` then
-`kpackagetool6 -t Plasma/Applet -u dist/com.koollook.digitalclock-1.1.19.plasmoid`.
+`kpackagetool6 -t Plasma/Applet -u dist/com.koollook.digitalclock-1.1.20.plasmoid`.
 Update = `git pull` + reinstall; settings survive. Then
 right-click panel → Add Widgets → **Digital Clock (KoollooK)** and
 remove the stock clock.

@@ -15,7 +15,12 @@ receiving plasmoid at `contents/ui/org/koollook/plasma/` by
   `CalendarView` QML types. Do not wrap private modules; implement
   own components against public interfaces.
 - `PlasmaCore.Action` has **no** `children`/default property: no
-  context-menu submenus. Use flat actions labelled with exact text.
+  submenus in `Plasmoid.contextualActions`. For grouped items use an
+  own themed `QQC2.Menu` (nested `QQC2.Menu` = submenu) opened from
+  the compact representation right-click, keeping Hide/Configure in
+  it; keep key toggles as contextual actions too for shell-menu
+  reachability. Stock clock submenu is private `ClipboardMenu` —
+  do not depend on it in official plugins.
 - With `import QtQuick.Controls as QQC2`, attached objects must be
   qualified: `QQC2.ToolTip.text`, never bare `ToolTip.text`.
 - Hover text follows locale: `Intl.DateTimeFormat(Qt.locale().name)`

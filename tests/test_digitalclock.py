@@ -86,5 +86,26 @@ class DigitalClockTest(unittest.TestCase):
                 self.assertIn(key, keys, "%s: %s" % (f, key))
 
 
+    def test_copy_submenu_grouped(self):
+        # Grouped submenu via own QQC2.Menu, not flat contextual
+        # actions and not private ClipboardMenu.
+        self.assertIn('title: i18n("Copy to Clipboard")', MAIN)
+        self.assertGreaterEqual(MAIN.count("QQC2.Menu {"), 2)
+        self.assertIn("Qt.LeftButton | Qt.RightButton", MAIN)
+        self.assertIn("contextMenu.popup()", MAIN)
+        self.assertIn("Plasmoid.contextualActions: [maskAction]", MAIN)
+        self.assertNotIn("Copy to Clipboard: %1", MAIN)
+        self.assertNotIn("private.digitalclock", MAIN)
+        self.assertNotIn("ClipboardMenu", MAIN.replace(
+            "private\n    // ClipboardMenu", ""))
+        for fmt in ('"yyyy-MM-dd"', '"yyyy-MM-dd HH:mm"',
+                    'i18n("Other Calendars")',
+                    'i18n("Hide Clock (KoollooK Mask)")',
+                    'i18n("Configure...")'):
+            self.assertIn(fmt, MAIN)
+        meta = json.loads((CLOCK / "metadata.json").read_text())
+        self.assertEqual(meta["KPlugin"]["Version"], "1.1.20")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

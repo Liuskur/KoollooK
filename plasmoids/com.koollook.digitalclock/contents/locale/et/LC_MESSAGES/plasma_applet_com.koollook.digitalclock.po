@@ -308,3 +308,6 @@ msgstr "Maski font:"
 
 msgid "Mask font size:"
 msgstr "Maski fondi suurus:"
+
+msgid "Configure..."
+msgstr "Seadista..."

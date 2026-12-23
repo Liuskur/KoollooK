@@ -31,6 +31,9 @@ PlasmoidItem {
         return (zone === "" || zone === "Local") ? systemZone() : zone
     }
     function zonedDate(date, tz) { return plasma.zonedDate(date, tz) }
+    function zonePart(date, tz, style) {
+        return plasma.zonePart(date, tz, style)
+    }
     function zoneLabel() {
         return plasma.zonePart(now, effectiveZone(),
             plasmoid.configuration.displayTimezoneAs === 1 ? "long" : "short")
@@ -80,75 +83,13 @@ PlasmoidItem {
     }
     QQC2.TextArea { id: clipboardHelper; visible: false }
 
-    // Stock: "Copy to Clipboard" submenu. PlasmaCore.Action has no
-    // children on Plasma 6.8 (verified on Queen), so same formats as
-    // flat actions labelled with the exact text that will be copied.
-    PlasmaCore.Action {
-        id: copyTime
-        text: i18n("Copy to Clipboard: %1",
-                    root.timeTextFor(root.displayDate(), false))
-        icon.name: "edit-copy"
-        onTriggered: root.copyText(root.timeTextFor(root.displayDate(), false))
-    }
-    PlasmaCore.Action {
-        id: copyTimeTz
-        text: i18n("Copy to Clipboard: %1",
-            root.timeTextFor(root.displayDate(), true) + " "
-            + root.zonePart(root.now, root.effectiveZone(), "long"))
-        icon.name: "edit-copy"
-        onTriggered: root.copyText(root.timeTextFor(root.displayDate(), true)
-            + " " + root.zonePart(root.now, root.effectiveZone(), "long"))
-    }
-    PlasmaCore.Action {
-        id: copyDateShort
-        text: i18n("Copy to Clipboard: %1",
-            Qt.formatDate(root.displayDate(),
-                          Qt.locale().dateFormat(Locale.ShortFormat)))
-        icon.name: "edit-copy"
-        onTriggered: root.copyText(Qt.formatDate(root.displayDate(),
-            Qt.locale().dateFormat(Locale.ShortFormat)))
-    }
-    PlasmaCore.Action {
-        id: copyDateLong
-        text: i18n("Copy to Clipboard: %1",
-            Qt.formatDate(root.displayDate(),
-                          Qt.locale().dateFormat(Locale.LongFormat)))
-        icon.name: "edit-copy"
-        onTriggered: root.copyText(Qt.formatDate(root.displayDate(),
-            Qt.locale().dateFormat(Locale.LongFormat)))
-    }
-    PlasmaCore.Action {
-        id: copyDateLongTime
-        text: i18n("Copy to Clipboard: %1",
-            Qt.formatDate(root.displayDate(),
-                          Qt.locale().dateFormat(Locale.LongFormat))
-            + " " + root.timeTextFor(root.displayDate(), false))
-        icon.name: "edit-copy"
-        onTriggered: root.copyText(Qt.formatDate(root.displayDate(),
-            Qt.locale().dateFormat(Locale.LongFormat))
-            + " " + root.timeTextFor(root.displayDate(), false))
-    }
-    PlasmaCore.Action {
-        id: copyIsoDate
-        text: i18n("Copy to Clipboard: %1",
-                    Qt.formatDate(root.displayDate(), "yyyy-MM-dd"))
-        icon.name: "edit-copy"
-        onTriggered: root.copyText(Qt.formatDate(root.displayDate(), "yyyy-MM-dd"))
-    }
-    PlasmaCore.Action {
-        id: copyIsoDateTime
-        text: i18n("Copy to Clipboard: %1",
-            Qt.formatDateTime(root.displayDate(), "yyyy-MM-dd HH:mm"))
-        icon.name: "edit-copy"
-        onTriggered: root.copyText(Qt.formatDateTime(root.displayDate(),
-                                                     "yyyy-MM-dd HH:mm"))
-    }
-    PlasmaCore.Action {
-        id: otherCalendars
-        text: i18n("Other Calendars")
-        icon.name: "view-calendar"
-        enabled: false
-    }
+    // Copy formats are grouped in a submenu of our own context menu
+    // (below, in compactRepresentation): PlasmaCore.Action is a QAction
+    // binding with no children/default property on Plasma 6.8 (verified
+    // on Queen), and the stock submenu comes from the private
+    // ClipboardMenu type, which an official plugin must not depend on.
+    // QQC2.Menu is the public, themed route. Hide stays a contextual
+    // action too, so it remains reachable from the shell menu.
     PlasmaCore.Action {
         id: maskAction
         text: i18n("Hide Clock (KoollooK Mask)")
@@ -157,14 +98,17 @@ PlasmoidItem {
         checked: root.masked
         onTriggered: plasmoid.configuration.koollookMaskEnabled = checked
     }
-    Plasmoid.contextualActions: [copyTime, copyTimeTz, copyDateShort,
-        copyDateLong, copyDateLongTime, copyIsoDate, copyIsoDateTime,
-        otherCalendars, maskAction]
+    Plasmoid.contextualActions: [maskAction]
 
     compactRepresentation: MouseArea {
         id: compact
-        acceptedButtons: Qt.LeftButton
-        onClicked: root.expanded = !root.expanded
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: function(mouse) {
+            if (mouse.button === Qt.RightButton)
+                contextMenu.popup()
+            else
+                root.expanded = !root.expanded
+        }
         onWheel: function(wheel) {
             if (!plasmoid.configuration.wheelChangesTimezone) return
             var zones = plasmoid.configuration.selectedTimeZones
@@ -225,6 +169,70 @@ PlasmoidItem {
                     && plasmoid.configuration.fontSize > 0
                     ? plasmoid.configuration.fontSize
                     : Kirigami.Theme.defaultFont.pixelSize
+            }
+        }
+
+        QQC2.Menu {
+            id: contextMenu
+            QQC2.Menu {
+                title: i18n("Copy to Clipboard")
+                icon.name: "edit-copy"
+                QQC2.MenuItem {
+                    text: root.timeTextFor(root.displayDate(), false)
+                    onTriggered: root.copyText(text)
+                }
+                QQC2.MenuItem {
+                    text: root.timeTextFor(root.displayDate(), true) + " "
+                        + root.zonePart(root.now, root.effectiveZone(), "long")
+                    onTriggered: root.copyText(text)
+                }
+                QQC2.MenuItem {
+                    text: Qt.formatDate(root.displayDate(),
+                        Qt.locale().dateFormat(Locale.ShortFormat))
+                    onTriggered: root.copyText(text)
+                }
+                QQC2.MenuItem {
+                    text: Qt.formatDate(root.displayDate(),
+                        Qt.locale().dateFormat(Locale.LongFormat))
+                    onTriggered: root.copyText(text)
+                }
+                QQC2.MenuItem {
+                    text: Qt.formatDate(root.displayDate(),
+                            Qt.locale().dateFormat(Locale.LongFormat))
+                        + " " + root.timeTextFor(root.displayDate(), false)
+                    onTriggered: root.copyText(text)
+                }
+                QQC2.MenuItem {
+                    text: Qt.formatDate(root.displayDate(), "yyyy-MM-dd")
+                    onTriggered: root.copyText(text)
+                }
+                QQC2.MenuItem {
+                    text: Qt.formatDateTime(root.displayDate(),
+                                            "yyyy-MM-dd HH:mm")
+                    onTriggered: root.copyText(text)
+                }
+                QQC2.MenuSeparator {}
+                QQC2.MenuItem {
+                    text: i18n("Other Calendars")
+                    icon.name: "view-calendar"
+                    enabled: false
+                }
+            }
+            QQC2.MenuSeparator {}
+            QQC2.MenuItem {
+                text: i18n("Hide Clock (KoollooK Mask)")
+                icon.name: "view-hidden"
+                checkable: true
+                checked: root.masked
+                onTriggered: plasmoid.configuration.koollookMaskEnabled = checked
+            }
+            QQC2.MenuItem {
+                text: i18n("Configure...")
+                icon.name: "configure"
+                onTriggered: {
+                    try { plasmoid.action("configure").trigger() }
+                    catch (e) {}
+                }
             }
         }
         MaskLabel {

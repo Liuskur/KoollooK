@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Digital Clock 1.1.20: Copy to Clipboard grouped into submenu (own QQC2 context menu; PlasmaCore.Action has no children on 6.8, private ClipboardMenu not used)
+
 - **Digital Clock (KoollooK)** (`com.koollook.digitalclock` 1.1.19) moved in from standalone koollook-digital-clock-mask: stock-parity Plasma 6.8+ clock/calendar, KoollooK mask with own font/size, locale hover text, theme-susceptible
 - `shared/plasma` PlasmaAdapter (org.koollook.plasma) isolates Plasma/Qt interfaces with 6.8 notes; `shared/clock` + `shared/mask` librarised components
 - QML syntax checker (`scripts/qml_syntax_check.py`) + `tests/` contract tests, run in CI before packaging
