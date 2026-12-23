@@ -1,0 +1,310 @@
+# Estonian translation for com.koollook.digitalclock.
+# Copyright (c) 2026 Rait Liiv
+# This file is distributed under the same licence as the
+# com.koollook.digitalclock package (MIT).
+msgid ""
+msgstr ""
+"Project-Id-Version: com.koollook.digitalclock 1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22\n"
+"PO-Revision-Date: 2026-12-22\n"
+"Last-Translator: Rait Liiv\n"
+"Language-Team: Estonian\n"
+"Language: et\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Hide Clock (KoollooK Mask)"
+msgstr "Peida kell (KoollooK mask)"
+
+msgid "KoollooK"
+msgstr "KoollooK"
+
+msgid "KoollooK mask:"
+msgstr "KoollooK mask:"
+
+msgid "Hide the clock"
+msgstr "Peida kell"
+
+msgid "Show instead:"
+msgstr "Näita selle asemel:"
+
+msgid "Text to show instead of the clock"
+msgstr "Tekst, mida kella asemel näidata"
+
+msgid "Preview:"
+msgstr "Eelvaade:"
+
+msgid "The mask is off; the clock is shown normally."
+msgstr "Mask on välja lülitatud; kella näidatakse tavapäraselt."
+
+msgid "(blank — the clock area will be empty)"
+msgstr "(tühi — kella ala jääb tühjaks)"
+
+msgid "When the mask is on, the panel clock is replaced by this text. You can also toggle it from the clock's right-click menu. An empty text leaves the clock area blank."
+msgstr "Kui mask on sisse lülitatud, asendatakse paneelil olev kell selle tekstiga. Maski saab sisse ja välja lülitada ka kella paremklõpsu menüüst. Tühi tekst jätab kella ala tühjaks."
+
+msgid "Appearance"
+msgstr "Välimus"
+
+msgid "Calendar"
+msgstr "Kalender"
+
+msgid "Digital Clock (KoollooK)"
+msgstr "Digikell (KoollooK)"
+
+msgid "Right-click to hide the clock behind a custom text"
+msgstr "Paremklõps peidab kella kohandatud teksti taha"
+
+msgid "Time format:"
+msgstr "Kellaaja vorming:"
+
+msgid "12-hour"
+msgstr "12-tunnine"
+
+msgid "24-hour"
+msgstr "24-tunnine"
+
+msgid "Locale default"
+msgstr "Lokaadi vaikimisi"
+
+msgid "Seconds:"
+msgstr "Sekundid:"
+
+msgid "Show seconds"
+msgstr "Näita sekundeid"
+
+msgid "Date:"
+msgstr "Kuupäev:"
+
+msgid "Show date"
+msgstr "Näita kuupäeva"
+
+msgid "Text:"
+msgstr "Tekst:"
+
+msgid "Bold"
+msgstr "Paks"
+
+msgid "Italic"
+msgstr "Kaldkiri"
+
+msgid "Week numbers:"
+msgstr "Nädalate numbrid:"
+
+msgid "Show week numbers"
+msgstr "Näita nädalate numbreid"
+
+msgid "First day of week:"
+msgstr "Nädala esimene päev:"
+
+msgid "Sunday"
+msgstr "Pühapäev"
+
+msgid "Monday"
+msgstr "Esmaspäev"
+
+msgid "Tuesday"
+msgstr "Teisipäev"
+
+msgid "Wednesday"
+msgstr "Kolmapäev"
+
+msgid "Thursday"
+msgstr "Neljapäev"
+
+msgid "Friday"
+msgstr "Reede"
+
+msgid "Saturday"
+msgstr "Laupäev"
+
+msgid "Copy to Clipboard"
+msgstr "Kopeeri lõikelauale"
+
+msgid "Time"
+msgstr "Kellaaeg"
+
+msgid "Date"
+msgstr "Kuupäev"
+
+msgid "Date and Time"
+msgstr "Kuupäev ja kellaaeg"
+
+msgid "ISO Date and Time"
+msgstr "ISO kuupäev ja kellaaeg"
+
+msgid "Copy Time"
+msgstr "Kopeeri kellaaeg"
+
+msgid "Copy Date"
+msgstr "Kopeeri kuupäev"
+
+msgid "Copy Date and Time"
+msgstr "Kopeeri kuupäev ja kellaaeg"
+
+msgid "Today"
+msgstr "Täna"
+
+msgid "Manual"
+msgstr "Käsitsi"
+
+msgid "General:"
+msgstr "Üldine:"
+
+msgid "Display time zone as:"
+msgstr "Kuva ajavöönd kujul:"
+
+msgid "Show seconds:"
+msgstr "Näita sekundeid:"
+
+msgid "Available Add-Ons"
+msgstr "Saadaolevad lisad"
+
+msgid "Add Time Zone..."
+msgstr "Lisa ajavöönd..."
+
+msgid "Show public holidays in various countries or states. Estonian (EE) holidays are built in."
+msgstr "Näita riigipühi eri riikides. Eesti (EE) pühad on sisse ehitatud."
+
+msgid "Text display:"
+msgstr "Teksti kuva:"
+
+msgid "Add more time zones to display all of them in the applet's pop-up, or use one of them for the clock itself"
+msgstr "Lisa ajavööndeid, et neid kõiki vidina hüpikaknas näidata või ühte neist kella jaoks kasutada"
+
+msgid "Years"
+msgstr "Aastad"
+
+msgid "Date format:"
+msgstr "Kuupäeva vorming:"
+
+msgid "Keep Open"
+msgstr "Hoia avatuna"
+
+msgid "Holidays"
+msgstr "Pühad"
+
+msgid "Show lunar phases, solstices, and equinoxes"
+msgstr "Näita kuu faase, pööripäevi ja võrdpäevsusi"
+
+msgid "Automatic"
+msgstr "Automaatne"
+
+msgid "Short date"
+msgstr "Lühike kuupäev"
+
+msgid "Text will follow the system font and expand to fill the available space."
+msgstr "Tekst järgib süsteemi fonti ja laieneb vaba ruumi täitmiseks."
+
+msgid "Use region defaults"
+msgstr "Kasuta piirkonna vaikeväärtusi"
+
+msgid "Long date"
+msgstr "Pikk kuupäev"
+
+msgid "Configure"
+msgstr "Seadista"
+
+msgid "Custom format:"
+msgstr "Kohandatud vorming:"
+
+msgid "Never"
+msgstr "Mitte kunagi"
+
+msgid "Name"
+msgstr "Nimi"
+
+msgid "Switch displayed time zone by scrolling over clock applet"
+msgstr "Vaheta kuvatavat ajavööndit kella vidina peal kerides"
+
+msgid "Months"
+msgstr "Kuud"
+
+msgid "Alternate calendar: not available in this build"
+msgstr "Alternatiivne kalender: selles versioonis pole saadaval"
+
+msgid "Time Zones"
+msgstr "Ajavööndid"
+
+msgid "Show time zone:"
+msgstr "Näita ajavööndit:"
+
+msgid "Or type an IANA name, e.g. Europe/Tallinn"
+msgstr "Või kirjuta IANA nimi, nt Europe/Tallinn"
+
+msgid "Font family:"
+msgstr "Font:"
+
+msgid "Only when different from local time zone"
+msgstr "Ainult siis, kui erineb kohalikust ajavööndist"
+
+msgid "Custom"
+msgstr "Kohandatud"
+
+msgid "Only in the tooltip"
+msgstr "Ainult tööriistavihjes"
+
+msgid "Days"
+msgstr "Päevad"
+
+msgid "Add Time Zone"
+msgstr "Lisa ajavöönd"
+
+msgid "Time display:"
+msgstr "Kellaaja kuva:"
+
+msgid "Astronomical Events"
+msgstr "Astronoomilised sündmused"
+
+msgid "Always"
+msgstr "Alati"
+
+msgid "Tip: Add your home time zone to this list to see the time there even when you're traveling. It will not be shown twice while at home. Using this feature does not change the systemwide time zone."
+msgstr "Nipp: lisa kodune ajavöönd sellesse loendisse, et näha kodust aega ka reisil olles. Kodus olles seda topelt ei näidata. See ei muuda süsteemi ajavööndit."
+
+msgid "Other Calendars"
+msgstr "Muud kalendrid"
+
+msgid "Font size:"
+msgstr "Fondi suurus:"
+
+msgid "Beside time"
+msgstr "Kellaaja kõrval"
+
+msgid "Alternate Calendar"
+msgstr "Alternatiivne kalender"
+
+msgid "Below time"
+msgstr "Kellaaja all"
+
+msgid "Systemwide Time Zone"
+msgstr "Süsteemi ajavöönd"
+
+msgid "Show dates in an alternate calendar system, such as Chinese Lunar or Islamic. Not available in this build; the setting is stored."
+msgstr "Näita kuupäevi alternatiivses kalendris, nt Hiina kuu- või islami kalender. Selles versioonis pole saadaval; säte salvestatakse."
+
+msgid "Holiday country:"
+msgstr "Pühade riik:"
+
+msgid "Code"
+msgstr "Kood"
+
+msgid "Adaptive location"
+msgstr "Kohanduv asukoht"
+
+msgid "Information:"
+msgstr "Teave:"
+
+msgid "Copy to Clipboard: %1"
+msgstr "Kopeeri lõikelauale: %1"
+
+msgid "Local (%1)"
+msgstr "Kohalik (%1)"
+
+msgid "Mask font family:"
+msgstr "Maski font:"
+
+msgid "Mask font size:"
+msgstr "Maski fondi suurus:"

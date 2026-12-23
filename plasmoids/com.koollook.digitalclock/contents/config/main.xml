@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="koollookMaskEnabled" type="Bool"><default>false</default></entry>
+        <entry name="koollookMaskText" type="String"><default>🥕</default></entry>
+        <entry name="koollookMaskFontFamily" type="String"><default></default></entry><!--empty = theme font, independent of clock font-->
+        <entry name="koollookMaskFontSize" type="Int"><default>0</default></entry><!--0 = automatic/theme size-->
+        <!-- Appearance (stock parity) -->
+        <entry name="showDate" type="Bool"><default>true</default></entry>
+        <entry name="dateLocation" type="Int"><default>0</default></entry><!--0 adaptive 1 beside 2 below-->
+        <entry name="showSeconds" type="Bool"><default>false</default></entry><!--legacy-->
+        <entry name="showSecondsMode" type="Int"><default>1</default></entry><!--0 never 1 tooltip 2 always-->
+        <entry name="showTimezoneMode" type="Int"><default>0</default></entry><!--0 only different 1 always-->
+        <entry name="displayTimezoneAs" type="Int"><default>0</default></entry><!--0 code 1 name-->
+        <entry name="use24hFormat" type="Int"><default>2</default></entry><!--0 12h 1 24h 2 region-->
+        <entry name="dateFormat" type="String"><default>shortDate</default></entry>
+        <entry name="customDateFormat" type="String"><default>yyyy-MM-dd</default></entry>
+        <entry name="textStyleMode" type="Int"><default>0</default></entry><!--0 automatic 1 manual-->
+        <entry name="fontFamily" type="String"><default></default></entry>
+        <entry name="fontSize" type="Int"><default>0</default></entry>
+        <entry name="boldText" type="Bool"><default>false</default></entry>
+        <entry name="italicText" type="Bool"><default>false</default></entry>
+        <!-- Calendar -->
+        <entry name="showWeekNumbers" type="Bool"><default>false</default></entry>
+        <entry name="firstDayOfWeek" type="Int"><default>-1</default></entry>
+        <entry name="alternateCalendar" type="Bool"><default>false</default></entry>
+        <entry name="astronomicalEvents" type="Bool"><default>false</default></entry>
+        <entry name="holidaysEvents" type="Bool"><default>false</default></entry>
+        <entry name="holidayCountry" type="String"><default>EE</default></entry>
+        <entry name="enabledCalendarPlugins" type="StringList"><default></default></entry>
+        <!-- Time zones -->
+        <entry name="selectedTimeZones" type="StringList"><default>Local</default></entry>
+        <entry name="lastSelectedTimezone" type="String"><default>Local</default></entry>
+        <entry name="wheelChangesTimezone" type="Bool"><default>true</default></entry>
+        <entry name="showLocalTimezone" type="Bool"><default>true</default></entry>
+        <entry name="showTimezoneString" type="Bool"><default>false</default></entry>
+        <entry name="pinPopup" type="Bool"><default>false</default></entry>
+    </group>
+</kcfg>

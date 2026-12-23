@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Vendor shared glass, location, Appearance, and timekeeping into each plasmoid.
+# Digital clock instead receives shared/plasma adapter + clock/mask components.
 # Also vendor timekeeping JS/CSS into the standalone Muhurta and Hora sites.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -47,3 +48,13 @@ for site in muhurta hora; do
   cp -a "$TIME/koollook-time.js" "$ROOT/web/$site/js/"
   cp -a "$TIME/page.js" "$ROOT/web/$site/js/"
 done
+
+# Digital Clock: plasma adapter (org.koollook.plasma) + reusable
+# calendar popup and mask label. Not glass/location/appearance:
+# the clock is theme-susceptible stock parity with its own pages.
+clock_ui="$ROOT/plasmoids/com.koollook.digitalclock/contents/ui"
+mkdir -p "$clock_ui/org/koollook/plasma"
+cp -a "$ROOT/shared/plasma/PlasmaAdapter.qml" "$ROOT/shared/plasma/qmldir" \
+  "$clock_ui/org/koollook/plasma/"
+cp -a "$ROOT/shared/clock/CalendarPopup.qml" "$clock_ui/"
+cp -a "$ROOT/shared/mask/MaskLabel.qml" "$clock_ui/"

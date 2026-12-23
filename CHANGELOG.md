@@ -1,5 +1,11 @@
 # Changelog — Koollook Widgets
 
+## Unreleased
+
+- **Digital Clock (KoollooK)** (`com.koollook.digitalclock` 1.1.19) moved in from standalone koollook-digital-clock-mask: stock-parity Plasma 6.8+ clock/calendar, KoollooK mask with own font/size, locale hover text, theme-susceptible
+- `shared/plasma` PlasmaAdapter (org.koollook.plasma) isolates Plasma/Qt interfaces with 6.8 notes; `shared/clock` + `shared/mask` librarised components
+- QML syntax checker (`scripts/qml_syntax_check.py`) + `tests/` contract tests, run in CI before packaging
+
 ## 0.7.6
 
 - Weather: station picker matches Plasma Weather Report (search by town, all providers, auto-select)
