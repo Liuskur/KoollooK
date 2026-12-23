@@ -14,9 +14,13 @@ Plasma 6 widgets, theme, and local accessibility STT. Former Celestial Sky (Glas
 | Koollook STT Clip | `com.koollook.sttclip` | 0.7.6 |
 | Koollook STT | `com.koollook.stt` | 0.7.6 |
 | Koollook Wavebar | `com.koollook.audioviz` | 0.7.6 |
+
+| Digital Clock (KoollooK) | `com.koollook.digitalclock` | 1.1.19 |
 `shared/glass` is QML module `org.koollook.glass`. `shared/location` is `org.koollook.location`.
 `shared/appearance/ConfigAppearance.qml` is the common Appearance page.
 `shared/timekeeping/koollook-time.js` is the Muhurta/Hora engine (browser + QML).
+
+`shared/plasma` is QML module `org.koollook.plasma` (PlasmaAdapter, Plasma 6.8 interface notes). `shared/clock` + `shared/mask` are the digital clock calendar popup and KoollooK mask label.
 `scripts/sync-shared.sh` vendors those files into each plasmoid so Store packages stay self-contained.
 
 ## Weather
@@ -33,6 +37,13 @@ It does **not** read System Settings location, and it does **not** share the sav
 ## Planisphere
 
 **KoollooK Planisphere** is the local sky at the widget’s lat/lon (town search, not System Settings location). Planet **ids** stay English; **labels** follow Automatic (KDE country-at-location), Plasma language, or a chosen language. Full notes: `plasmoids/com.koollook.planisphere/README.md`.
+
+## Digital Clock
+
+**Digital Clock (KoollooK)** is stock-parity Plasma 6.8+ clock/calendar
+plus the KoollooK mask (hide clock behind a configurable string, own
+font/size, right-click toggle). Theme-susceptible, locale hover text.
+Full notes: `plasmoids/com.koollook.digitalclock/README.md`.
 
 ## Package
 
@@ -63,6 +74,8 @@ kpackagetool6 -t Plasma/Applet -i dist/com.koollook.calendar-0.7.6.plasmoid
 kpackagetool6 -t Plasma/Applet -i dist/com.koollook.weather-0.7.6.plasmoid
 kpackagetool6 -t Plasma/Applet -i dist/com.koollook.muhurta-0.7.6.plasmoid
 kpackagetool6 -t Plasma/Applet -i dist/com.koollook.hora-0.7.6.plasmoid
+
+kpackagetool6 -t Plasma/Applet -i dist/com.koollook.digitalclock-1.1.19.plasmoid
 ```
 
 Then: Desktop → Add Widgets → search “Koollook”. Standalone sites: open `web/muhurta/index.html` or `web/hora/index.html`.
@@ -76,6 +89,12 @@ shared/glass/                  org.koollook.glass
 shared/location/               org.koollook.location
 shared/appearance/             ConfigAppearance.qml
 shared/timekeeping/            sunrise, muhurta, hora (JS + TimeBoard)
+
+shared/plasma/                 org.koollook.plasma adapter + 6.8 notes
+
+shared/clock/  shared/mask/    calendar popup, KoollooK mask label
+
+tests/                         QML syntax + widget contract tests
 web/muhurta/  web/hora/        standalone Koollook SPAs (open index.html)
 plasmoids/com.koollook.*/      widget-specific sources
 scripts/package.sh             per-piece tarballs + suite bundle

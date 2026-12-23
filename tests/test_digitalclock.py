@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Rait Liiv
+"""Digital Clock integration contracts: layout, adapter boundary,
+mask, theme-only colors, i18n domain, config keys."""
+import json
+import re
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+CLOCK = HERE / "plasmoids/com.koollook.digitalclock"
+MAIN = (CLOCK / "contents/ui/main.qml").read_text(encoding="utf-8")
+
+
+class DigitalClockTest(unittest.TestCase):
+    def test_metadata_official_plugin(self):
+        meta = json.loads((CLOCK / "metadata.json").read_text())
+        self.assertEqual(meta["KPackageStructure"], "Plasma/Applet")
+        self.assertEqual(meta["KPlugin"]["Id"], "com.koollook.digitalclock")
+        self.assertEqual(meta["KPlugin"]["License"], "MIT")
+        self.assertEqual(meta["KPlugin"]["Authors"][0]["Name"], "Rait Liiv")
+        self.assertEqual(meta["X-Plasma-API-Minimum-Version"], "6.8")
+
+    def test_adapter_boundary(self):
+        # Platform Intl/locale touchpoints only in shared/plasma.
+        self.assertNotIn("Intl.", MAIN)
+        self.assertIn("import org.koollook.plasma", MAIN)
+        self.assertIn("PlasmaAdapter { id: plasma }", MAIN)
+        adapter = (HERE / "shared/plasma/PlasmaAdapter.qml").read_text()
+        self.assertIn("Intl.DateTimeFormat(Qt.locale().name", adapter)
+        self.assertIn('dateStyle: "full"', adapter)
+        self.assertTrue((HERE / "shared/plasma/qmldir").exists())
+
+    def test_mask_and_locale_hover(self):
+        self.assertIn("koollookMaskEnabled", MAIN)
+        self.assertIn("MaskLabel {", MAIN)
+        self.assertIn("plasma.localeTimeText(now, effectiveZone()", MAIN)
+        mask = (HERE / "shared/mask/MaskLabel.qml").read_text()
+        vendored = (CLOCK / "contents/ui/MaskLabel.qml").read_text()
+        self.assertEqual(mask, vendored)
+
+    def test_vendored_calendar_matches_shared(self):
+        shared = (HERE / "shared/clock/CalendarPopup.qml").read_text()
+        vendored = (CLOCK / "contents/ui/CalendarPopup.qml").read_text()
+        self.assertEqual(shared, vendored)
+
+    def test_theme_only_colors(self):
+        for base in (CLOCK, HERE / "shared/clock", HERE / "shared/mask",
+                     HERE / "shared/plasma"):
+            for f in base.rglob("*.qml"):
+                text = f.read_text(encoding="utf-8")
+                self.assertIsNone(re.search(r'color:\s*"#', text), f)
+                self.assertIsNone(re.search(r'color:\s*"(red|blue|green|'
+                                            r'black|white|gray|grey)"',
+                                            text), f)
+
+    def test_i18n_domain_convention(self):
+        for f in CLOCK.rglob("*.qml"):
+            self.assertNotIn("i18nd(", f.read_text(encoding="utf-8"), f)
+        po = CLOCK / ("contents/locale/et/LC_MESSAGES/"
+                      "plasma_applet_com.koollook.digitalclock.po")
+        self.assertTrue(po.exists())
+        self.assertIn("Peida kell", po.read_text(encoding="utf-8"))
+
+    def test_config_keys_and_pages(self):
+        xml = (CLOCK / "contents/config/main.xml").read_text()
+        keys = set(re.findall(r'<entry name="(\w+)"', xml))
+        for key in ("koollookMaskEnabled", "koollookMaskText",
+                    "koollookMaskFontFamily", "koollookMaskFontSize",
+                    "showSecondsMode", "selectedTimeZones"):
+            self.assertIn(key, keys)
+        config = (CLOCK / "contents/config/config.qml").read_text()
+        for page in ("ConfigClockAppearance", "ConfigCalendar",
+                     "ConfigTimeZones", "ConfigKoollooK"):
+            self.assertIn(page, config)
+            self.assertTrue(
+                (CLOCK / "contents/ui/config" / (page + ".qml")).exists())
+        # cfg_ handshake keys exist in main.xml
+        for f in (CLOCK / "contents/ui/config").glob("*.qml"):
+            for key in re.findall(r"cfg_(\w+?)(?:Default)?\b",
+                                  f.read_text(encoding="utf-8")):
+                if key.endswith("Default"):
+                    continue
+                self.assertIn(key, keys, "%s: %s" % (f, key))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

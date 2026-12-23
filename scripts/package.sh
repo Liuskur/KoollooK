@@ -59,6 +59,7 @@ package_one com.koollook.stt
 package_one com.koollook.audioviz
 package_one com.koollook.muhurta
 package_one com.koollook.hora
+package_one com.koollook.digitalclock
 
 pack_zst "$DIST/koollook-colors-${SUITE_VER}.tar.zst" theme/color-schemes
 pack_zst "$DIST/koollook-icons-${SUITE_VER}.tar.zst" theme/icons/Koollook

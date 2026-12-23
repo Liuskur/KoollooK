@@ -32,6 +32,11 @@ SHARED_RECEIVERS = {
     "com.koollook.weather", "com.koollook.sttclip",
     "com.koollook.audioviz", "com.koollook.muhurta", "com.koollook.hora",
 }
+# Shared subtrees each plasmoid actually receives (sync-shared.sh).
+# Digital clock gets plasma/clock/mask, not glass/location/appearance.
+SHARED_DIRS = {pid: ("glass", "location", "appearance", "timekeeping")
+               for pid in SHARED_RECEIVERS}
+SHARED_DIRS["com.koollook.digitalclock"] = ("plasma", "clock", "mask")
 I18N_RE = re.compile(r"""i18n(?:c|p|cp)?\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')""")
 
 
@@ -64,10 +69,10 @@ def expected_strings(pid):
     paths = [p for p in paths if "/contents/ui/org/" not in p
              and not p.endswith("contents/ui/config/ConfigAppearance.qml")]
     strings = extract(paths)
-    if pid in SHARED_RECEIVERS:
-        shared = (glob.glob(os.path.join(ROOT, "shared", "**", "*.qml"),
+    for sub in SHARED_DIRS.get(pid, ()):
+        shared = (glob.glob(os.path.join(ROOT, "shared", sub, "**", "*.qml"),
                             recursive=True) +
-                  glob.glob(os.path.join(ROOT, "shared", "**", "*.js"),
+                  glob.glob(os.path.join(ROOT, "shared", sub, "**", "*.js"),
                             recursive=True))
         strings |= extract(shared)
     return strings
