@@ -41,18 +41,18 @@ bone would wash out on the light/gold titlebar.
 ## Install (standalone)
 
 ```bash
-./theme/install.sh            # user-local install + apply dark theme
-KOOLLOOK_APPLY=0 ./theme/install.sh   # files only, apply nothing
+bash theme/install.sh            # user-local install + apply dark theme
+KOOLLOOK_APPLY=0 bash theme/install.sh   # files only, apply nothing
 ```
 
 Or download `koollook-theme-<version>.tar.zst`, extract, and run
-`koollook-theme/theme/install.sh`.
+`bash koollook-theme/theme/install.sh`.
 
 Notes:
 
 - The Aurorae dotted stipple needs the KoollooK Aurorae engine QML
   installed system-wide (affects all Aurorae themes). That is opt-in:
-  `sudo KOOLLOOK_SYSTEM_AURORAE=1 ./theme/install.sh` (backups are
+  `sudo KOOLLOOK_SYSTEM_AURORAE=1 bash theme/install.sh` (backups are
   kept as `*.bak-koollook`). The QML dotted decoration
   (`org.koollook.dotted`) needs no system change.
 - SDDM and Plymouth are system pieces, not installed user-locally;

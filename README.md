@@ -48,7 +48,7 @@ Full notes: `plasmoids/com.koollook.digitalclock/README.md`.
 ## Package
 
 ```bash
-./scripts/package.sh
+bash scripts/package.sh
 ```
 Writes `dist/`:
 
@@ -67,7 +67,7 @@ Writes `dist/`:
 - Full bundle: `koollook-0.7.6.tar.zst` (every piece + `install.sh`)
 
 ```bash
-./scripts/install.sh
+bash scripts/install.sh
 
 Update an existing clone (pull + reinstall, like the clock):
 
@@ -109,7 +109,7 @@ scripts/package.sh             per-piece tarballs + suite bundle
 ## Theme
 
 ```bash
-./theme/install.sh
+bash theme/install.sh
 ```
 
 Color schemes: **Koollook Dark**, **Aqua**, **Eesti**, **Liwi**. Window decorations: **Koollook** and **Koollook Dotted**. See `theme/README.md`, `TESTERS.md`, `PUBLISH.md`.
@@ -119,7 +119,7 @@ Local English speech-to-text into a clip buffer. Tray applet **Koollook STT** st
 Say **delete clip** to empty the buffer. Say **send clip** to type it into the focused field.
 
 ```bash
-./accessibility/koollook-stt/install.sh
+bash accessibility/koollook-stt/install.sh
 koollook-stt --toggle
 ```
 

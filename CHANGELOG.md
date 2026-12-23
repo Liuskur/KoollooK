@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CI packaging fix: scripts invoke each other via bash (snapshot pushes strip exec bits; ./scripts/package.sh failed Permission denied in Actions), workflow runs tests + palette checker before packaging via bash
+
 - KoollooK Plasma Style as one design system: Eesti/Liwi style variants (FallbackTheme asset inheritance, pinned matching colors), palette tokens single-source (shared/appearance/palette.json) + scripts/check-palette.py consistency/contrast checker, install/package include variants
 - All-in-one easy update: root update.sh (dirty refusal, git pull --ff-only, old -> new version, reinstall, --restart)
 

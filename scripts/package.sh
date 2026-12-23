@@ -15,7 +15,7 @@ else
 fi
 command -v zstd >/dev/null || { echo "need zstd" >&2; exit 1; }
 
-"$ROOT/scripts/sync-shared.sh"
+bash "$ROOT/scripts/sync-shared.sh" # bash: snapshot pushes strip exec bits
 python3 "$ROOT/scripts/build-translations.py"
 
 rm -rf "$DIST"
@@ -88,7 +88,7 @@ for d in "$ROOT"/theme/wallpapers/*; do
   fi
 done
 
-# Standalone theme bundle: extract, cd koollook-theme, ./theme/install.sh
+# Standalone theme bundle: extract, cd koollook-theme, bash theme/install.sh
 THEME_STAGE="$(mktemp -d)"
 mkdir -p "$THEME_STAGE/koollook-theme"
 cp -a "$ROOT/theme" "$THEME_STAGE/koollook-theme/theme"
