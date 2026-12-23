@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Release/update hardening (2026-12-23), patterns adopted from reviewing Cir0cuit/plasma-terminal-widget (ideas only, no code): docs/RELEASING.md gains store-update-while-Plasma-runs rules (no new-file imports from main.qml, defensive cfg_* reads, kcfg entries never renamed/removed, version bump for any shipped change), KDE Store entry discipline (one file per entry, version on entry + file, main+tag before store, OCS API read-back, in-repo plain-text store descriptions) and tested-on disclosure; all 9 plasmoids gain BugReportUrl + Copyright metadata, Authors name Rait Liiv with original-author credits kept, patch versions bumped (0.7.7, Digital Clock 1.1.22), enforced by tests/test_metadata_contract.py; installers refuse downgrading a newer installed plasmoid (scripts/check-downgrade.sh, wired into scripts/install.sh, update.sh and the release-bundle installer; tests/test_downgrade_guard.py); update.sh prints CHANGELOG entries newer than the previously checked-out version; tests/nested_plasma_load.sh loads every plasmoid in a hidden nested Plasma session and fails on KoollooK QML errors (runtime verification pending on Queen)
+
 - CI packaging fix: scripts invoke each other via bash (snapshot pushes strip exec bits; ./scripts/package.sh failed Permission denied in Actions), workflow runs tests + palette checker before packaging via bash
 
 - KoollooK Plasma Style as one design system: Eesti/Liwi style variants (FallbackTheme asset inheritance, pinned matching colors), palette tokens single-source (shared/appearance/palette.json) + scripts/check-palette.py consistency/contrast checker, install/package include variants

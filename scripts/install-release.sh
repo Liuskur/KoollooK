@@ -155,15 +155,80 @@ if [[ "$selected" -eq 0 ]]; then
   exit 0
 fi
 
-install_plasmoid() {
+# Downgrade guard, embedded because this script ships standalone in
+# the release bundle (scripts/check-downgrade.sh is the repo-side
+# twin). Get New Widgets may have installed a newer widget than this
+# bundle carries, and kpackagetool6 --upgrade never compares
+# versions. Refuse before installing anything.
+plasmoid_file_for() {
   local needle="$1" f
   for f in "$HERE"/com.koollook.${needle}-*.plasmoid; do
-    echo "widget: $(basename "$f")"
-    kpackagetool6 -t Plasma/Applet -u "$f" 2>/dev/null || kpackagetool6 -t Plasma/Applet -i "$f"
+    printf '%s\n' "$f"
     return 0
   done
-  echo "missing plasmoid matching $needle" >&2
   return 1
+}
+
+# Print "<Id> <Version>" from a .plasmoid file or a metadata.json.
+meta_id_version() {
+  python3 - "$1" <<'PY'
+import json, sys, zipfile
+path = sys.argv[1]
+try:
+    if path.endswith(".plasmoid"):
+        raw = zipfile.ZipFile(path).read("metadata.json")
+        data = json.loads(raw.decode("utf-8"))
+    else:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+    k = data["KPlugin"]
+    print(k["Id"], k["Version"])
+except Exception:
+    pass
+PY
+}
+
+version_newer() {
+  local a b i x y
+  IFS=. read -r -a a <<<"$1"
+  IFS=. read -r -a b <<<"$2"
+  for ((i = 0; i < ${#a[@]} || i < ${#b[@]}; i++)); do
+    x="${a[i]:-0}"; y="${b[i]:-0}"
+    x="${x//[^0-9]/}"; y="${y//[^0-9]/}"
+    x="${x:-0}"; y="${y:-0}"
+    if ((10#$x > 10#$y)); then return 0; fi
+    if ((10#$x < 10#$y)); then return 1; fi
+  done
+  return 1
+}
+
+# Refuse (exit 1) if the bundle's copy of $1 is older than installed.
+check_not_downgrade() {
+  local needle="$1" f id bundle_version installed_meta installed_version
+  f="$(plasmoid_file_for "$needle")" || return 0
+  read -r id bundle_version <<<"$(meta_id_version "$f")"
+  [[ -n "${id:-}" && -n "${bundle_version:-}" ]] || return 0
+  installed_meta="$SHARE/plasma/plasmoids/$id/metadata.json"
+  [[ -f "$installed_meta" ]] || return 0
+  read -r _ installed_version <<<"$(meta_id_version "$installed_meta")"
+  [[ -n "${installed_version:-}" ]] || return 0
+  if version_newer "$installed_version" "$bundle_version"; then
+    echo "Refusing to downgrade $id: installed $installed_version is newer than this bundle's $bundle_version." >&2
+    echo "  Nothing was changed. To downgrade on purpose, remove the" >&2
+    echo "  installed widget and rerun: kpackagetool6 -t Plasma/Applet -r $id" >&2
+    return 1
+  fi
+  return 0
+}
+
+install_plasmoid() {
+  local needle="$1" f
+  f="$(plasmoid_file_for "$needle")" || {
+    echo "missing plasmoid matching $needle" >&2
+    return 1
+  }
+  echo "widget: $(basename "$f")"
+  kpackagetool6 -t Plasma/Applet -u "$f" 2>/dev/null || kpackagetool6 -t Plasma/Applet -i "$f"
 }
 
 STAGING=""
@@ -173,7 +238,12 @@ ensure_staging() {
 }
 
 cleanup() {
-  [[ -n "$STAGING" && -d "$STAGING" ]] && rm -rf "$STAGING"
+  # Explicit return: a false [[ ]] here would otherwise become the
+  # script's exit status and report a successful install as failed.
+  if [[ -n "$STAGING" && -d "$STAGING" ]]; then
+    rm -rf "$STAGING"
+  fi
+  return 0
 }
 trap cleanup EXIT
 
@@ -200,14 +270,23 @@ extract_piece() {
   tar -C "$STAGING" -xf "$f"
 }
 
-[[ "$WANT_PLANISPHERE" -eq 1 ]] && install_plasmoid planisphere
-[[ "$WANT_CALENDAR" -eq 1 ]] && install_plasmoid calendar
-[[ "$WANT_WEATHER" -eq 1 ]] && install_plasmoid weather
-[[ "$WANT_MUHURTA" -eq 1 ]] && install_plasmoid muhurta
-[[ "$WANT_HORA" -eq 1 ]] && install_plasmoid hora
-[[ "$WANT_STTCLIP" -eq 1 ]] && install_plasmoid sttclip
-[[ "$WANT_STTTRAY" -eq 1 ]] && install_plasmoid stt
-[[ "$WANT_WAVEBAR" -eq 1 ]] && install_plasmoid audioviz
+SELECTED_PLASMOIDS=()
+[[ "$WANT_PLANISPHERE" -eq 1 ]] && SELECTED_PLASMOIDS+=(planisphere)
+[[ "$WANT_CALENDAR" -eq 1 ]] && SELECTED_PLASMOIDS+=(calendar)
+[[ "$WANT_WEATHER" -eq 1 ]] && SELECTED_PLASMOIDS+=(weather)
+[[ "$WANT_MUHURTA" -eq 1 ]] && SELECTED_PLASMOIDS+=(muhurta)
+[[ "$WANT_HORA" -eq 1 ]] && SELECTED_PLASMOIDS+=(hora)
+[[ "$WANT_STTCLIP" -eq 1 ]] && SELECTED_PLASMOIDS+=(sttclip)
+[[ "$WANT_STTTRAY" -eq 1 ]] && SELECTED_PLASMOIDS+=(stt)
+[[ "$WANT_WAVEBAR" -eq 1 ]] && SELECTED_PLASMOIDS+=(audioviz)
+
+# Downgrade preflight for every selected widget before installing any.
+for needle in "${SELECTED_PLASMOIDS[@]+"${SELECTED_PLASMOIDS[@]}"}"; do
+  check_not_downgrade "$needle" || exit 1
+done
+for needle in "${SELECTED_PLASMOIDS[@]+"${SELECTED_PLASMOIDS[@]}"}"; do
+  install_plasmoid "$needle"
+done
 
 if [[ "$WANT_COLORS" -eq 1 ]]; then
   extract_piece koollook-colors

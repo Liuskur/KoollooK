@@ -7,11 +7,13 @@
         "Email": "royalpython132@gmail.com"
       },
       {
-        "Name": "Koollook",
+        "Name": "Rait Liiv",
         "Email": ""
       }
     ],
+    "BugReportUrl": "https://github.com/Liuskur/KoollooK/issues",
     "Category": "Date and Time",
+    "Copyright": "© 2026 Rait Liiv. Original author: Tamás Máté.",
     "Description": "KoollooK month calendar using Plasma holiday and sky-event plugins; event names under the date.",
     "Description[et]": "KoollooK kuukalender Plasma püha- ja taevasündmuste pluginatega; sündmuste nimed kuupäeva all.",
     "Icon": "office-calendar",
@@ -19,7 +21,7 @@
     "License": "MIT",
     "Name": "Koollook Calendar",
     "Name[et]": "KoollooK kalender",
-    "Version": "0.7.6",
+    "Version": "0.7.7",
     "Website": "https://github.com/Liuskur/KoollooK"
   },
   "X-Plasma-API-Minimum-Version": "6.0"

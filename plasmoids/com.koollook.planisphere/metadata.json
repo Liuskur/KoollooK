@@ -1,26 +1,28 @@
 {
-    "KPlugin": {
-        "Name": "Koollook Planisphere",
-        "Name[et]": "Koollook Planisfäär",
-        "Description": "Local sky at your location. Planet names follow the location’s language or Plasma Regional Settings.",
-        "Description[et]": "Kohalik taevas sinu asukohas. Planeetide nimed järgivad asukoha keelt või Plasma piirkondlikke seadeid.",
-        "Icon": "weather-clear-night",
-        "Id": "com.koollook.planisphere",
-    "Version": "0.7.6",
-        "Website": "https://github.com/Liuskur/KoollooK",
-        "Authors": [
-            {
-                "Name": "Tamás Máté",
-                "Email": "royalpython132@gmail.com"
-            },
-            {
-                "Name": "Koollook",
-                "Email": ""
-            }
-        ],
-        "Category": "Astronomy",
-        "License": "MIT"
-    },
-    "KPackageStructure": "Plasma/Applet",
-    "X-Plasma-API-Minimum-Version": "6.0"
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Tamás Máté",
+        "Email": "royalpython132@gmail.com"
+      },
+      {
+        "Name": "Rait Liiv",
+        "Email": ""
+      }
+    ],
+    "BugReportUrl": "https://github.com/Liuskur/KoollooK/issues",
+    "Category": "Astronomy",
+    "Copyright": "© 2026 Rait Liiv. Original author: Tamás Máté.",
+    "Description": "Local sky at your location. Planet names follow the location’s language or Plasma Regional Settings.",
+    "Description[et]": "Kohalik taevas sinu asukohas. Planeetide nimed järgivad asukoha keelt või Plasma piirkondlikke seadeid.",
+    "Icon": "weather-clear-night",
+    "Id": "com.koollook.planisphere",
+    "License": "MIT",
+    "Name": "Koollook Planisphere",
+    "Name[et]": "Koollook Planisfäär",
+    "Version": "0.7.7",
+    "Website": "https://github.com/Liuskur/KoollooK"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
 }

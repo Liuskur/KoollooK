@@ -7,7 +7,9 @@
         "Email": ""
       }
     ],
+    "BugReportUrl": "https://github.com/Liuskur/KoollooK/issues",
     "Category": "Date and Time",
+    "Copyright": "© 2026 Rait Liiv",
     "Description": "KoollooK digital clock: stock-parity Plasma clock and calendar, hideable behind a configurable string from the right-click menu.",
     "Description[et]": "KoollooK digikell: tavaline Plasma kell ja kalender, peidetav seadistatava teksti taha paremklõpsu menüüst.",
     "Icon": "office-calendar",
@@ -15,7 +17,7 @@
     "License": "MIT",
     "Name": "Digital Clock (KoollooK)",
     "Name[et]": "Digikell (KoollooK)",
-    "Version": "1.1.21",
+    "Version": "1.1.22",
     "Website": "https://github.com/Liuskur/KoollooK"
   },
   "X-Plasma-API-Minimum-Version": "6.8"

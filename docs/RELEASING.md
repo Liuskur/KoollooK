@@ -35,7 +35,8 @@ Contract tests enforce both.
 
 - [ ] metadata: Id, Name/Description EN+ET, Authors (Rait Liiv +
       original credits), Website, License, Version, Category, Icon,
-      `X-Plasma-API-Minimum-Version` for plasmoids
+      BugReportUrl, Copyright, `X-Plasma-API-Minimum-Version` for
+      plasmoids (enforced by `tests/test_metadata_contract.py`)
 - [ ] Screenshots (no personal files), changelog entry, support link
       to GitHub issues
 - [ ] License split visible: widgets MIT, Plasma style
@@ -44,6 +45,95 @@ Contract tests enforce both.
 - [ ] Updates: KDE Store version bump per unit; `bash update.sh`
       remains the git/suite update path. Checksums in SHA256SUMS;
       store downloads are not signed by us — publish sums with release.
+
+## Updating while Plasma is running
+
+Get New Widgets / Discover replace a plasmoid's files on disk while
+plasmashell keeps running. The running shell does not see the new
+package the way a fresh start does:
+
+- Plasma caches the package folder listing. A widget instance created
+  (or a popup first opened) after the update reads the new `main.qml`,
+  but an import of a file that did not exist in the previously
+  installed release fails until Plasma restarts — the widget shows an
+  error instead of loading. Users may also skip releases, so "new"
+  means missing from any earlier release, not just the last one.
+- A widget that already existed keeps the old list of config entries
+  until restart, so a newly added `cfg_*` value can read as
+  `undefined` in the running shell.
+
+Rules that follow, for every plasmoid:
+
+- `main.qml` and the full representation may only import or load
+  files that every earlier release of that plasmoid already had.
+  Settings/config pages are exempt: each config dialog gets a fresh
+  QML engine, which sees the new files.
+- If a release genuinely needs a new file in the running widget,
+  either inline that code into an existing file for one release, or
+  load it through a `Loader` whose failure shows a placeholder asking
+  the user to restart Plasma — never Plasma's generic error box.
+- Read new config entries defensively, as possibly undefined
+  (e.g. `Plasmoid.configuration.newThing || defaultValue`; mind
+  legitimate `false`/`0`, where an explicit `=== undefined` check is
+  the honest form).
+- Never rename, remove, or change the meaning of a kcfg entry:
+  stored user settings are keyed by entry name. Add a new entry and
+  leave the old one readable.
+- Every new entry's default reproduces the previous behaviour, so an
+  update changes nothing until the user touches the setting.
+- Any change to a shipped plasmoid — metadata included — bumps its
+  `Version`. KPackage only replaces installed files when the new
+  `Version` is strictly higher; without a bump an update can report
+  success while the old files stay.
+
+The installers guard the mirror-image case: `scripts/install.sh`,
+`update.sh` and the release-bundle installer refuse to put an older
+plasmoid over a newer installed one (`scripts/check-downgrade.sh`),
+because `kpackagetool6 --upgrade` itself never compares versions.
+
+## KDE Store entry discipline
+
+- Exactly one downloadable file per store entry. With two files, an
+  update can install the older file again while recording the new
+  version. Replace the file; never add a second one.
+- Set the version in both places: on the store entry and on the file
+  itself, matching `Version` in the package's `metadata.json`.
+- Order matters: land the release on `main` and tag it before
+  uploading to the store, so anyone the store sends to the repo
+  (update instructions, issue link) finds that version already there.
+- After saving, read the entry back through the OCS API
+  (`https://api.kde-look.org/ocs/v1/content/data/<entry-id>`) and
+  check the version, the changed date, the changelog text, and that
+  exactly one download is listed at the new version.
+- Keep each entry's description as a source file in this repo, next
+  to the unit it describes, and paste from there. The store renders
+  descriptions as plain text: line breaks are preserved, Markdown is
+  not rendered, and `&&` in a command shows up escaped — write one
+  paragraph per line and split commands accordingly.
+- Fill the entry's changelog for every version; for store-first
+  updaters it is the only change list they see before restarting
+  Plasma.
+
+## Tested-on disclosure
+
+Every release states, in its notes and store text, what it was
+actually run on (distro, Plasma/Qt versions, Wayland/X11, scaling)
+and what was not tried. A minimum-version claim in metadata is not a
+tested-on claim; do not let the two blur.
+
+Runtime load test before a release, on a Plasma 6 machine:
+
+```bash
+bash tests/nested_plasma_load.sh            # all 9 plasmoids
+bash tests/nested_plasma_load.sh --only com.koollook.digitalclock
+bash tests/nested_plasma_load.sh --dry-run  # plan + preflight only
+```
+
+It runs a hidden nested Plasma session (private home/D-Bus, KWin
+virtual backend), installs each plasmoid there, adds it to a desktop,
+opens its config dialog, and fails on QML errors/warnings naming a
+`com.koollook` plasmoid. Screenshots and logs land in the printed
+output directory. See TESTERS.md.
 
 ## Repo strategy: monorepo now, split by maturity later
 

@@ -4,6 +4,9 @@ set -euo pipefail
 # bash invocations below: snapshot pushes do not preserve exec bits.
 ROOT="$(cd "$(dirname "$0")" && pwd)/.."
 ROOT="$(cd "$ROOT" && pwd)"
+# Never put an older plasmoid over a newer installed one (e.g. from
+# Get New Widgets); kpackagetool6 --upgrade does not compare versions.
+bash "$ROOT/scripts/check-downgrade.sh"
 bash "$ROOT/scripts/package.sh"
 for f in "$ROOT/dist"/com.koollook.*.plasmoid; do
   kpackagetool6 -t Plasma/Applet -u "$f" 2>/dev/null || kpackagetool6 -t Plasma/Applet -i "$f"

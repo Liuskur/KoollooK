@@ -2,10 +2,18 @@
   "KPackageStructure": "Plasma/Applet",
   "KPlugin": {
     "Authors": [
-      { "Name": "Tamás Máté", "Email": "royalpython132@gmail.com" },
-      { "Name": "Koollook", "Email": "" }
+      {
+        "Name": "Tamás Máté",
+        "Email": "royalpython132@gmail.com"
+      },
+      {
+        "Name": "Rait Liiv",
+        "Email": ""
+      }
     ],
+    "BugReportUrl": "https://github.com/Liuskur/KoollooK/issues",
     "Category": "Multimedia",
+    "Copyright": "© 2026 Rait Liiv. Original author: Tamás Máté.",
     "Description": "Circular wavebar for Plasma 6. Visualize microphone or speaker output.",
     "Description[et]": "Ringikujuline laineriba Plasma 6 jaoks. Visualiseeri mikrofoni või kõlari väljundit.",
     "Icon": "audio-input-microphone",
@@ -13,7 +21,7 @@
     "License": "MIT",
     "Name": "Koollook Wavebar",
     "Name[et]": "Koollook Wavebar",
-    "Version": "0.7.6",
+    "Version": "0.7.7",
     "Website": "https://github.com/Liuskur/KoollooK"
   },
   "X-Plasma-API-Minimum-Version": "6.0"

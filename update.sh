@@ -28,9 +28,25 @@ version() {
 }
 
 OLD="$(version)"
+OLD_VER=""
+[ -f VERSION ] && OLD_VER="$(tr -d '[:space:]' < VERSION)"
 git pull --ff-only
 NEW="$(version)"
 echo "KoollooK all-in-one: $OLD -> $NEW"
+
+# What changed since the version this checkout was on: CHANGELOG
+# sections above the old version's heading (Unreleased included).
+if [ -n "$OLD_VER" ] && [ -f CHANGELOG.md ]; then
+    awk -v old="$OLD_VER" '
+        /^## / { if ($2 == old) exit; show = 1 }
+        show { print }
+    ' CHANGELOG.md
+    echo
+fi
+
+# A store update may have installed a newer plasmoid than this
+# checkout carries; refuse to put the older files back.
+bash scripts/check-downgrade.sh
 
 RESTART=0
 ARGS=()

@@ -7,11 +7,13 @@
         "Email": "royalpython132@gmail.com"
       },
       {
-        "Name": "Koollook",
+        "Name": "Rait Liiv",
         "Email": ""
       }
     ],
+    "BugReportUrl": "https://github.com/Liuskur/KoollooK/issues",
     "Category": "Environment and Weather",
+    "Copyright": "© 2026 Rait Liiv. Original author: Tamás Máté.",
     "Description": "KoollooK weather using the same stations and town search as Plasma Weather Report.",
     "Description[et]": "KoollooK ilm samade jaamade ja linnaotsinguga nagu Plasma ilmaennustus.",
     "Icon": "weather-clouds",
@@ -19,7 +21,7 @@
     "License": "MIT",
     "Name": "Koollook Weather",
     "Name[et]": "Koollook Ilm",
-    "Version": "0.7.6",
+    "Version": "0.7.7",
     "Website": "https://github.com/Liuskur/KoollooK"
   },
   "X-Plasma-API-Minimum-Version": "6.0"

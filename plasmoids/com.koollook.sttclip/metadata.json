@@ -7,11 +7,13 @@
         "Email": "royalpython132@gmail.com"
       },
       {
-        "Name": "Koollook",
+        "Name": "Rait Liiv",
         "Email": ""
       }
     ],
+    "BugReportUrl": "https://github.com/Liuskur/KoollooK/issues",
     "Category": "Utilities",
+    "Copyright": "© 2026 Rait Liiv. Original author: Tamás Máté.",
     "Description": "Live local STT clip: everything you dictate, until you say send clip or delete clip.",
     "Description[et]": "Elav kohalik STT [Speech-to-Text] klipp: kõik, mida dikteerid, kuni ütled send clip või delete clip.",
     "Icon": "audio-input-microphone",
@@ -19,7 +21,7 @@
     "License": "MIT",
     "Name": "Koollook STT Clip",
     "Name[et]": "Koollook STT [Speech-to-Text] klipp",
-    "Version": "0.7.6",
+    "Version": "0.7.7",
     "Website": "https://github.com/Liuskur/KoollooK"
   },
   "X-Plasma-API-Minimum-Version": "6.0"

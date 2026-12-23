@@ -32,3 +32,22 @@ kquitapp6 plasmashell; kstart plasmashell
 ```
 
 Then: Add Widgets → Koollook. Window Decorations → **Koollook** or **Koollook Dotted**.
+
+## Runtime load test (nested Plasma, does not touch your desktop)
+
+From a KoollooK clone on a Plasma 6 machine:
+
+```bash
+bash tests/nested_plasma_load.sh --dry-run   # plan + tool preflight, runs nothing
+bash tests/nested_plasma_load.sh             # all 9 plasmoids
+bash tests/nested_plasma_load.sh --only com.koollook.digitalclock
+```
+
+Expected: one `ADDED com.koollook.<name>` line per widget, then
+`PASS: 9 widget(s) loaded in nested Plasma, no KoollooK QML errors`.
+The session is private (own home, D-Bus and KWin virtual display);
+your real desktop and settings are untouched. On failure it prints
+the output directory with `plasmashell.log`, per-widget evaluate logs
+and screenshots — paste the FAIL lines plus the matching log excerpt
+into the bug report. Missing tools are listed by the preflight
+(exit 2, nothing run).
