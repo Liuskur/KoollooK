@@ -12,6 +12,7 @@ This is not a full QML parser; when qmllint is available the test
 suite runs it as well. Usage: qml_syntax_check.py file.qml [...]
 Exit 0 = clean, 1 = errors (printed file:line: message).
 """
+import os
 import re
 import sys
 from pathlib import Path
@@ -190,6 +191,8 @@ def main(argv):
         all_errors += check(path.read_text(encoding="utf-8"), str(path))
     for error in all_errors:
         print(error)
+        if os.environ.get("GITHUB_ACTIONS"):
+            print("::error::%s" % error)
     if all_errors:
         print("%d syntax error(s)" % len(all_errors), file=sys.stderr)
         return 1
