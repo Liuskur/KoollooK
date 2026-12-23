@@ -104,7 +104,7 @@ class DigitalClockTest(unittest.TestCase):
                     'i18n("Configure...")'):
             self.assertIn(fmt, MAIN)
         meta = json.loads((CLOCK / "metadata.json").read_text())
-        self.assertEqual(meta["KPlugin"]["Version"], "1.1.21")
+        self.assertEqual(meta["KPlugin"]["Version"], "1.1.23")
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import QtQuick
 import QtQuick.Layouts
 import "astronomy.js" as Astronomy
@@ -400,7 +401,7 @@ PlasmoidItem {
 
                 Timer {
                     interval: 60000
-                    running: true
+                    running: skyCanvas.visible
                     repeat: true
                     onTriggered: root.refreshSky()
                 }
@@ -1035,6 +1036,7 @@ PlasmoidItem {
                                     horizontalAlignment: Text.AlignHCenter
                                     elide: Text.ElideRight
                                     text: root.bodyLabel(body.name || "")
+                                    textFormat: Text.PlainText
                                     color: night ? "#c8d0d8" : "#f2ffffff"
                                     font.pixelSize: Math.max(10, Math.min(15, infoPanel.tabloidCardW * 0.26))
                                     font.bold: true

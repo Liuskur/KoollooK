@@ -159,3 +159,9 @@ msgstr "Mikrofoni või kõlari tase"
 
 msgid "No audio data. Check the microphone/speaker and that parec is installed."
 msgstr "Helisignaali pole. Kontrolli mikrofoni/kõlarit ja et parec oleks paigaldatud."
+
+msgid "Audio visualizer stopped after repeated failures. Check the microphone/speaker and that parec is installed, then restart it."
+msgstr "Helivisualiseerija peatus korduvate tõrgete järel. Kontrolli mikrofoni/kõlarit ja et parec oleks paigaldatud, seejärel käivita see uuesti."
+
+msgid "Restart visualizer"
+msgstr "Käivita visualiseerija uuesti"

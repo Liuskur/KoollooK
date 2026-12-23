@@ -103,7 +103,10 @@ Item {
                     i18n("24-hour"),
                     i18n("Use region defaults")
                 ]
-                currentIndex: root.cfg_use24hFormat
+                // Effective: anything but 0/1 means region defaults (2)
+                // in main.qml; show that instead of a blank combo.
+                currentIndex: root.cfg_use24hFormat === 0 ? 0
+                    : root.cfg_use24hFormat === 1 ? 1 : 2
                 onActivated: root.cfg_use24hFormat = currentIndex
             }
             RowLayout {

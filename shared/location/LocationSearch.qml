@@ -105,6 +105,9 @@ ColumnLayout {
         locationField.text = (typeof display === "string" && display.length > 0)
             ? display : locationName
         suggestionsPopup.close()
+        // Return keyboard focus to the field the user was typing in,
+        // so picking a suggestion does not strand focus in the popup.
+        locationField.forceActiveFocus()
     }
 
     Label {

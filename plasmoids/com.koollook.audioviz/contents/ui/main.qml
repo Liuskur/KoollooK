@@ -66,6 +66,21 @@ PlasmoidItem {
     // (missing parec/python/device): say so instead of freezing.
     property bool pipelineStale: false
     property int _staleLimitMs: 10000
+    // Respawn-loop protection: after this many consecutive stale
+    // cycles with no data at all, stop reconnecting and offer a
+    // manual restart instead of looping forever on a missing
+    // device/binary. Any valid data resets the counter.
+    property int _staleCycles: 0
+    property bool pipelineStopped: false
+    function restartPipeline() {
+        _staleCycles = 0
+        pipelineStopped = false
+        pipelineStale = false
+        _staleLimitMs = 10000
+        _lastDataMs = Date.now()
+        viz.connectedSources = []
+        reconnectTimer.restart()
+    }
 
     function _restartViz() {
         // Avoid restarting an identical, already-connected source.
@@ -97,6 +112,8 @@ PlasmoidItem {
                 root.bars = out
                 root._lastDataMs = Date.now()
                 root.pipelineStale = false
+                root._staleCycles = 0
+                root.pipelineStopped = false
                 root._staleLimitMs = 10000
             }
         }
@@ -110,7 +127,16 @@ PlasmoidItem {
         onTriggered: {
             if (Date.now() - root._lastDataMs < root._staleLimitMs)
                 return
+            if (root.pipelineStopped)
+                return
             root.pipelineStale = true
+            root._staleCycles += 1
+            if (root._staleCycles >= 5) {
+                // Rapid/never-producing pipeline: stop, do not loop.
+                root.pipelineStopped = true
+                viz.connectedSources = []
+                return
+            }
             // Reconnect with growing backoff (cap 60s) rather than
             // freezing forever or respawn-looping on a missing device.
             root._lastDataMs = Date.now()
@@ -129,6 +155,7 @@ PlasmoidItem {
     Component.onDestruction: {
         watchdog.stop()
         reconnectTimer.stop()
+        viz.connectedSources = []
     }
 
     Connections {
@@ -139,6 +166,7 @@ PlasmoidItem {
     }
 
     fullRepresentation: Item {
+        id: fullRep
         Layout.preferredWidth: Kirigami.Units.gridUnit * 12
         Layout.preferredHeight: Kirigami.Units.gridUnit * 12
         Layout.minimumWidth: Kirigami.Units.gridUnit * 6
@@ -204,13 +232,22 @@ PlasmoidItem {
             anchors.margins: Kirigami.Units.largeSpacing
             visible: root.pipelineStale
             type: Kirigami.MessageType.Warning
-            text: i18n("No audio data. Check the microphone/speaker and that parec is installed.")
+            text: root.pipelineStopped
+                ? i18n("Audio visualizer stopped after repeated failures. Check the microphone/speaker and that parec is installed, then restart it.")
+                : i18n("No audio data. Check the microphone/speaker and that parec is installed.")
+            actions: [
+                Kirigami.Action {
+                    text: i18n("Restart visualizer")
+                    visible: root.pipelineStopped
+                    onTriggered: root.restartPipeline()
+                }
+            ]
         }
 
         Timer {
             id: paintTimer
             interval: 33
-            running: true
+            running: fullRep.visible
             repeat: true
             onTriggered: wave.requestPaint()
             Component.onDestruction: stop()

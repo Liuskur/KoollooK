@@ -82,6 +82,7 @@ Item {
         PlasmaComponents.Label {
             Layout.fillWidth: true
             text: root.locationName
+            textFormat: Text.PlainText
             elide: Text.ElideRight
             font.weight: Font.DemiBold
             color: root.foreground

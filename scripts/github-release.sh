@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Create a GitHub Release (draft) from dist/ after scripts/package.sh.
 # Requires: gh auth, git push of this commit (or pass --target).
 set -euo pipefail

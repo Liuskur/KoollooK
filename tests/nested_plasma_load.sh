@@ -23,11 +23,18 @@
 #
 # Usage: bash tests/nested_plasma_load.sh [--only <id>] [--out <dir>]
 #                                         [--keep] [--dry-run]
+#                                         [--two-instances <id>]
 #   --only <id>   test one plasmoid, e.g. com.koollook.digitalclock
 #   --out <dir>   where logs/screenshots go (default: a temp dir,
 #                 printed at the end; kept on failure)
 #   --keep        keep the private home after the run
 #   --dry-run     print the plan and preflight results, run nothing
+#   --two-instances <id>
+#                 also add a second instance of <id> with different
+#                 config (per-instance isolation check; known pairs:
+#                 digitalclock mask text, weather location, calendar
+#                 first day of week; other ids get a second instance
+#                 with default config)
 # Exit: 0 = all widgets loaded clean, 1 = a check failed,
 #       2 = preflight missing tools (nothing was run).
 #
@@ -41,6 +48,7 @@ ONLY=""
 OUT=""
 KEEP=0
 DRY_RUN=0
+TWO_INSTANCES=""
 
 usage() {
   sed -n '3,37p' "$0" | sed 's/^# \{0,1\}//'
@@ -53,6 +61,7 @@ while [[ $# -gt 0 ]]; do
     --out) OUT="${2:?--out needs a directory}"; shift ;;
     --keep) KEEP=1 ;;
     --dry-run) DRY_RUN=1 ;;
+    --two-instances) TWO_INSTANCES="${2:?--two-instances needs a plasmoid id}"; shift ;;
     *) echo "unknown option: $1 (try --help)" >&2; exit 2 ;;
   esac
   shift
@@ -107,6 +116,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   echo "  5. screenshot per widget (spectacle), scan plasmashell log"
   echo "     for QML errors/warnings referencing com.koollook"
   echo "  6. kill only the PIDs started here; report PASS/FAIL per widget"
+  [[ -n "$TWO_INSTANCES" ]] && echo "  7. second instance of $TWO_INSTANCES with different config"
   if [[ ${#MISSING[@]} -gt 0 ]]; then
     echo "A real run would stop at preflight (exit 2) until the missing"
     echo "tools above are installed."
@@ -248,6 +258,33 @@ for id in "${IDS[@]}"; do
     spectacle -b -n -o "$OUT/$id.png" >/dev/null 2>&1 || true
   fi
 done
+
+
+if [[ -n "$TWO_INSTANCES" ]]; then
+  echo "widget: $TWO_INSTANCES (second instance, different config)"
+  case "$TWO_INSTANCES" in
+    com.koollook.digitalclock) CFG_JS="w2.currentConfigGroup = ['General']; w2.writeConfig('koollookMaskEnabled', true); w2.writeConfig('koollookMaskText', 'B');" ;;
+    com.koollook.weather) CFG_JS="w2.currentConfigGroup = ['General']; w2.writeConfig('location', 'Tartu, Estonia, EE');" ;;
+    com.koollook.calendar) CFG_JS="w2.currentConfigGroup = ['General']; w2.writeConfig('firstDayOfWeek', 0);" ;;
+    *) CFG_JS="" ;;
+  esac
+  result="$(evaluate "
+    var d = desktops()[0];
+    var w2 = d.addWidget('$TWO_INSTANCES');
+    if (!w2) { print('ADD2-FAILED $TWO_INSTANCES'); }
+    else {
+      $CFG_JS
+      if (w2.reloadConfig) w2.reloadConfig();
+      print('ADDED2 $TWO_INSTANCES');
+    }
+  ")"
+  echo "$result" | tee "$OUT/evaluate-$TWO_INSTANCES-second.log"
+  if ! grep -q "ADDED2 $TWO_INSTANCES" <<<"$result"; then
+    echo "FAIL $TWO_INSTANCES: second instance addWidget did not confirm"
+    FAILED=1
+  fi
+  sleep 1
+fi
 
 sleep 2
 # QML problems that name one of our plasmoids fail the run; unrelated

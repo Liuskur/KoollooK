@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Package and install all Koollook Plasma applets, theme, and STT.
 # KOOLLOOK_NO_RELOAD=1 skips the plasmashell reload at the end
 # (update.sh --no-restart sets it).
@@ -29,6 +30,12 @@ for f in "$ROOT/dist"/com.koollook.*.plasmoid; do
   kpackagetool6 -t Plasma/Applet -u "$f" 2>/dev/null || kpackagetool6 -t Plasma/Applet -i "$f"
 done
 bash "$ROOT/theme/install.sh"
+# Konsole colour schemes: plain files Konsole reads from the user's
+# data dir; no kpackagetool type exists for them.
+konsole_dir="${XDG_DATA_HOME:-$HOME/.local/share}/konsole"
+mkdir -p "$konsole_dir"
+cp -a "$ROOT"/theme/konsole/*.colorscheme "$konsole_dir/"
+echo "Konsole schemes installed to $konsole_dir"
 bash "$ROOT/accessibility/koollook-stt/install.sh"
 
 python3 - <<'PY'

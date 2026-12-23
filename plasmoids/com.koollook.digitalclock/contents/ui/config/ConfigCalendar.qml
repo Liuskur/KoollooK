@@ -61,7 +61,8 @@ Item {
                     i18n("Friday"),
                     i18n("Saturday")
                 ]
-                currentIndex: root.cfg_firstDayOfWeek + 1
+                currentIndex: Math.max(0, Math.min(count - 1,
+                    root.cfg_firstDayOfWeek + 1))
                 onActivated: root.cfg_firstDayOfWeek = currentIndex - 1
             }
             Kirigami.Separator {

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Build separate KDE Store release package per installable unit.
 # Suite bundle only with KOOLLOOK_SUITE=1 (avoids byte triplication in CI).
 set -euo pipefail
@@ -86,6 +87,15 @@ for c in "$ROOT"/theme/color-schemes/*.colors; do
   tmp="$(mktemp -d)"; cp -a "$c" "$tmp/"; cp -a "$ROOT/LICENSE" "$tmp/"
   tar -C "$tmp" -czf "$DIST/koollook-color-${name}-${SUITE_VER}.tar.gz" .
   rm -rf "$tmp"; echo "wrote $DIST/koollook-color-${name}-${SUITE_VER}.tar.gz"
+done
+# Konsole schemes: one package per scheme, .colorscheme at root,
+# same shape as the KDE color schemes above. The koollook-*.tar.gz
+# glob in SHA256SUMS (and the suite bundle) covers these already.
+for c in "$ROOT"/theme/konsole/*.colorscheme; do
+  name="$(basename "$c" .colorscheme)"
+  tmp="$(mktemp -d)"; cp -a "$c" "$c.license" "$tmp/"; cp -a "$ROOT/LICENSE" "$tmp/"
+  tar -C "$tmp" -czf "$DIST/koollook-konsole-${name}-${SUITE_VER}.tar.gz" .
+  rm -rf "$tmp"; echo "wrote $DIST/koollook-konsole-${name}-${SUITE_VER}.tar.gz"
 done
 pack_unit koollook-icons theme/icons/Koollook
 pack_unit koollook-plasma-style theme/plasma/desktoptheme/Koollook

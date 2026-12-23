@@ -18,6 +18,12 @@ Item {
     property alias cfg_placeInfo: loc.placeInfo
     property alias cfg_latitude: loc.latitude
     property alias cfg_longitude: loc.longitude
+    property string cfg_sourceDefault: "bbcukmet|weather|Tallinn, Estonia, EE|588409"
+    property string cfg_locationDefault: "Tallinn, Estonia, EE"
+    property string cfg_providerDefault: "bbcukmet"
+    property string cfg_placeInfoDefault: "Tallinn, Estonia, EE|588409"
+    property double cfg_latitudeDefault: 59.43696
+    property double cfg_longitudeDefault: 24.75353
     property int cfg_temperatureUnit: 0
     property int cfg_temperatureUnitDefault: 0
     property var cfg_styleMode

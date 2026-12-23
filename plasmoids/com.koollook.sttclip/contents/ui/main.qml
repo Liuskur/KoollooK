@@ -38,6 +38,7 @@ PlasmoidItem {
     property string lastAction: ""
     // Set by the reload probe: helper absent vs installed-and-idle.
     property bool helperMissing: false
+    property string lastError: ""
 
     function syncCommands() {
         var js = Plasmoid.configuration.commandsJson || ""
@@ -54,8 +55,22 @@ PlasmoidItem {
                     + shellQuote(js) + " 2>/dev/null")
     }
 
-    function sendClip() { runner.exec(shellQuote(sttBin) + " --send-clip 2>/dev/null") }
-    function deleteClip() { runner.exec(shellQuote(sttBin) + " --clear-clip 2>/dev/null") }
+    function sendClip() {
+        if (helperMissing) {
+            lastError = i18n("STT helper not installed: %1", sttBin)
+            return
+        }
+        lastError = ""
+        runner.exec(shellQuote(sttBin) + " --send-clip 2>/dev/null")
+    }
+    function deleteClip() {
+        if (helperMissing) {
+            lastError = i18n("STT helper not installed: %1", sttBin)
+            return
+        }
+        lastError = ""
+        runner.exec(shellQuote(sttBin) + " --clear-clip 2>/dev/null")
+    }
 
     // In-flight reload tracking, as in the STT widget: no shell pile-up
     // from the poll timer, and a hung reload cannot wedge updates.
@@ -131,7 +146,11 @@ PlasmoidItem {
         syncCommands()
         reloadClip()
     }
-    Component.onDestruction: pollTimer.stop()
+    Component.onDestruction: {
+        pollTimer.stop()
+        if (_reloadCmd.length)
+            runner.disconnectSource(_reloadCmd)
+    }
 
     compactRepresentation: MouseArea {
         Layout.minimumWidth: Kirigami.Units.gridUnit * 4
@@ -170,6 +189,13 @@ PlasmoidItem {
 
             Kirigami.InlineMessage {
                 Layout.fillWidth: true
+                visible: root.lastError.length > 0 && !root.helperMissing
+                type: Kirigami.MessageType.Error
+                text: root.lastError
+            }
+
+            Kirigami.InlineMessage {
+                Layout.fillWidth: true
                 visible: root.helperMissing
                 type: Kirigami.MessageType.Warning
                 text: i18n("STT helper not installed") + "\n"
@@ -201,8 +227,13 @@ PlasmoidItem {
                     text: root.clipText.length ? root.clipText : i18n("Dictate to fill this clip. Say “%1” to send, “%2” to clear.",
                         String(Plasmoid.configuration.sendClipPhrase || "send clip").slice(0, 80),
                         String(Plasmoid.configuration.deleteClipPhrase || "delete clip").slice(0, 80))
+                    textFormat: Text.PlainText
                     color: colors.foreground
                     opacity: root.clipText.length ? 1 : 0.55
+                    background: Rectangle {
+                        visible: root.clipText.length === 0
+                        color: Kirigami.Theme.backgroundColor
+                    }
                 }
             }
 

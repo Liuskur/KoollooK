@@ -28,7 +28,7 @@ Item {
         : Qt.locale().firstDayOfWeek
 
     Timer {
-        interval: 30000; running: true; repeat: true
+        interval: 30000; running: root.visible; repeat: true
         onTriggered: root.today = new Date()
     }
     function goToday() {

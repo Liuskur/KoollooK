@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Vendor shared glass, location, Appearance, and timekeeping into each plasmoid.
 # Digital clock instead receives shared/plasma adapter + clock/mask components.
 # Also vendor timekeeping JS/CSS into the standalone Muhurta and Hora sites.

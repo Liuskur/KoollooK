@@ -133,14 +133,29 @@ fi
 
 DECO="$ROOT/theme/window-decoration/kdecoration-kde2"
 if command -v cmake >/dev/null && [[ -f "$DECO/CMakeLists.txt" ]]; then
-  KDE2_BUILD="$(mktemp -d)"
-  cmake -B "$KDE2_BUILD" -S "$DECO" \
-    -DCMAKE_INSTALL_PREFIX="${HOME}/.local" \
-    -DCMAKE_BUILD_TYPE=Release >/tmp/koollook-kde2-cmake.log 2>&1 \
-    && cmake --build "$KDE2_BUILD" -j"$(nproc)" >/tmp/koollook-kde2-build.log 2>&1 \
-    && cmake --install "$KDE2_BUILD" >/tmp/koollook-kde2-install.log 2>&1 \
-    && echo "Koollook KDE 2 decoration installed to ~/.local" \
-    || echo "KDE 2 decoration build skipped (see /tmp/koollook-kde2-*.log)"
+  # Build recovery: always configure in a fresh build directory
+  # (never reuse a half-configured one), and retry once from
+  # scratch if configure/build/install fails, so a failed run
+  # cannot poison the next one. Build dirs are removed either way.
+  kde2_ok=0
+  for attempt in 1 2; do
+    KDE2_BUILD="$(mktemp -d)"
+    if cmake -B "$KDE2_BUILD" -S "$DECO" \
+        -DCMAKE_INSTALL_PREFIX="${HOME}/.local" \
+        -DCMAKE_BUILD_TYPE=Release >/tmp/koollook-kde2-cmake.log 2>&1 \
+      && cmake --build "$KDE2_BUILD" -j"$(nproc)" >/tmp/koollook-kde2-build.log 2>&1 \
+      && cmake --install "$KDE2_BUILD" >/tmp/koollook-kde2-install.log 2>&1; then
+      kde2_ok=1
+    fi
+    rm -rf -- "$KDE2_BUILD"
+    [[ "$kde2_ok" -eq 1 ]] && break
+    echo "KDE 2 decoration build attempt $attempt failed; retrying from a clean build directory" >&2
+  done
+  if [[ "$kde2_ok" -eq 1 ]]; then
+    echo "Koollook KDE 2 decoration installed to ~/.local"
+  else
+    echo "KDE 2 decoration build skipped (see /tmp/koollook-kde2-*.log)"
+  fi
 fi
 
 echo "KoollooK theme installed and applied (dark; elephant-bone accent #e7bf7e)."

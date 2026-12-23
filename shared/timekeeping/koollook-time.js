@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Koollook timekeeping — sunrise, Vedic muhurta, planetary hora.
 // Load in a browser or QML: import "koollook-time.js" as KT
 // MIT

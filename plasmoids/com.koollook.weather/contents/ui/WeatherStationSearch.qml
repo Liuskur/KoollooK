@@ -475,6 +475,9 @@ ColumnLayout {
                     return
                 locationList.currentIndex = index
                 root.applyHit(resultsModel.get(index), true)
+                // Mouse pick must not strand keyboard focus in the
+                // list; the search field is where typing continues.
+                searchField.forceActiveFocus()
             }
         }
 

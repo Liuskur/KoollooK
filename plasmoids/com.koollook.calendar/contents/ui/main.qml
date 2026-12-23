@@ -360,6 +360,7 @@ PlasmoidItem {
                 visible: model.isHeader
                 anchors.fill: parent
                 text: model.title || ""
+                textFormat: Text.PlainText
                 color: colors.foreground
                 opacity: 0.55
                 font.weight: Font.DemiBold

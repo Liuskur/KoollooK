@@ -13,11 +13,11 @@ Item {
 
     property string title
     property string cfg_location: ""
-    property string cfg_locationDefault: ""
+    property string cfg_locationDefault: "Tallinn"
     property double cfg_latitude: 0
-    property double cfg_latitudeDefault: 0
+    property double cfg_latitudeDefault: 59.43696
     property double cfg_longitude: 0
-    property double cfg_longitudeDefault: 0
+    property double cfg_longitudeDefault: 24.75353
     property var cfg_styleMode
     property var cfg_styleModeDefault
     property var cfg_appearance

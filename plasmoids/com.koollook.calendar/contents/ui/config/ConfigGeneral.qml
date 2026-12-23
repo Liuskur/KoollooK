@@ -10,7 +10,11 @@ Item {
     implicitWidth: Kirigami.Units.gridUnit * 28
     implicitHeight: Kirigami.Units.gridUnit * 24
 
-    property alias cfg_firstDayOfWeek: firstDayCombo.currentIndex
+    // Effective value: main.qml clamps hand-edited config to 0..6
+    // (fallback Monday); show that, not the raw stored value. The
+    // stored value is only rewritten when the user picks a day.
+    property int cfg_firstDayOfWeek: 1
+    property int cfg_firstDayOfWeekDefault: 1
     property alias cfg_showWeekNumbers: weekNumbers.checked
     property var cfg_enabledCalendarPlugins
     property int cfg_eventLookaheadDays: 14
@@ -28,6 +32,8 @@ Item {
 
     ComboBox {
         id: firstDayCombo
+        currentIndex: Math.max(0, Math.min(count - 1, root.cfg_firstDayOfWeek))
+        onActivated: function (idx) { root.cfg_firstDayOfWeek = idx }
         Kirigami.FormData.label: i18n("First day of week:")
         model: [
             i18n("Sunday"),

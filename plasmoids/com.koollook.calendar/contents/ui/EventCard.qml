@@ -43,6 +43,7 @@ Item {
         anchors.rightMargin: 6
         anchors.verticalCenter: parent.verticalCenter
         text: card.title
+        textFormat: Text.PlainText
         elide: Text.ElideRight
         color: card._text
     }

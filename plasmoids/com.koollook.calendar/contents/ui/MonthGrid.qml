@@ -210,6 +210,7 @@ Item {
                 visible: cell.eventText.length > 0
                 horizontalAlignment: Text.AlignHCenter
                 text: cell.eventText
+                textFormat: Text.PlainText
                 opacity: cell.inMonth ? 0.8 : 0.35
                 font.pixelSize: Math.max(7, Math.round(Math.min((Kirigami.Theme.smallFont.pixelSize || 12) * 0.72, cell._h * 0.16)))
                 wrapMode: Text.NoWrap

@@ -27,6 +27,12 @@ PlasmoidItem {
     // Set by the reload probe: distinguishes "helper not installed"
     // from a helper that is installed and simply stopped.
     property bool helperMissing: false
+    // Named start failure (helper present but never reaches
+    // "listening", e.g. whisper binary/model missing): shown in the
+    // popup instead of silently staying stopped. No respawn loop:
+    // start is only ever user-triggered here.
+    property string lastError: ""
+    property double _startPendingSinceMs: 0
     readonly property bool listening: listenStatus === "listening"
 
     Plasmoid.icon: listening ? "audio-input-microphone" : "microphone-sensitivity-muted"
@@ -67,7 +73,15 @@ PlasmoidItem {
     // sttBin is quoted everywhere: a home path with spaces/quotes must
     // neither break the command nor inject into it. stderr is dropped so
     // a missing binary does not spam the journal on every poll/click.
-    function start() { runner.exec(shellQuote(sttBin) + " --start 2>/dev/null") }
+    function start() {
+        if (helperMissing) {
+            lastError = i18n("STT helper not installed: %1", sttBin)
+            return
+        }
+        lastError = ""
+        _startPendingSinceMs = Date.now()
+        runner.exec(shellQuote(sttBin) + " --start 2>/dev/null")
+    }
     function stop() { runner.exec(shellQuote(sttBin) + " --stop 2>/dev/null") }
     function toggle() { runner.exec(shellQuote(sttBin) + " --toggle 2>/dev/null") }
     function sendClip() { runner.exec(shellQuote(sttBin) + " --send-clip 2>/dev/null") }
@@ -103,8 +117,16 @@ PlasmoidItem {
                     st = st.slice(0, helperAt).trim()
                 }
                 root.clipText = clip.slice(-20000)
-                if (st.indexOf("running") === 0)
+                if (st.indexOf("running") === 0) {
                     root.listenStatus = "listening"
+                    root._startPendingSinceMs = 0
+                    root.lastError = ""
+                } else if (root._startPendingSinceMs > 0
+                        && Date.now() - root._startPendingSinceMs > 4000
+                        && !root.helperMissing) {
+                    root._startPendingSinceMs = 0
+                    root.lastError = i18n("STT helper did not start listening. Check that the whisper binary and model are installed, then try again.")
+                }
                 else if (st.indexOf("stopped") === 0 || !st.length)
                     // Empty = binary missing/not running; do not stay
                     // stuck on a stale "listening".
@@ -124,7 +146,11 @@ PlasmoidItem {
     }
 
     Component.onCompleted: reload()
-    Component.onDestruction: pollTimer.stop()
+    Component.onDestruction: {
+        pollTimer.stop()
+        if (_reloadCmd.length)
+            runner.disconnectSource(_reloadCmd)
+    }
 
     PlasmaCore.Action {
         id: startAction
@@ -197,6 +223,13 @@ PlasmoidItem {
 
         Kirigami.InlineMessage {
             Layout.fillWidth: true
+            visible: root.lastError.length > 0 && !root.helperMissing
+            type: Kirigami.MessageType.Error
+            text: root.lastError
+        }
+
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
             visible: root.helperMissing
             type: Kirigami.MessageType.Warning
             text: i18n("STT helper not installed") + "\n"
@@ -228,7 +261,12 @@ PlasmoidItem {
                 width: parent.width
                 wrapMode: Text.Wrap
                 text: root.clipText.length ? root.clipText : i18n("Clip empty. Start listening, then say send clip.")
+                textFormat: Text.PlainText
                 opacity: root.clipText.length ? 1 : 0.55
+                background: Rectangle {
+                    visible: root.clipText.length === 0
+                    color: Kirigami.Theme.backgroundColor
+                }
             }
         }
 
@@ -236,6 +274,7 @@ PlasmoidItem {
             Layout.fillWidth: true
             PlasmaComponents.Button {
                 text: root.listening ? i18n("Stop") : i18n("Start")
+                focusPolicy: Qt.NoFocus
                 enabled: !root.helperMissing
                 icon.name: root.listening ? "media-playback-stop" : "media-playback-start"
                 onClicked: root.listening ? root.stop() : root.start()
@@ -257,6 +296,7 @@ PlasmoidItem {
 
         PlasmaComponents.Button {
             Layout.fillWidth: true
+            focusPolicy: Qt.NoFocus
             text: i18n("Audio sources")
             icon.name: "audio-input-microphone"
             onClicked: root.listSources()
@@ -268,6 +308,7 @@ PlasmoidItem {
             font.pointSize: Kirigami.Theme.smallFont.pointSize
             opacity: 0.8
             text: root.sourcesText
+            textFormat: Text.PlainText
         }
     }
 }

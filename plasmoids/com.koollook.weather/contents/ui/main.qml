@@ -95,6 +95,7 @@ PlasmoidItem {
             PlasmaComponents.Label {
                 Layout.fillWidth: true
                 text: Plasmoid.configuration.location || ""
+                textFormat: Text.PlainText
                 elide: Text.ElideRight
                 font.weight: Font.DemiBold
                 color: colors.foreground
@@ -183,6 +184,7 @@ PlasmoidItem {
                 visible: wx.error.length > 0
                 Layout.fillWidth: true
                 text: wx.error
+                textFormat: Text.PlainText
                 wrapMode: Text.Wrap
                 color: colors.foreground
             }
@@ -208,6 +210,7 @@ PlasmoidItem {
                         PlasmaComponents.Label {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: modelData ? (modelData.label || "") : ""
+                        textFormat: Text.PlainText
                             font.pointSize: Kirigami.Theme.smallFont.pointSize
                             color: colors.foreground
                             opacity: 0.7
@@ -261,6 +264,7 @@ PlasmoidItem {
                         Layout.fillHeight: true
                         PlasmaComponents.Label {
                             text: modelData ? (modelData.name || "") : ""
+                        textFormat: Text.PlainText
                             Layout.preferredWidth: Kirigami.Units.gridUnit * 2.6
                             color: colors.foreground
                             font.weight: Font.DemiBold

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Install a Koollook GitHub-release dir on this machine (~/.local, Plasma 6, no root).
 # With no args and a TTY: interactive picker. Flags skip the menu.
 # Download only the piece tarballs you want, or the suite bundle (all of them).

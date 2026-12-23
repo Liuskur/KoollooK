@@ -125,6 +125,7 @@ Item {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
                 text: (name || match) + "  ·  “" + match + "”"
+                textFormat: Text.PlainText
             }
             Button {
                 icon.name: "edit-entry"

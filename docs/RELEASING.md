@@ -15,6 +15,7 @@ packages, no byte triplication).
 | Look-and-feel KoollooK / Light | Plasma/LookAndFeel, Global Themes (Plasma 6) | `koollook-look-and-feel[-light]-<ver>.tar.gz` |
 | Window decorations KoollooK / Dotted | Aurorae, Window Decorations | `koollook-window-decoration[-dotted]-<ver>.tar.gz` |
 | 5 color schemes | Color Schemes | `koollook-color-<Name>-<ver>.tar.gz` (`.colors` at root) |
+| 2 Konsole schemes (Eesti, Liwi) | Konsole Color Schemes | `koollook-konsole-<Name>-<ver>.tar.gz` (`.colorscheme` + `.license` at root; manual install to `~/.local/share/konsole/`, no KPackage type) |
 | Icon theme | Icon Themes | `koollook-icons-<ver>.tar.gz` |
 | Each wallpaper | Wallpapers | `koollook-wallpaper-<Name>-<ver>.tar.gz` |
 | SDDM / Plymouth / accessibility STT | manual install (not Get New) | `koollook-{sddm,plymouth,accessibility}-<ver>.tar.zst` |
@@ -48,6 +49,84 @@ Contract tests enforce both.
 - [ ] Updates: KDE Store version bump per unit; `bash update.sh`
       remains the git/suite update path. Checksums in SHA256SUMS;
       store downloads are not signed by us — publish sums with release.
+
+## Templates
+
+Copy-paste starting points, in our own words, so every unit's
+release text answers the same questions. Fill every bracket; delete
+a line only when it truly does not apply, and say so in the entry
+rather than leaving a silent gap.
+
+### Changelog entry
+
+One entry per unit per version, written for the person deciding
+whether to update — what they will see, not what the code did.
+
+```markdown
+## <Unit name> <version> — <YYYY-MM-DD>
+
+- Before: <what the user saw / could not do>
+  After: <what they see / can do now>
+- Changed halves: <plasmoid | theme | scheme | installer | docs;
+  name each unit touched, e.g. "digitalclock + KoollookLiwi scheme">
+- Fixes: <issue links, one per line; "none" if a feature release>
+- Update: <exact route — Get New Widgets, `bash update.sh`, or
+  manual file copy with destination path; note if a Plasma restart
+  is needed before the change shows>
+- Tested on: <distro, Plasma/Qt versions, Wayland/X11, scaling;
+  plus what was not tried — see Tested-on disclosure below>
+```
+
+Rules: before/after pairs for every user-visible change, no
+"various improvements"; a settings or default change names the old
+and new default; a removed option says what replaces it.
+
+### README checklist (per unit)
+
+- [ ] One-paragraph summary: what it is, who it is for, screenshot
+- [ ] Architecture tree: the unit's folders/files and what each is
+      for, including any vendored `shared/` code and where the
+      original lives
+- [ ] Dependencies with per-distro install commands (at minimum
+      Arch/CachyOS `pacman`, Debian/Ubuntu `apt`, Fedora `dnf`;
+      mark optional helpers and what degrades without them)
+- [ ] Install / update / uninstall, each as exact commands, plus
+      the manual file-copy route and destination paths
+- [ ] Settings table: every setting, its type, default, and effect
+- [ ] Keys/gestures table: every shortcut, click and wheel action
+- [ ] Troubleshooting: exact error text the user might see, quoted
+      verbatim, with cause and fix — one row per known failure,
+      grown from real issue reports, not invented ones
+- [ ] Tested-on line, licence, credits for anything derived
+
+### Screenshot set
+
+Same set for every unit, so listings are comparable and a missing
+shot is obvious:
+
+1. `01-desktop.png` — unit in place on a clean desktop, default
+   settings, KoollooK theme, no personal files, notifications or
+   chat windows visible; clock/date generic
+2. `02-panel.png` — panel placement if the unit supports it
+   (otherwise the unit's main surface at natural size)
+3. `03-edit-mode.png` — edit mode / resize handles if applicable
+4. `04-config.png` — settings dialog, first page, defaults shown
+5. `05-<feature>.png` — optional extras, one feature per shot
+
+Naming: `<unit-slug>-<NN>-<view>.png`, lowercase, stored next to the
+unit (`screenshots/`). Retake the set when the UI changes visibly;
+a stale screenshot is a bug report waiting to happen. Capture at
+100% scaling unless the shot is specifically about scaling, and
+note the scaling in the listing if it differs.
+
+### Store description
+
+Template pointer: the per-unit description source file kept next to
+the unit (see KDE Store entry discipline below) follows this order —
+summary paragraph, feature list, install/update route, settings or
+keys worth knowing before installing, tested-on line, support link,
+licence. Write it in the repo file first and paste from there;
+remember the store shows plain text, one paragraph per line.
 
 ## Updating while Plasma is running
 

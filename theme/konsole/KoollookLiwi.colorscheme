@@ -1,0 +1,105 @@
+# KoollooK Liwi — Konsole colour scheme (light)
+# Anchors: Livonian green #1C6638 (structure: intense foreground,
+# ANSI green), purple #5E2B97 (accent: ANSI magenta, and selection
+# in the KDE colour scheme, which Konsole profiles inherit — this
+# file defines no selection colours), white field #FBFCF7, text
+# #22301F from shared/appearance/palette.json (KoollookLiwi).
+# On a light field the intense variants are deeper, not brighter,
+# so emphasised text gains contrast instead of losing it.
+# Contrast-checked by tests/test_konsole_schemes.py.
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Rait Liiv
+
+[Background]
+Color=251,252,247
+
+[BackgroundFaint]
+Color=238,243,230
+
+[BackgroundIntense]
+Color=226,235,214
+
+[Foreground]
+Color=34,48,31
+
+[ForegroundFaint]
+Color=67,87,63
+
+[ForegroundIntense]
+Color=28,102,56
+
+[Color0]
+Color=43,51,42
+
+[Color0Faint]
+Color=74,85,72
+
+[Color0Intense]
+Color=18,22,15
+
+[Color1]
+Color=176,48,48
+
+[Color1Faint]
+Color=168,74,74
+
+[Color1Intense]
+Color=143,29,34
+
+[Color2]
+Color=28,102,56
+
+[Color2Faint]
+Color=62,125,85
+
+[Color2Intense]
+Color=15,77,42
+
+[Color3]
+Color=138,97,0
+
+[Color3Faint]
+Color=143,107,26
+
+[Color3Intense]
+Color=107,78,0
+
+[Color4]
+Color=15,95,168
+
+[Color4Faint]
+Color=61,116,168
+
+[Color4Intense]
+Color=11,74,134
+
+[Color5]
+Color=94,43,151
+
+[Color5Faint]
+Color=119,80,168
+
+[Color5Intense]
+Color=74,31,122
+
+[Color6]
+Color=14,107,110
+
+[Color6Faint]
+Color=46,127,130
+
+[Color6Intense]
+Color=9,88,92
+
+[Color7]
+Color=122,135,120
+
+[Color7Faint]
+Color=147,161,144
+
+[Color7Intense]
+Color=95,111,94
+
+[General]
+Description=KoollooK Liwi
+Opacity=1

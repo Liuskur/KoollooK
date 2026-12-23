@@ -21,7 +21,7 @@
     "License": "MIT",
     "Name": "Koollook STT Clip",
     "Name[et]": "Koollook STT [Speech-to-Text] klipp",
-    "Version": "0.7.8",
+    "Version": "0.7.9",
     "Website": "https://github.com/Liuskur/KoollooK"
   },
   "X-Plasma-API-Minimum-Version": "6.0"

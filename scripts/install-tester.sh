@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Install this Koollook tester pack on the machine that runs the script.
 # Requires: Plasma 6, kpackagetool6, kwriteconfig6. No root required.
 set -euo pipefail

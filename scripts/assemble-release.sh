@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Build every Koollook release artifact and copy it into ./release
 # (per-piece tarballs, plasmoids, install.sh, checksums, suite bundle).
 set -euo pipefail
