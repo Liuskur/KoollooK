@@ -17,7 +17,7 @@ master yet, and no 512 px installed size). Provenance: see
 | Piece | Id | Origin |
 |-------|-----|--------|
 | Color schemes | `Koollook` (Dark), `KoollookLight`, `KoollookAqua`, `KoollookEesti`, `KoollookLiwi` | Original palettes |
-| Plasma style | `Koollook` | Derived from Stone (Dharam Dhurandhar), LGPL-2.1-or-later |
+| Plasma style | `Koollook`, `KoollookEesti`, `KoollookLiwi` | Derived from Stone (Dharam Dhurandhar), LGPL-2.1-or-later; Eesti/Liwi variants inherit Koollook assets via FallbackTheme and pin matching colors |
 | Icons | `Koollook` | Griffin brand icons, inherits Breeze |
 | Global themes | `org.koollook.desktop` (dark), `org.koollook.light.desktop` | Original, MIT |
 | Window decoration | `Koollook` (Aurorae) | Based on Willow Dark Alt Shader, GPL-3.0-only |
@@ -61,6 +61,15 @@ Notes:
   breeze_cursors, freedesktop sounds.
 - `APPLY_LAYOUT=1` additionally applies the global-theme layout
   (panels/desktop) via lookandfeeltool.
+
+Plasma Style, color scheme and window decoration are one design
+system: palette tokens live in `shared/appearance/palette.json`,
+`scripts/check-palette.py` enforces scheme/style/look-and-feel/
+decoration consistency and WCAG AA contrast. Select style in
+System Settings → Colors & Themes → Plasma Style (`Koollook`
+follows the active color scheme; `KoollookEesti`/`KoollookLiwi`
+pin their matching scheme), decoration in Window Decorations
+(`Koollook`, Aurorae).
 
 Schemes: **Koollook Dark** / **Koollook Light** (gold/teal pair),
 **Aqua** (cream, crimson, gold), **Eesti** (dark; Estonian blue-black-white

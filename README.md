@@ -68,6 +68,12 @@ Writes `dist/`:
 
 ```bash
 ./scripts/install.sh
+
+Update an existing clone (pull + reinstall, like the clock):
+
+```bash
+bash update.sh --restart
+```
 # or, from a downloaded bundle / piece dir:
 kpackagetool6 -t Plasma/Applet -i dist/com.koollook.planisphere-0.7.6.plasmoid
 kpackagetool6 -t Plasma/Applet -i dist/com.koollook.calendar-0.7.6.plasmoid

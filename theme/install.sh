@@ -55,8 +55,10 @@ rm -rf "$HOME_SHARE/plasma/look-and-feel/org.koollook.desktop"
 cp -a "$ROOT/theme/look-and-feel/org.koollook.desktop" "$HOME_SHARE/plasma/look-and-feel/"
 rm -rf "$HOME_SHARE/plasma/look-and-feel/org.koollook.light.desktop"
 cp -a "$ROOT/theme/look-and-feel/org.koollook.light.desktop" "$HOME_SHARE/plasma/look-and-feel/"
-rm -rf "$HOME_SHARE/plasma/desktoptheme/Koollook"
-cp -a "$ROOT/theme/plasma/desktoptheme/Koollook" "$HOME_SHARE/plasma/desktoptheme/Koollook"
+for style in Koollook KoollookEesti KoollookLiwi; do
+  rm -rf "$HOME_SHARE/plasma/desktoptheme/$style"
+  cp -a "$ROOT/theme/plasma/desktoptheme/$style" "$HOME_SHARE/plasma/desktoptheme/$style"
+done
 rm -rf "$HOME_SHARE/icons/Koollook"
 mkdir -p "$HOME_SHARE/icons/Koollook"
 cp -a "$ROOT/theme/icons/Koollook/index.theme" "$ROOT/theme/icons/Koollook/apps" "$ROOT/theme/icons/Koollook/places" "$HOME_SHARE/icons/Koollook/"

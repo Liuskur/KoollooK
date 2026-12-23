@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- KoollooK Plasma Style as one design system: Eesti/Liwi style variants (FallbackTheme asset inheritance, pinned matching colors), palette tokens single-source (shared/appearance/palette.json) + scripts/check-palette.py consistency/contrast checker, install/package include variants
+- All-in-one easy update: root update.sh (dirty refusal, git pull --ff-only, old -> new version, reinstall, --restart)
+
 - Digital Clock 1.1.21: follows Plasma style (PlasmaComponents3 labels/buttons/tabs, Complementary panel color set, automatic font scales to panel, PlasmaExtras.Representation popup, themed context menu palette/background)
 - Digital Clock 1.1.20: Copy to Clipboard grouped into submenu (own QQC2 context menu; PlasmaCore.Action has no children on 6.8, private ClipboardMenu not used)
 
