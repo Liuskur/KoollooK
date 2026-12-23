@@ -18,8 +18,14 @@ jobs:
       - name: Install packagers
         run: sudo apt-get update && sudo apt-get install -y p7zip-full zstd
 
+      - name: QML syntax + unit tests + palette
+        run: |
+          python3 scripts/qml_syntax_check.py $(find plasmoids shared -name '*.qml')
+          python3 -m unittest discover -s tests
+          python3 scripts/check-palette.py
+
       - name: Package all widgets
-        run: ./scripts/package.sh
+        run: bash scripts/package.sh
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
