@@ -10,6 +10,9 @@ import "org/koollook/glass"
 PlasmoidItem {
     id: root
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+    Plasmoid.icon: "clock"
+    toolTipMainText: i18n("Koollook Hora")
+    toolTipSubText: i18n("Planetary hours from local sunrise")
     preferredRepresentation: fullRepresentation
     switchWidth: Kirigami.Units.gridUnit * 8
     switchHeight: Kirigami.Units.gridUnit * 6

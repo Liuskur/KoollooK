@@ -34,3 +34,13 @@ LGPL/GPL/CC-BY-SA; see KDE).
 
 License texts: see the repository `LICENSE` file, which is included
 in every theme tarball. GPL/LGPL full texts are linked there.
+
+Machine-readable provenance: derived components above carry
+REUSE-style `.license` sidecars next to the derived files
+(`SPDX-FileCopyrightText` + `SPDX-License-Identifier`) — the
+Stone-derived Plasma styles, the Willow-derived decoration SVGs
+(both Aurorae variants and the QML dotted decoration), the
+kdecoration-kde2 port, and the KWin Aurorae engine QML. Unresolved
+items stay unresolved in the sidecars too: the Willow original
+author and wallpapers `Koollook-1` … `-7` are **to confirm**, not
+asserted. Approach and rules: `docs/TECHNICAL-APPROACHES.md` §7.

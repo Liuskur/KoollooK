@@ -24,6 +24,9 @@ PlasmoidItem {
     property string clipText: ""
     property string listenStatus: "stopped"
     property string sourcesText: ""
+    // Set by the reload probe: distinguishes "helper not installed"
+    // from a helper that is installed and simply stopped.
+    property bool helperMissing: false
     readonly property bool listening: listenStatus === "listening"
 
     Plasmoid.icon: listening ? "audio-input-microphone" : "microphone-sensitivity-muted"
@@ -49,6 +52,8 @@ PlasmoidItem {
         var cmd = "cat -- " + shellQuote(clipFile)
             + " 2>/dev/null; echo; echo __KOOLLOOK_STATUS_9f3__; "
             + shellQuote(sttBin) + " --status 2>/dev/null | head -1"
+            + "; echo __KOOLLOOK_HELPER_9f3__; test -x "
+            + shellQuote(sttBin) + " && echo present || echo missing"
         if (_reloadCmd === cmd) {
             if (Date.now() - _reloadSinceMs < 5000)
                 return
@@ -91,6 +96,12 @@ PlasmoidItem {
                 var at = out.lastIndexOf(marker)
                 var clip = at === -1 ? out : out.slice(0, at)
                 var st = at === -1 ? "" : out.slice(at + marker.length).trim()
+                var helperAt = st.indexOf("__KOOLLOOK_HELPER_9f3__")
+                if (helperAt !== -1) {
+                    root.helperMissing =
+                        st.slice(helperAt).indexOf("missing") !== -1
+                    st = st.slice(0, helperAt).trim()
+                }
                 root.clipText = clip.slice(-20000)
                 if (st.indexOf("running") === 0)
                     root.listenStatus = "listening"
@@ -184,6 +195,14 @@ PlasmoidItem {
         Layout.preferredHeight: Kirigami.Units.gridUnit * 12
         spacing: Kirigami.Units.smallSpacing
 
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: root.helperMissing
+            type: Kirigami.MessageType.Warning
+            text: i18n("STT helper not installed") + "\n"
+                + i18n("The koollook-stt helper (~/.local/bin/koollook-stt) is missing. Install the KoollooK accessibility pack, then reopen this widget.")
+        }
+
         RowLayout {
             Layout.fillWidth: true
             Kirigami.Icon {
@@ -217,6 +236,7 @@ PlasmoidItem {
             Layout.fillWidth: true
             PlasmaComponents.Button {
                 text: root.listening ? i18n("Stop") : i18n("Start")
+                enabled: !root.helperMissing
                 icon.name: root.listening ? "media-playback-stop" : "media-playback-start"
                 onClicked: root.listening ? root.stop() : root.start()
             }

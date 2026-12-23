@@ -282,3 +282,9 @@ msgstr "kõne, kaubandus, oskus"
 msgid "vigorous"
 msgstr "jõuline"
 
+
+msgid "Koollook Hora"
+msgstr "Koollook Hora"
+
+msgid "Planetary hours from local sunrise"
+msgstr "Planeeditunnid kohalikust päikesetõusust"

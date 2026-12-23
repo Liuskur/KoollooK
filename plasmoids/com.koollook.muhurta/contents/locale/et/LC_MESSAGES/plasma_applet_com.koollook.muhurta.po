@@ -282,3 +282,9 @@ msgstr "kõne, kaubandus, oskus"
 msgid "vigorous"
 msgstr "jõuline"
 
+
+msgid "Koollook Muhurta"
+msgstr "Koollook Muhurta"
+
+msgid "Vedic muhūrtas from local sunrise"
+msgstr "Veeda muhūrtad kohalikust päikesetõusust"

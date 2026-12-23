@@ -150,3 +150,12 @@ msgstr "Tooni läbipaistmatus (%):"
 msgid "Visualizer"
 msgstr "Visualiseerija"
 
+
+msgid "Koollook Wavebar"
+msgstr "Koollook Wavebar"
+
+msgid "Microphone or speaker level"
+msgstr "Mikrofoni või kõlari tase"
+
+msgid "No audio data. Check the microphone/speaker and that parec is installed."
+msgstr "Helisignaali pole. Kontrolli mikrofoni/kõlarit ja et parec oleks paigaldatud."

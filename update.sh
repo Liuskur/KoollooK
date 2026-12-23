@@ -1,14 +1,34 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Rait Liiv
-# Easy update for the KoollooK all-in-one install, same pattern as the
-# Digital Clock update.sh: refuse dirty tracked changes, pull
-# fast-forward only, print old -> new version, reinstall everything.
-# Usage: bash update.sh [--restart] [extra installer args...]
-#   --restart   restart plasmashell after install
+# Easy update for the KoollooK all-in-one install: refuse dirty
+# tracked changes, pull fast-forward only, print old -> new version
+# and the changelog since the old version, reinstall everything.
+# Usage: bash update.sh [--restart|--no-restart] [extra installer args...]
+#   --restart     restart plasmashell after install, without asking
+#   --no-restart  never restart; do it yourself when it suits you
+#   (neither)     ask on a terminal; default to not restarting
 # Extra args are passed to scripts/install.sh.
 set -euo pipefail
 cd "$(dirname "$0")"
+
+# Widgets install into the desktop user's ~/.local; as root they
+# would land in root's home and the real desktop would never see them.
+if [ "$(id -u)" -eq 0 ]; then
+    echo "Error: run update.sh as the user whose desktop shows the widgets, without sudo." >&2
+    exit 1
+fi
+
+# Preflight: fail here with a clear name, not mid-install.
+missing=()
+for tool in git python3 kpackagetool6; do
+    command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
+done
+if [ "${#missing[@]}" -gt 0 ]; then
+    echo "Error: missing required tool(s): ${missing[*]}" >&2
+    echo "KoollooK needs a Plasma 6 desktop (kpackagetool6) plus git and python3." >&2
+    exit 1
+fi
 
 if [ ! -d .git ]; then
     echo "Error: update.sh must run from a git clone of KoollooK." >&2
@@ -20,6 +40,16 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
     git status --short
     exit 1
 fi
+
+RESTART=ask
+ARGS=()
+for arg in "$@"; do
+    case "$arg" in
+        --restart) RESTART=yes ;;
+        --no-restart) RESTART=no ;;
+        *) ARGS+=("$arg") ;;
+    esac
+done
 
 version() {
     local v="0.0.0"
@@ -48,25 +78,29 @@ fi
 # checkout carries; refuse to put the older files back.
 bash scripts/check-downgrade.sh
 
-RESTART=0
-ARGS=()
-for arg in "$@"; do
-    if [ "$arg" = "--restart" ]; then
-        RESTART=1
+# Decide before installing: scripts/install.sh reloads plasmashell
+# itself unless KOOLLOOK_NO_RELOAD=1, so --no-restart must reach it.
+if [ "$RESTART" = ask ]; then
+    if [ -t 0 ]; then
+        echo "Plasma keeps running the old widget code until plasmashell restarts."
+        read -r -p "Restart plasmashell after installing? [y/N] " answer || answer=""
+        case "$answer" in
+            [yY]*) RESTART=yes ;;
+            *) RESTART=no ;;
+        esac
     else
-        ARGS+=("$arg")
+        RESTART=no
     fi
-done
+fi
+if [ "$RESTART" = no ]; then
+    export KOOLLOOK_NO_RELOAD=1
+fi
 
 # bash explicitly: snapshot pushes do not preserve executable bits.
-bash scripts/install.sh "${ARGS[@]}"
+bash scripts/install.sh "${ARGS[@]+"${ARGS[@]}"}"
 
-if [ "$RESTART" = 1 ]; then
-    if command -v kquitapp6 >/dev/null && command -v kstart >/dev/null; then
-        kquitapp6 plasmashell || true
-        kstart plasmashell >/dev/null 2>&1 || true
-    else
-        echo "Note: kquitapp6/kstart not found; restart plasmashell manually."
-    fi
+if [ "$RESTART" = no ]; then
+    echo "Restart plasmashell when it suits you to load the new version:"
+    echo "    kquitapp6 plasmashell; kstart plasmashell"
 fi
 echo "KoollooK updated to $NEW"

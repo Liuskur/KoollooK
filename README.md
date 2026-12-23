@@ -45,6 +45,15 @@ plus the KoollooK mask (hide clock behind a configurable string, own
 font/size, right-click toggle). Theme-susceptible, locale hover text.
 Full notes: `plasmoids/com.koollook.digitalclock/README.md`.
 
+## Docs
+
+- `docs/TECHNICAL-APPROACHES.md` — durable widget approaches:
+  update-while-running rules, graceful degradation, runtime/update
+  testing, script hygiene, store discipline, metadata, panel/desktop
+  duality, provenance, future native-engine template.
+- `docs/RELEASING.md` — per-unit KDE Store release procedure.
+- `TESTERS.md` — tester pack and runtime load test.
+
 ## Package
 
 ```bash

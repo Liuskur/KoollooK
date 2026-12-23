@@ -1,5 +1,8 @@
 # Releasing KoollooK units (KDE Store)
 
+Reasoning and durable approaches behind these rules:
+`docs/TECHNICAL-APPROACHES.md`.
+
 Every installable unit ships as its own release package from
 `bash scripts/package.sh` into `dist/`, with `SHA256SUMS`.
 Suite bundle only with `KOOLLOOK_SUITE=1` (CI artifact is per-unit

@@ -216,3 +216,9 @@ msgstr "Nädalate numbrid:"
 msgid "Years"
 msgstr "Aastad"
 
+
+msgid "Koollook Calendar"
+msgstr "KoollooK kalender"
+
+msgid "Month calendar with holidays"
+msgstr "Kuukalender pühadega"

@@ -13,6 +13,9 @@ import "org/koollook/glass"
 PlasmoidItem {
     id: root
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+    Plasmoid.icon: "audio-input-microphone"
+    toolTipMainText: i18n("Koollook STT Clip")
+    toolTipSubText: i18n("Live dictation clip")
     preferredRepresentation: fullRepresentation
     switchWidth: Kirigami.Units.gridUnit * 10
     switchHeight: Kirigami.Units.gridUnit * 8
@@ -33,6 +36,8 @@ PlasmoidItem {
     property string clipText: ""
     property string listenStatus: "stopped"
     property string lastAction: ""
+    // Set by the reload probe: helper absent vs installed-and-idle.
+    property bool helperMissing: false
 
     function syncCommands() {
         var js = Plasmoid.configuration.commandsJson || ""
@@ -61,6 +66,8 @@ PlasmoidItem {
         var cmd = "cat -- " + shellQuote(clipFile)
             + " 2>/dev/null; echo; echo __KOOLLOOK_STATUS_9f3__; cat -- "
             + shellQuote(statusFile) + " 2>/dev/null"
+            + "; echo __KOOLLOOK_HELPER_9f3__; test -x "
+            + shellQuote(sttBin) + " && echo present || echo missing"
         if (_reloadCmd === cmd) {
             if (Date.now() - _reloadSinceMs < 5000)
                 return
@@ -88,6 +95,12 @@ PlasmoidItem {
                 var at = out.lastIndexOf(marker)
                 var clip = at === -1 ? out : out.slice(0, at)
                 var st = at === -1 ? "" : out.slice(at + marker.length).trim()
+                var helperAt = st.indexOf("__KOOLLOOK_HELPER_9f3__")
+                if (helperAt !== -1) {
+                    root.helperMissing =
+                        st.slice(helperAt).indexOf("missing") !== -1
+                    st = st.slice(0, helperAt).trim()
+                }
                 root.clipText = clip.slice(-20000)
                 // Normalise: only an explicit "listening" is listening;
                 // a missing/empty/garbled status file is idle, not stale.
@@ -155,6 +168,14 @@ PlasmoidItem {
             anchors.margins: Kirigami.Units.largeSpacing
             spacing: Kirigami.Units.smallSpacing
 
+            Kirigami.InlineMessage {
+                Layout.fillWidth: true
+                visible: root.helperMissing
+                type: Kirigami.MessageType.Warning
+                text: i18n("STT helper not installed") + "\n"
+                    + i18n("The koollook-stt helper (~/.local/bin/koollook-stt) is missing. Install the KoollooK accessibility pack, then reopen this widget.")
+            }
+
             RowLayout {
                 Layout.fillWidth: true
                 PlasmaComponents.Label {
@@ -190,12 +211,14 @@ PlasmoidItem {
                 PlasmaComponents.Button {
                     text: i18n("Delete clip")
                     focusPolicy: Qt.NoFocus
+                    enabled: !root.helperMissing
                     onClicked: root.deleteClip()
                 }
                 Item { Layout.fillWidth: true }
                 PlasmaComponents.Button {
                     text: i18n("Send clip")
                     focusPolicy: Qt.NoFocus
+                    enabled: !root.helperMissing
                     onClicked: root.sendClip()
                 }
             }

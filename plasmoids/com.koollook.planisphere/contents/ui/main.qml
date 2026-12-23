@@ -9,7 +9,12 @@ import org.kde.i18n.localeData
 PlasmoidItem {
     id: root
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+    Plasmoid.icon: "weather-clear-night"
+    toolTipMainText: i18n("Koollook Planisphere")
+    toolTipSubText: i18n("Local sky at your location")
     preferredRepresentation: fullRepresentation
+    switchWidth: Kirigami.Units.gridUnit * 14
+    switchHeight: Kirigami.Units.gridUnit * 14
 
     // Appearance palette — same KoollookColors axes as calendar / weather
     KoollookColors {

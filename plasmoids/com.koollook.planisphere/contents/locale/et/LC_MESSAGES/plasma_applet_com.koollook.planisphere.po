@@ -153,3 +153,9 @@ msgstr "Taevasildid:"
 
 msgid "Show planet name labels in the sky"
 msgstr "Näita taevas planeetide nimesilte"
+
+msgid "Koollook Planisphere"
+msgstr "Koollook Planisfäär"
+
+msgid "Local sky at your location"
+msgstr "Kohalik taevas sinu asukohas"

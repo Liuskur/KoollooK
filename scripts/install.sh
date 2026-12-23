@@ -1,6 +1,23 @@
 #!/usr/bin/env bash
 # Package and install all Koollook Plasma applets, theme, and STT.
+# KOOLLOOK_NO_RELOAD=1 skips the plasmashell reload at the end
+# (update.sh --no-restart sets it).
 set -euo pipefail
+
+# Widgets install into the desktop user's ~/.local, never root's.
+if [ "$(id -u)" -eq 0 ]; then
+    echo "Error: run install.sh as the user whose desktop shows the widgets, without sudo." >&2
+    exit 1
+fi
+missing=()
+for tool in python3 kpackagetool6; do
+    command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
+done
+if [ "${#missing[@]}" -gt 0 ]; then
+    echo "Error: missing required tool(s): ${missing[*]}" >&2
+    echo "KoollooK needs a Plasma 6 desktop (kpackagetool6) plus python3." >&2
+    exit 1
+fi
 # bash invocations below: snapshot pushes do not preserve exec bits.
 ROOT="$(cd "$(dirname "$0")" && pwd)/.."
 ROOT="$(cd "$ROOT" && pwd)"
@@ -64,4 +81,8 @@ reload_plasmashell() {
   nohup plasmashell --replace >/tmp/koollook-plasmashell-replace.log 2>&1 &
   disown || true
 }
-reload_plasmashell
+if [ "${KOOLLOOK_NO_RELOAD:-0}" = 1 ]; then
+  echo "Skipping plasmashell reload (KOOLLOOK_NO_RELOAD=1)."
+else
+  reload_plasmashell
+fi

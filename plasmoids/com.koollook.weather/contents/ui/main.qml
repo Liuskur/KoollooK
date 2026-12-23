@@ -11,6 +11,9 @@ import org.kde.ksvg as KSvg
 PlasmoidItem {
     id: root
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+    Plasmoid.icon: "weather-clouds"
+    toolTipMainText: i18n("Koollook Weather")
+    toolTipSubText: i18n("Weather at your chosen station")
     preferredRepresentation: fullRepresentation
     switchWidth: Kirigami.Units.gridUnit * 10
     switchHeight: Kirigami.Units.gridUnit * 8

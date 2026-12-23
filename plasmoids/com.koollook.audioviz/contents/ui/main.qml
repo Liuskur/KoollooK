@@ -10,6 +10,9 @@ import "org/koollook/glass"
 PlasmoidItem {
     id: root
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+    Plasmoid.icon: "audio-input-microphone"
+    toolTipMainText: i18n("Koollook Wavebar")
+    toolTipSubText: i18n("Microphone or speaker level")
     preferredRepresentation: fullRepresentation
     switchWidth: Kirigami.Units.gridUnit * 8
     switchHeight: Kirigami.Units.gridUnit * 8
@@ -59,6 +62,9 @@ PlasmoidItem {
     // silence, so no valid data for a while means the pipeline died
     // (missing parec/python/device) or hung.
     property double _lastDataMs: Date.now()
+    // True when the viz pipeline has produced nothing for a while
+    // (missing parec/python/device): say so instead of freezing.
+    property bool pipelineStale: false
     property int _staleLimitMs: 10000
 
     function _restartViz() {
@@ -90,6 +96,7 @@ PlasmoidItem {
             if (out.length) {
                 root.bars = out
                 root._lastDataMs = Date.now()
+                root.pipelineStale = false
                 root._staleLimitMs = 10000
             }
         }
@@ -103,6 +110,7 @@ PlasmoidItem {
         onTriggered: {
             if (Date.now() - root._lastDataMs < root._staleLimitMs)
                 return
+            root.pipelineStale = true
             // Reconnect with growing backoff (cap 60s) rather than
             // freezing forever or respawn-looping on a missing device.
             root._lastDataMs = Date.now()
@@ -187,6 +195,16 @@ PlasmoidItem {
                     ctx.stroke()
                 }
             }
+        }
+
+        Kirigami.InlineMessage {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: Kirigami.Units.largeSpacing
+            visible: root.pipelineStale
+            type: Kirigami.MessageType.Warning
+            text: i18n("No audio data. Check the microphone/speaker and that parec is installed.")
         }
 
         Timer {

@@ -225,3 +225,9 @@ msgstr "Ilm"
 msgid "Wind condition"
 msgstr "Tuuleolud"
 
+
+msgid "Koollook Weather"
+msgstr "KoollooK Ilm"
+
+msgid "Weather at your chosen station"
+msgstr "Ilm valitud jaamas"

@@ -11,6 +11,9 @@ import "org/koollook/glass"
 PlasmoidItem {
     id: root
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+    Plasmoid.icon: "office-calendar"
+    toolTipMainText: i18n("Koollook Calendar")
+    toolTipSubText: i18n("Month calendar with holidays")
     preferredRepresentation: fullRepresentation
     switchWidth: Kirigami.Units.gridUnit * 12
     switchHeight: Kirigami.Units.gridUnit * 12

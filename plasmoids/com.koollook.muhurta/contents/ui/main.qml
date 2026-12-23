@@ -10,6 +10,9 @@ import "org/koollook/glass"
 PlasmoidItem {
     id: root
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+    Plasmoid.icon: "chronometer"
+    toolTipMainText: i18n("Koollook Muhurta")
+    toolTipSubText: i18n("Vedic muhūrtas from local sunrise")
     preferredRepresentation: fullRepresentation
     switchWidth: Kirigami.Units.gridUnit * 8
     switchHeight: Kirigami.Units.gridUnit * 6

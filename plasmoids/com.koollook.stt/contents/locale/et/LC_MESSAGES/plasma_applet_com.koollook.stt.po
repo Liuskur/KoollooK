@@ -48,3 +48,9 @@ msgstr "kuulab"
 msgid "stopped"
 msgstr "peatatud"
 
+
+msgid "STT helper not installed"
+msgstr "STT abiprogramm pole paigaldatud"
+
+msgid "The koollook-stt helper (~/.local/bin/koollook-stt) is missing. Install the KoollooK accessibility pack, then reopen this widget."
+msgstr "Abiprogramm koollook-stt (~/.local/bin/koollook-stt) puudub. Paigalda KoollooK ligipääsetavuse pakk ja ava vidin uuesti."
