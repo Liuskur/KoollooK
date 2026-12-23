@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VER="$(tr -d '[:space:]' < "$ROOT/VERSION")"
 OUT="$ROOT/release"
 
-"$ROOT/scripts/package.sh"
+bash "$ROOT/scripts/package.sh"
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
