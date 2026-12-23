@@ -4,6 +4,10 @@
             {
                 "Name": "Koollook",
                 "Email": ""
+            },
+            {
+                "Name": "Rait Liiv",
+                "Email": ""
             }
         ],
         "Description": "KDE 2-style dotted title bar (separate from the KoollooK title bar), based on Willow Dark Alt Shader (author unknown).",
@@ -12,6 +16,10 @@
         "License": "GPL-3.0-only",
         "Name": "Koollook Dotted",
         "Version": "0.7.6",
-        "Website": "https://github.com/Liuskur/KoollooK"
+        "Website": "https://github.com/Liuskur/KoollooK",
+        "Name[et]": "KoollooK täpiline",
+        "Description[et]": "KoollooK täpiline akna ääris (Aurorae).",
+        "Category": "Window Decorations",
+        "Icon": "preferences-desktop-theme"
     }
 }

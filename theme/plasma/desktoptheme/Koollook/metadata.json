@@ -7,6 +7,10 @@
             },
             {
                 "Name": "Tamás Máté (Koollook)"
+            },
+            {
+                "Name": "Rait Liiv",
+                "Email": ""
             }
         ],
         "Description": "KoollooK Plasma style, derived from the Stone Plasma style by Dharam Dhurandhar; follows the active color scheme.",
@@ -15,7 +19,11 @@
         "License": "LGPL-2.1-or-later",
         "Name": "Koollook",
         "Version": "0.7.6",
-        "Website": "https://github.com/Liuskur/KoollooK"
+        "Website": "https://github.com/Liuskur/KoollooK",
+        "Name[et]": "KoollooK",
+        "Description[et]": "KoollooK Plasma stiil, mis järgib aktiivset värviskeemi.",
+        "Category": "Plasma Themes",
+        "Icon": "preferences-desktop-theme"
     },
     "X-Plasma-API": "5.0"
 }

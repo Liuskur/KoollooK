@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build Koollook plasmoids, one tarball per piece, and one suite bundle.
+# Build separate KDE Store release package per installable unit.
+# Suite bundle only with KOOLLOOK_SUITE=1 (avoids byte triplication in CI).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIST="$ROOT/dist"
@@ -32,6 +33,24 @@ pack_zst() {
   echo "wrote $out"
 }
 
+# KDE Store unit: tar.gz whose root is the unit folder itself
+# (metadata.json at <Unit>/metadata.json), installable via
+# kpackagetool6 / System Settings Get New where the type supports it.
+pack_unit() {
+  local slug="$1" src="$2"
+  local base tmp out
+  base="$(basename "$src")"
+  tmp="$(mktemp -d)"
+  cp -a "$ROOT/$src" "$tmp/$base"
+  cp -a "$ROOT/LICENSE" "$tmp/$base/LICENSE"
+  rm -rf "$tmp/$base/src" "$tmp/$base/build" "$tmp/$base/.git"
+  out="$DIST/${slug}-${SUITE_VER}.tar.gz"
+  rm -f "$out"
+  tar -C "$tmp" -czf "$out" "$base"
+  rm -rf "$tmp"
+  echo "wrote $out"
+}
+
 package_one() {
   local id="$1"
   local dir="$ROOT/plasmoids/$id"
@@ -61,44 +80,30 @@ package_one com.koollook.muhurta
 package_one com.koollook.hora
 package_one com.koollook.digitalclock
 
-pack_zst "$DIST/koollook-colors-${SUITE_VER}.tar.zst" theme/color-schemes
-pack_zst "$DIST/koollook-icons-${SUITE_VER}.tar.zst" theme/icons/Koollook
-pack_zst "$DIST/koollook-plasma-${SUITE_VER}.tar.zst" theme/plasma/desktoptheme/Koollook theme/plasma/desktoptheme/KoollookEesti theme/plasma/desktoptheme/KoollookLiwi
-pack_zst "$DIST/koollook-titlebar-${SUITE_VER}.tar.zst" \
-  theme/window-decoration/Koollook theme/kwin-aurorae theme/kwin
-pack_zst "$DIST/koollook-dotted-${SUITE_VER}.tar.zst" \
-  theme/window-decoration/KoollookDotted \
-  theme/window-decoration/org.koollook.dotted \
-  theme/window-decoration/kdecoration-kde2
-pack_zst "$DIST/koollook-look-and-feel-${SUITE_VER}.tar.zst" theme/look-and-feel
+# --- Separate release package per installable unit (KDE Store shape) ---
+for c in "$ROOT"/theme/color-schemes/*.colors; do
+  name="$(basename "$c" .colors)"
+  tmp="$(mktemp -d)"; cp -a "$c" "$tmp/"; cp -a "$ROOT/LICENSE" "$tmp/"
+  tar -C "$tmp" -czf "$DIST/koollook-color-${name}-${SUITE_VER}.tar.gz" .
+  rm -rf "$tmp"; echo "wrote $DIST/koollook-color-${name}-${SUITE_VER}.tar.gz"
+done
+pack_unit koollook-icons theme/icons/Koollook
+pack_unit koollook-plasma-style theme/plasma/desktoptheme/Koollook
+pack_unit koollook-plasma-style-eesti theme/plasma/desktoptheme/KoollookEesti
+pack_unit koollook-plasma-style-liwi theme/plasma/desktoptheme/KoollookLiwi
+pack_unit koollook-window-decoration theme/window-decoration/Koollook
+pack_unit koollook-window-decoration-dotted theme/window-decoration/KoollookDotted
+pack_unit koollook-look-and-feel theme/look-and-feel/org.koollook.desktop
+pack_unit koollook-look-and-feel-light theme/look-and-feel/org.koollook.light.desktop
 pack_zst "$DIST/koollook-sddm-${SUITE_VER}.tar.zst" theme/sddm
 pack_zst "$DIST/koollook-plymouth-${SUITE_VER}.tar.zst" theme/plymouth
+pack_zst "$DIST/koollook-accessibility-${SUITE_VER}.tar.zst" accessibility
 
 for d in "$ROOT"/theme/wallpapers/*; do
   [[ -d "$d" ]] || continue
   name="$(basename "$d")"
-  if [[ "$name" == "Koollook" ]]; then
-    pack_zst "$DIST/koollook-wallpaper-${SUITE_VER}.tar.zst" "theme/wallpapers/$name"
-  elif [[ "$name" =~ ^Koollook-([0-9]+)$ ]]; then
-    pack_zst "$DIST/koollook-wallpaper-${BASH_REMATCH[1]}-${SUITE_VER}.tar.zst" "theme/wallpapers/$name"
-  elif [[ "$name" == "Koollook-Light" ]]; then
-    pack_zst "$DIST/koollook-wallpaper-light-${SUITE_VER}.tar.zst" "theme/wallpapers/$name"
-  else
-    pack_zst "$DIST/koollook-wallpaper-${name}-${SUITE_VER}.tar.zst" "theme/wallpapers/$name"
-  fi
+  pack_unit "koollook-wallpaper-${name}" "theme/wallpapers/$name"
 done
-
-# Standalone theme bundle: extract, cd koollook-theme, bash theme/install.sh
-THEME_STAGE="$(mktemp -d)"
-mkdir -p "$THEME_STAGE/koollook-theme"
-cp -a "$ROOT/theme" "$THEME_STAGE/koollook-theme/theme"
-cp -a "$ROOT/LICENSE" "$THEME_STAGE/koollook-theme/LICENSE"
-rm -rf "$THEME_STAGE/koollook-theme/theme/window-decoration/kdecoration-kde2/build"
-tar -C "$THEME_STAGE" -c koollook-theme | zstd -19 -o "$DIST/koollook-theme-${SUITE_VER}.tar.zst"
-rm -rf "$THEME_STAGE"
-echo "wrote $DIST/koollook-theme-${SUITE_VER}.tar.zst"
-
-pack_zst "$DIST/koollook-accessibility-${SUITE_VER}.tar.zst" accessibility
 
 cp -a "$ROOT/README.md" "$DIST/README.md"
 cp -a "$ROOT/LICENSE" "$DIST/LICENSE"
@@ -109,13 +114,14 @@ chmod 755 "$DIST/install.sh"
 
 (
   cd "$DIST"
-  sha256sum -- com.koollook*.plasmoid koollook-*.tar.zst \
+  sha256sum -- com.koollook*.plasmoid koollook-*.tar.gz koollook-*.tar.zst \
     README.md LICENSE TESTERS.md RELEASE-NOTES.md install.sh > SHA256SUMS
 )
 
+if [[ "${KOOLLOOK_SUITE:-0}" == "1" ]]; then
 STAGE="$(mktemp -d)"
 mkdir -p "$STAGE/koollook-${SUITE_VER}"
-cp -a "$DIST"/com.koollook*.plasmoid "$DIST"/koollook-*.tar.zst \
+cp -a "$DIST"/com.koollook*.plasmoid "$DIST"/koollook-*.tar.gz "$DIST"/koollook-*.tar.zst \
   "$DIST/README.md" "$DIST/LICENSE" "$DIST/TESTERS.md" "$DIST/RELEASE-NOTES.md" \
   "$DIST/install.sh" "$DIST/SHA256SUMS" \
   "$STAGE/koollook-${SUITE_VER}/"
@@ -128,4 +134,5 @@ echo "wrote $ARCHIVE"
   cd "$DIST"
   sha256sum -- "koollook-${SUITE_VER}.tar.zst" >> SHA256SUMS
 )
+fi
 ls -1 "$DIST"

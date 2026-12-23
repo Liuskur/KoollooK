@@ -6,7 +6,7 @@
                 "Name": "Dharam Dhurandhar (Stone, original)"
             },
             {
-                "Name": "Tam\u00e1s M\u00e1t\u00e9 (Koollook)"
+                "Name": "Tamás Máté (Koollook)"
             },
             {
                 "Name": "Rait Liiv (KoollooK variant)"
@@ -18,7 +18,11 @@
         "License": "LGPL-2.1-or-later",
         "Name": "KoollookEesti",
         "Version": "0.7.6",
-        "Website": "https://github.com/Liuskur/KoollooK"
+        "Website": "https://github.com/Liuskur/KoollooK",
+        "Name[et]": "KoollooK Eesti",
+        "Description[et]": "KoollooK Plasma stiil Eesti sinimustvalge värviskeemiga.",
+        "Category": "Plasma Themes",
+        "Icon": "preferences-desktop-theme"
     },
     "X-Plasma-API": "5.0"
 }

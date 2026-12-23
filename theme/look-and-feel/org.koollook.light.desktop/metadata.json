@@ -5,6 +5,10 @@
             {
                 "Name": "Koollook",
                 "Email": ""
+            },
+            {
+                "Name": "Rait Liiv",
+                "Email": ""
             }
         ],
         "Category": "Global Themes (Plasma 6)",
@@ -13,8 +17,11 @@
         "Id": "org.koollook.light.desktop",
         "License": "MIT",
         "Name": "Koollook Light",
-    "Version": "0.7.6",
-        "Website": "https://github.com/Liuskur/KoollooK"
+        "Version": "0.7.6",
+        "Website": "https://github.com/Liuskur/KoollooK",
+        "Name[et]": "KoollooK hele",
+        "Description[et]": "KoollooK hele töölaud: heledad värvid, KoollooK akna ääris, Breeze rakendused. Plasma 6.",
+        "Icon": "preferences-desktop-theme"
     },
     "Keywords": "Desktop;Workspace;Appearance;Look and Feel;Koollook;Light;",
     "X-Plasma-APIVersion": "2",

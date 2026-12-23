@@ -4,6 +4,10 @@
             {
                 "Name": "Koollook",
                 "Email": ""
+            },
+            {
+                "Name": "Rait Liiv",
+                "Email": ""
             }
         ],
         "Description": "KoollooK window decoration for Plasma 6, based on Willow Dark Alt Shader (author unknown).",
@@ -12,6 +16,10 @@
         "License": "GPL-3.0-only",
         "Name": "Koollook",
         "Version": "0.7.6",
-        "Website": "https://github.com/Liuskur/KoollooK"
+        "Website": "https://github.com/Liuskur/KoollooK",
+        "Name[et]": "KoollooK",
+        "Description[et]": "KoollooK akna ääris (Aurorae).",
+        "Category": "Window Decorations",
+        "Icon": "preferences-desktop-theme"
     }
 }

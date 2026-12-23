@@ -4,6 +4,10 @@
         "Authors": [
             {
                 "Name": "Koollook"
+            },
+            {
+                "Name": "Rait Liiv",
+                "Email": ""
             }
         ],
         "Description": "Dotted title bar with Koollook buttons; grip stops before title and buttons. Buttons based on Willow Dark Alt Shader (author unknown).",
@@ -12,7 +16,11 @@
         "Name": "Koollook Dotted",
         "Version": "0.7.6",
         "EnabledByDefault": true,
-        "Website": "https://github.com/Liuskur/KoollooK"
+        "Website": "https://github.com/Liuskur/KoollooK",
+        "Name[et]": "KoollooK täpiline",
+        "Description[et]": "KoollooK täpiline akna ääris.",
+        "Category": "Window Decorations",
+        "Icon": "preferences-desktop-theme"
     },
     "X-Plasma-API": "declarativeappletscript",
     "X-Plasma-MainScript": "ui/main.qml"
