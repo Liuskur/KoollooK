@@ -13,6 +13,8 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
+import org.kde.plasma.components as PlasmaComponents3
+import org.kde.plasma.extras as PlasmaExtras
 import org.koollook.plasma
 
 PlasmoidItem {
@@ -102,6 +104,9 @@ PlasmoidItem {
 
     compactRepresentation: MouseArea {
         id: compact
+        // Follow Plasma desktop theme panel colors, not app style.
+        Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
+        Kirigami.Theme.inherit: false
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: function(mouse) {
             if (mouse.button === Qt.RightButton)
@@ -132,16 +137,19 @@ PlasmoidItem {
         implicitHeight: Layout.minimumHeight
         GridLayout {
             id: clockLayout
-            anchors.centerIn: parent
+            anchors.fill: parent
             columns: compact.dateBeside ? 2 : 1
             columnSpacing: Kirigami.Units.smallSpacing
             rowSpacing: 0
             opacity: root.masked ? 0 : 1
             visible: opacity > 0
-            QQC2.Label {
+            PlasmaComponents3.Label {
                 Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
                 text: root.timeText()
-                color: Kirigami.Theme.textColor
                 font.bold: plasmoid.configuration.boldText
                 font.italic: plasmoid.configuration.italicText
                 font.family: plasmoid.configuration.textStyleMode === 1
@@ -151,13 +159,20 @@ PlasmoidItem {
                 font.pixelSize: plasmoid.configuration.textStyleMode === 1
                     && plasmoid.configuration.fontSize > 0
                     ? plasmoid.configuration.fontSize
-                    : Kirigami.Theme.defaultFont.pixelSize
+                    : Kirigami.Units.gridUnit * 4
+                fontSizeMode: plasmoid.configuration.textStyleMode === 1
+                    && plasmoid.configuration.fontSize > 0
+                    ? Text.FixedSize : Text.Fit
+                minimumPixelSize: Kirigami.Theme.smallFont.pixelSize
             }
-            QQC2.Label {
+            PlasmaComponents3.Label {
                 Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
                 visible: plasmoid.configuration.showDate
                 text: root.dateText()
-                color: Kirigami.Theme.textColor
                 opacity: 0.8
                 font.bold: plasmoid.configuration.boldText
                 font.italic: plasmoid.configuration.italicText
@@ -168,13 +183,37 @@ PlasmoidItem {
                 font.pixelSize: plasmoid.configuration.textStyleMode === 1
                     && plasmoid.configuration.fontSize > 0
                     ? plasmoid.configuration.fontSize
-                    : Kirigami.Theme.defaultFont.pixelSize
+                    : Kirigami.Units.gridUnit * 4
+                fontSizeMode: plasmoid.configuration.textStyleMode === 1
+                    && plasmoid.configuration.fontSize > 0
+                    ? Text.FixedSize : Text.Fit
+                minimumPixelSize: Kirigami.Theme.smallFont.pixelSize
             }
         }
 
         QQC2.Menu {
             id: contextMenu
+            Kirigami.Theme.colorSet: Kirigami.Theme.View
+            Kirigami.Theme.inherit: false
+            palette.window: Kirigami.Theme.backgroundColor
+            palette.windowText: Kirigami.Theme.textColor
+            palette.highlight: Kirigami.Theme.highlightColor
+            palette.highlightedText: Kirigami.Theme.highlightedTextColor
+            background: Rectangle {
+                color: Kirigami.Theme.backgroundColor
+                border.color: Kirigami.Theme.disabledTextColor
+                radius: Kirigami.Units.smallSpacing
+            }
             QQC2.Menu {
+                palette.window: Kirigami.Theme.backgroundColor
+                palette.windowText: Kirigami.Theme.textColor
+                palette.highlight: Kirigami.Theme.highlightColor
+                palette.highlightedText: Kirigami.Theme.highlightedTextColor
+                background: Rectangle {
+                    color: Kirigami.Theme.backgroundColor
+                    border.color: Kirigami.Theme.disabledTextColor
+                    radius: Kirigami.Units.smallSpacing
+                }
                 title: i18n("Copy to Clipboard")
                 icon.name: "edit-copy"
                 QQC2.MenuItem {
@@ -244,5 +283,7 @@ PlasmoidItem {
             maskFontSize: plasmoid.configuration.koollookMaskFontSize
         }
     }
-    fullRepresentation: CalendarPopup { clock: root }
+    fullRepresentation: PlasmaExtras.Representation {
+        contentItem: CalendarPopup { clock: root }
+    }
 }

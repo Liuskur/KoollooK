@@ -15,7 +15,7 @@ Plasma 6 widgets, theme, and local accessibility STT. Former Celestial Sky (Glas
 | Koollook STT | `com.koollook.stt` | 0.7.6 |
 | Koollook Wavebar | `com.koollook.audioviz` | 0.7.6 |
 
-| Digital Clock (KoollooK) | `com.koollook.digitalclock` | 1.1.20 |
+| Digital Clock (KoollooK) | `com.koollook.digitalclock` | 1.1.21 |
 `shared/glass` is QML module `org.koollook.glass`. `shared/location` is `org.koollook.location`.
 `shared/appearance/ConfigAppearance.qml` is the common Appearance page.
 `shared/timekeeping/koollook-time.js` is the Muhurta/Hora engine (browser + QML).
@@ -75,7 +75,7 @@ kpackagetool6 -t Plasma/Applet -i dist/com.koollook.weather-0.7.6.plasmoid
 kpackagetool6 -t Plasma/Applet -i dist/com.koollook.muhurta-0.7.6.plasmoid
 kpackagetool6 -t Plasma/Applet -i dist/com.koollook.hora-0.7.6.plasmoid
 
-kpackagetool6 -t Plasma/Applet -i dist/com.koollook.digitalclock-1.1.20.plasmoid
+kpackagetool6 -t Plasma/Applet -i dist/com.koollook.digitalclock-1.1.21.plasmoid
 ```
 
 Then: Desktop → Add Widgets → search “Koollook”. Standalone sites: open `web/muhurta/index.html` or `web/hora/index.html`.

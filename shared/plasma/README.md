@@ -41,3 +41,18 @@ receiving plasmoid at `contents/ui/org/koollook/plasma/` by
 3. Run `python3 -m unittest discover -s tests` and
    `python3 scripts/qml_syntax_check.py $(find plasmoids shared -name '*.qml')`.
 4. Runtime-verify on a real Plasma session before release.
+
+
+## Plasma style following
+
+- Panel/compact surfaces: `org.kde.plasma.components` (PlasmaComponents3)
+  controls, `Kirigami.Theme.colorSet: Kirigami.Theme.Complementary`,
+  `inherit: false`; no explicit text color (inherit panel theme).
+- Automatic text: theme font family, `fontSizeMode: Text.Fit` scaling
+  to panel height like stock clock; manual config font/size fixed.
+- Popup: `org.kde.plasma.extras` Representation wrapper; popup controls
+  PlasmaComponents3, colors Kirigami.Theme View set.
+- Context menu: QQC2.Menu (submenu support) with palette/background
+  bound to Kirigami.Theme so it follows Plasma desktop theme.
+- Config pages: QQC2/Kirigami (application/System Settings style is
+  correct there, stock config pages do the same).

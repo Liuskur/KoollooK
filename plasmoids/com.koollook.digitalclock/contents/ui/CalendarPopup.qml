@@ -8,6 +8,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.components as PlasmaComponents3
 
 Item {
     id: root
@@ -102,14 +103,14 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            QQC2.Label {
+            PlasmaComponents3.Label {
                 Layout.fillWidth: true
                 font.bold: true
                 color: Kirigami.Theme.textColor
                 text: Qt.formatDate(new Date(root.shownYear, root.shownMonth, 1),
                                     root.tab === 0 ? "MMMM" : "MMMM yyyy")
             }
-            QQC2.ToolButton {
+            PlasmaComponents3.ToolButton {
                 icon.name: "configure"
                 QQC2.ToolTip.text: i18n("Configure")
                 QQC2.ToolTip.visible: hovered
@@ -117,7 +118,7 @@ Item {
                     try { plasmoid.action("configure").trigger() } catch (e) {}
                 }
             }
-            QQC2.ToolButton {
+            PlasmaComponents3.ToolButton {
                 icon.name: plasmoid.configuration.pinPopup
                     ? "window-pin" : "window-unpin"
                 checkable: true
@@ -133,27 +134,27 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            QQC2.TabBar {
+            PlasmaComponents3.TabBar {
                 id: tabs
                 Layout.fillWidth: true
                 currentIndex: root.tab
                 onCurrentIndexChanged: root.tab = currentIndex
-                QQC2.TabButton {
+                PlasmaComponents3.TabButton {
                     text: i18n("Days") }
-                QQC2.TabButton {
+                PlasmaComponents3.TabButton {
                     text: i18n("Months") }
-                QQC2.TabButton {
+                PlasmaComponents3.TabButton {
                     text: i18n("Years") }
             }
-            QQC2.ToolButton {
+            PlasmaComponents3.ToolButton {
                 icon.name: "go-previous"
                 onClicked: root.shift(-1)
             }
-            QQC2.ToolButton {
+            PlasmaComponents3.ToolButton {
                 text: i18n("Today")
                 onClicked: root.goToday()
             }
-            QQC2.ToolButton {
+            PlasmaComponents3.ToolButton {
                 icon.name: "go-next"
                 onClicked: root.shift(1)
             }
@@ -167,10 +168,10 @@ Item {
             columns: plasmoid.configuration.showWeekNumbers ? 8 : 7
             columnSpacing: 0
             rowSpacing: 0
-            QQC2.Label { visible: plasmoid.configuration.showWeekNumbers; text: "" }
+            PlasmaComponents3.Label { visible: plasmoid.configuration.showWeekNumbers; text: "" }
             Repeater {
                 model: 7
-                QQC2.Label {
+                PlasmaComponents3.Label {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     opacity: 0.7
@@ -186,7 +187,7 @@ Item {
                     Layout.fillHeight: true
                     spacing: 0
                     readonly property date cell: root.cellDate(index)
-                    QQC2.Label {
+                    PlasmaComponents3.Label {
                         visible: plasmoid.configuration.showWeekNumbers
                             && index % 7 === 0
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
@@ -210,7 +211,7 @@ Item {
                         ColumnLayout {
                             anchors.centerIn: parent
                             spacing: 0
-                            QQC2.Label {
+                            PlasmaComponents3.Label {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: parent.parent.parent.cell.getDate()
                                 opacity: parent.parent.parent.cell.getMonth()
@@ -222,7 +223,7 @@ Item {
                                     ? Kirigami.Theme.highlightedTextColor
                                     : Kirigami.Theme.textColor
                             }
-                            QQC2.Label {
+                            PlasmaComponents3.Label {
                                 Layout.alignment: Qt.AlignHCenter
                                 visible: root.holidayName(
                                     parent.parent.parent.cell) !== ""
@@ -292,7 +293,7 @@ Item {
             }
         }
 
-        QQC2.Label {
+        PlasmaComponents3.Label {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             color: Kirigami.Theme.textColor
@@ -316,14 +317,14 @@ Item {
                 Layout.fillWidth: true
                 visible: plasmoid.configuration.selectedTimeZones.length > 1
                     || modelData !== "Local"
-                QQC2.Label {
+                PlasmaComponents3.Label {
                     Layout.fillWidth: true
                     color: Kirigami.Theme.textColor
                     text: modelData === "Local"
                         ? (root.clock ? root.clock.systemZone() : "Local")
                         : modelData
                 }
-                QQC2.Label {
+                PlasmaComponents3.Label {
                     color: Kirigami.Theme.textColor
                     font.bold: root.clock
                         && modelData === plasmoid.configuration.lastSelectedTimezone

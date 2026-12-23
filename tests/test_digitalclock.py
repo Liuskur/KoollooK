@@ -104,8 +104,24 @@ class DigitalClockTest(unittest.TestCase):
                     'i18n("Configure...")'):
             self.assertIn(fmt, MAIN)
         meta = json.loads((CLOCK / "metadata.json").read_text())
-        self.assertEqual(meta["KPlugin"]["Version"], "1.1.20")
+        self.assertEqual(meta["KPlugin"]["Version"], "1.1.21")
 
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class PlasmaStyleTest(unittest.TestCase):
+    def test_follows_plasma_style(self):
+        self.assertIn("org.kde.plasma.components as PlasmaComponents3", MAIN)
+        self.assertIn("PlasmaComponents3.Label", MAIN)
+        self.assertIn("Kirigami.Theme.Complementary", MAIN)
+        self.assertIn("fontSizeMode:", MAIN)
+        self.assertIn("Text.Fit", MAIN)
+        self.assertIn("PlasmaExtras.Representation", MAIN)
+        self.assertIn("palette.window: Kirigami.Theme.backgroundColor", MAIN)
+        popup = (CLOCK / "contents/ui/CalendarPopup.qml").read_text()
+        self.assertIn("PlasmaComponents3.TabBar", popup)
+        self.assertNotIn("QQC2.Label", popup)
+        mask = (CLOCK / "contents/ui/MaskLabel.qml").read_text()
+        self.assertIn("PlasmaComponents3.Label", mask)
