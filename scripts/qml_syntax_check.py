@@ -16,32 +16,120 @@ import re
 import sys
 from pathlib import Path
 
-TOKEN_RE = re.compile(r"""
-    (?P<ws>\s+)
-  | (?P<comment>//[^\n]*|/\*.*?\*/)
-  | (?P<string>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)
-  | (?P<number>\b\d+(?:\.\d+)?\b)
-  | (?P<ident>[A-Za-z_$][\w$]*)
-  | (?P<punct>.)
-""", re.VERBOSE | re.DOTALL)
-
 OPEN = {"{": "}", "[": "]", "(": ")"}
 CLOSE = {v: k for k, v in OPEN.items()}
+REGEX_ALLOWED_PREV_PUNCT = set("(=,:[!?;{[(+-*%<>|&^~")
+REGEX_ALLOWED_PREV_IDENT = {"return", "case", "typeof", "in", "of",
+                            "new", "delete", "void", "do", "else"}
+IDENT_START = re.compile(r"[A-Za-z_$]")
+IDENT_CHAR = re.compile(r"[\w$]")
+
+
+def _regex_allowed(prev):
+    if prev is None:
+        return True
+    kind, value, _line = prev
+    if kind == "punct":
+        return value in REGEX_ALLOWED_PREV_PUNCT
+    if kind == "ident":
+        return value in REGEX_ALLOWED_PREV_IDENT
+    return False
 
 
 def tokenize(text):
+    """Manual scanner: strings, comments, template literals and regex
+    literals (heuristic by previous token, so division still works and
+    // or quotes inside a regex are not comment/string starts)."""
     tokens = []  # (kind, value, line)
-    line = 1
-    pos = 0
-    for m in TOKEN_RE.finditer(text):
-        kind = m.lastgroup
-        value = m.group()
-        if kind not in ("ws", "comment"):
-            tokens.append((kind, value, line))
-        line += value.count("\n")
-        pos = m.end()
-    if pos != len(text):
-        tokens.append(("punct", text[pos:], line))
+    i, line, n = 0, 1, len(text)
+    prev = None
+    while i < n:
+        c = text[i]
+        if c in " \t\r":
+            i += 1
+            continue
+        if c == "\n":
+            line += 1
+            i += 1
+            continue
+        start_line = line
+        # Comments (// is never a regex start)
+        if text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            line += text[i:j].count("\n")
+            i = j
+            continue
+        # Regex literal
+        if c == "/" and _regex_allowed(prev):
+            j = i + 1
+            in_class = False
+            ok = False
+            while j < n:
+                ch = text[j]
+                if ch == "\\":
+                    j += 2
+                    continue
+                if ch == "\n":
+                    break
+                if ch == "[":
+                    in_class = True
+                elif ch == "]":
+                    in_class = False
+                elif ch == "/" and not in_class:
+                    ok = True
+                    j += 1
+                    break
+                j += 1
+            if ok:
+                while j < n and IDENT_CHAR.match(text[j]):
+                    j += 1  # flags
+                prev = ("regex", text[i:j], start_line)
+                tokens.append(prev)
+                i = j
+                continue
+            # not a regex: fall through as punct division
+        # Strings / template literals
+        if c in "\"'`":
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == c:
+                    j += 1
+                    break
+                if text[j] == "\n" and c != "`":
+                    break
+                j += 1
+            line += text[i:j].count("\n")
+            prev = ("string", text[i:j], start_line)
+            tokens.append(prev)
+            i = j
+            continue
+        if c.isdigit():
+            j = i
+            while j < n and (text[j].isdigit() or text[j] == "."):
+                j += 1
+            prev = ("number", text[i:j], start_line)
+            tokens.append(prev)
+            i = j
+            continue
+        if IDENT_START.match(c):
+            j = i
+            while j < n and IDENT_CHAR.match(text[j]):
+                j += 1
+            prev = ("ident", text[i:j], start_line)
+            tokens.append(prev)
+            i = j
+            continue
+        prev = ("punct", c, start_line)
+        tokens.append(prev)
+        i += 1
     return tokens
 
 
@@ -74,8 +162,9 @@ def check(text, name="<qml>"):
         if kind == "ident" and stack and stack[-1][0] == "{":
             nxt = tokens[i + 1] if i + 1 < len(tokens) else None
             prev = tokens[i - 1] if i > 0 else None
-            if nxt and nxt[1] == ":" and \
-                    (prev is None or prev[1] not in (".", "?", "case")):
+            if nxt and nxt[1] == ":" and (prev is None or prev[1] in
+                    ("{", "}", ";", ",", ")", "]")
+                    or (prev is not None and prev[0] in ("number", "string"))):
                 props = stack[-1][2]
                 if value in props:
                     errors.append("%s:%d: duplicate property '%s'"

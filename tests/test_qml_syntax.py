@@ -53,3 +53,21 @@ class QmlSyntaxTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class FalsePositiveRegressionTest(unittest.TestCase):
+    """CI run #73: regex literals and ternary colons are not errors."""
+
+    def test_regex_literals_clean(self):
+        for snippet in (
+            'Item { property string u: s.replace(/^file:\\/\\//, "") }',
+            """Item { property string u: String(t).replace(/'/g, "'\\\\''") }""",
+            'Item { property bool b: /a[b/]c/.test(x) }',
+            'Item { width: a / b / c }',  # division still division
+        ):
+            self.assertEqual(checker.check(snippet), [], snippet)
+
+    def test_ternary_colons_not_duplicate_property(self):
+        snippet = ('Item { property bool isLight: useSystem ? !systemIsDark'
+                   ' : (_a === 1) property bool e: o !== null ? !o : isLight }')
+        self.assertEqual(checker.check(snippet), [])
