@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: MIT
 """Release-package contracts: every installable unit has store-ready
 metadata EN+ET and a separate package in scripts/package.sh."""
+import importlib.util
 import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -73,6 +75,46 @@ class ReleasePackagesTest(unittest.TestCase):
             self.assertIn(slug, s)
         self.assertIn('KOOLLOOK_SUITE:-0', s)
         self.assertIn("SHA256SUMS", s)
+
+    def test_translation_build_never_mutates_tracked_po(self):
+        # Queen 2026-12-24: install refreshed Project-Id-Version in the
+        # tracked .po (clock 1.1.23 -> 1.1.24), dirtying the tree and
+        # blocking the next update.sh. Default/check builds must be
+        # read-only w.r.t. .po; only --maintainer writes headers back.
+        spec = importlib.util.spec_from_file_location(
+            "build_translations", ROOT / "scripts/build-translations.py")
+        bt = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bt)
+        pid = "com.koollook.digitalclock"
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            base = root / "plasmoids" / pid
+            (base / "contents/ui").mkdir(parents=True)
+            (base / "contents/ui/main.qml").write_text(
+                'import QtQuick\nItem { property string t: i18n("Hello") }\n')
+            (base / "metadata.json").write_text(json.dumps(
+                {"KPlugin": {"Id": pid, "Version": "9.9.9"}}))
+            po = (base / "contents/locale/et/LC_MESSAGES" /
+                  ("plasma_applet_%s.po" % pid))
+            po.parent.mkdir(parents=True)
+            original = (
+                'msgid ""\nmsgstr ""\n'
+                '"Project-Id-Version: %s 1.0.0\\n"\n'
+                '"Language: et\\n"\n\n'
+                'msgid "Hello"\nmsgstr "Tere"\n' % pid)
+            po.write_text(original)
+            bt.ROOT = str(root)
+            self.assertEqual(bt.main([]), 0)
+            self.assertEqual(po.read_text(), original)
+            mo = po.with_suffix(".mo")
+            self.assertTrue(mo.exists())
+            header = bt.read_mo(str(mo))[""]
+            self.assertIn("Project-Id-Version: %s 9.9.9" % pid, header)
+            self.assertEqual(bt.main(["--check"]), 0)
+            self.assertEqual(po.read_text(), original)
+            self.assertEqual(bt.main(["--maintainer"]), 0)
+            self.assertIn("Project-Id-Version: %s 9.9.9" % pid,
+                          po.read_text())
 
 
 if __name__ == "__main__":

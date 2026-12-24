@@ -10,7 +10,14 @@ editable source. This script:
             strings) has an entry in each plasmoid's et .po, and that the
             .mo matches the .po
   (default) compile every .po to .mo, using msgfmt when available and a
-            built-in MO writer otherwise
+            built-in MO writer otherwise. Read-only w.r.t. tracked .po:
+            the refreshed header (Project-Id-Version from metadata) is
+            applied in memory / on a temp copy, so install/package never
+            dirties the git tree and blocks the next update.sh.
+  --maintainer
+            explicit maintainer sync: also write refreshed headers back
+            into the tracked .po files (run after a version bump, commit
+            the result). --check is read-only like the default.
 
 Shared strings (shared/appearance, shared/location, shared/timekeeping)
 are vendored into plasmoids by scripts/sync-shared.sh, so their strings
@@ -26,6 +33,7 @@ import re
 import struct
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANG = "et"
@@ -81,6 +89,10 @@ def expected_strings(pid):
 
 
 def parse_po(path):
+    return parse_po_text(open(path, encoding="utf-8").read())
+
+
+def parse_po_text(text):
     """Minimal .po parser: returns {msgid: msgstr} (no plurals/contexts)."""
     entries, msgid, msgstr, state = {}, None, None, None
 
@@ -88,7 +100,7 @@ def parse_po(path):
         if msgid is not None:
             entries[msgid] = msgstr or ""
 
-    for line in open(path, encoding="utf-8"):
+    for line in text.splitlines():
         line = line.strip()
         if line.startswith("msgid "):
             flush()
@@ -175,25 +187,14 @@ def po_header_fields(pid):
     ]
 
 
-def ensure_po_header(pid, po):
-    """Create a new .po with a full header, or insert any header
-    fields missing from an existing one (existing values preserved,
-    Project-Id-Version refreshed from metadata). No rewrite when
-    the header is already complete and current."""
+def refreshed_po_text(pid, text):
+    """PO text with a complete header: missing fields inserted
+    (existing values preserved), Project-Id-Version refreshed from
+    metadata. Pure function; caller decides whether to write it."""
     fields = po_header_fields(pid)
-    if not os.path.exists(po):
-        os.makedirs(os.path.dirname(po), exist_ok=True)
-        with open(po, "w", encoding="utf-8") as f:
-            f.write("# Estonian translation for %s\n"
-                    "# SPDX-License-Identifier: MIT\n"
-                    'msgid ""\nmsgstr ""\n' % pid)
-            for name, value in fields:
-                f.write('"%s: %s\\n"\n' % (name, value))
-        return
-    text = open(po, encoding="utf-8").read()
     m = re.search(r'msgid ""\nmsgstr ""\n((?:"[^"]*"\n)+)', text)
     if not m:
-        return
+        return text
     present = dict(re.findall(r'"([^:"]+): ([^\\]*)\\n"', m.group(1)))
     merged = [(name, value if name == "Project-Id-Version"
                else present.get(name, value)) for name, value in fields]
@@ -202,10 +203,40 @@ def ensure_po_header(pid, po):
             merged.append((name, value))
     block = 'msgid ""\nmsgstr ""\n' + "".join(
         '"%s: %s\\n"\n' % (name, value) for name, value in merged)
-    new = text[:m.start()] + block + text[m.end():]
-    if new != text:
+    return text[:m.start()] + block + text[m.end():]
+
+
+def new_po_text(pid):
+    fields = po_header_fields(pid)
+    return ("# Estonian translation for %s\n"
+            "# SPDX-License-Identifier: MIT\n"
+            'msgid ""\nmsgstr ""\n' % pid
+            + "".join('"%s: %s\\n"\n' % (name, value)
+                      for name, value in fields))
+
+
+def ensure_po_header(pid, po, write=False):
+    """Return .po text with a complete, current header.
+
+    Default (install/package/check) is read-only: the tracked .po is
+    never mutated, so a version bump cannot dirty the tree and block
+    update.sh. Only explicit maintainer mode (write=True) creates or
+    rewrites the tracked file. Returns None if the .po is missing and
+    write is False."""
+    if not os.path.exists(po):
+        if not write:
+            return None
+        text = new_po_text(pid)
+        os.makedirs(os.path.dirname(po), exist_ok=True)
         with open(po, "w", encoding="utf-8") as f:
-            f.write(new)
+            f.write(text)
+        return text
+    text = open(po, encoding="utf-8").read()
+    refreshed = refreshed_po_text(pid, text)
+    if write and refreshed != text:
+        with open(po, "w", encoding="utf-8") as f:
+            f.write(refreshed)
+    return refreshed
 
 
 def po_path(pid):
@@ -213,14 +244,20 @@ def po_path(pid):
                         LANG, "LC_MESSAGES", "plasma_applet_%s.po" % pid)
 
 
-def main():
-    check = "--check" in sys.argv
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    check = "--check" in argv
+    maintainer = "--maintainer" in argv or "--sync-headers" in argv
     failures = 0
     for pid in plasmoid_ids():
         po = po_path(pid)
         mo = po[:-3] + ".mo"
-        ensure_po_header(pid, po)
-        entries = parse_po(po)
+        po_text = ensure_po_header(pid, po, write=maintainer)
+        if po_text is None:
+            failures += 1
+            print("%s: MISSING .po (run with --maintainer to create)" % pid)
+            continue
+        entries = parse_po_text(po_text)
         expected = expected_strings(pid)
         missing = sorted(s for s in expected if not entries.get(s))
         extra = sorted(s for s in entries if s and s not in expected)
@@ -248,7 +285,18 @@ def main():
                                                     len(expected)))
         else:
             if subprocess.run(["which", "msgfmt"], capture_output=True).returncode == 0:
-                subprocess.run(["msgfmt", "--check", "-o", mo, po], check=True)
+                # msgfmt needs a file: compile a temp copy carrying the
+                # refreshed header, never the tracked .po in place.
+                with tempfile.NamedTemporaryFile(
+                        "w", suffix=".po", encoding="utf-8",
+                        delete=False) as tmp:
+                    tmp.write(po_text)
+                    tmp_po = tmp.name
+                try:
+                    subprocess.run(["msgfmt", "--check", "-o", mo, tmp_po],
+                                   check=True)
+                finally:
+                    os.unlink(tmp_po)
             else:
                 write_mo(entries, mo)
             print("%s: wrote %s (%d entries)" % (pid, os.path.relpath(mo, ROOT),
