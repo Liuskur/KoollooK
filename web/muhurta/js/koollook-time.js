@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Koollook timekeeping — sunrise, Vedic muhurta, planetary hora.
 // Load in a browser or QML: import "koollook-time.js" as KT
 // MIT
@@ -5,12 +6,26 @@
 function _r(d) { return d * Math.PI / 180 }
 function _d(r) { return r * 180 / Math.PI }
 
+// Config / caller input is untrusted: never let NaN or out-of-range
+// coordinates propagate into dates, slot math or labels.
+function _finite(v, fallback) {
+    if (v === null || v === undefined || v === "") return fallback
+    var n = Number(v)
+    return isFinite(n) ? n : fallback
+}
+function _clampLat(lat) { return Math.max(-90, Math.min(90, _finite(lat, 0))) }
+function _clampLon(lon) { return Math.max(-180, Math.min(180, _finite(lon, 0))) }
+function _validDate(d) {
+    var t = (d && typeof d.getTime === "function") ? d.getTime() : NaN
+    return isFinite(t) ? new Date(t) : new Date()
+}
+
 function toJulian(date) {
-    return date.getTime() / 86400000 + 2440587.5
+    return _validDate(date).getTime() / 86400000 + 2440587.5
 }
 
 function fromJulian(j) {
-    return new Date((j - 2440587.5) * 86400000)
+    return isFinite(j) ? new Date((j - 2440587.5) * 86400000) : new Date()
 }
 
 function solarDeclination(n) {
@@ -18,7 +33,7 @@ function solarDeclination(n) {
     var q = _r(280.46646 + 0.98564736 * n)
     var L = q + _r(1.9148 * Math.sin(g) + 0.02 * Math.sin(2 * g))
     var e = _r(23.439291 - 0.00000036 * n)
-    return Math.asin(Math.sin(e) * Math.sin(L))
+    return Math.asin(Math.max(-1, Math.min(1, Math.sin(e) * Math.sin(L))))
 }
 
 function equationOfTime(n) {
@@ -33,15 +48,18 @@ function equationOfTime(n) {
 }
 
 function _zenithHa(lat, dec, zenith) {
-    var cosH = (Math.cos(_r(zenith)) - Math.sin(_r(lat)) * Math.sin(dec))
-        / (Math.cos(_r(lat)) * Math.cos(dec))
-    if (cosH > 1) return null
-    if (cosH < -1) return null
+    // At the poles cos(lat) ~ 0; polar day/night also pushes cosH outside
+    // [-1, 1]. Both mean "no sunrise/sunset today" -> null fallback.
+    var denom = Math.cos(_r(lat)) * Math.cos(dec)
+    if (!isFinite(dec) || Math.abs(denom) < 1e-12) return null
+    var cosH = (Math.cos(_r(zenith)) - Math.sin(_r(lat)) * Math.sin(dec)) / denom
+    if (!isFinite(cosH) || cosH > 1 || cosH < -1) return null
     return _d(Math.acos(cosH))
 }
 
 function sunTimes(lat, lon, when) {
-    var local = when ? new Date(when.getTime()) : new Date()
+    lat = _clampLat(lat); lon = _clampLon(lon)
+    var local = _validDate(when)
     var y = local.getFullYear()
     var mo = local.getMonth()
     var da = local.getDate()
@@ -82,6 +100,7 @@ function sunTimes(lat, lon, when) {
 }
 
 function sunTimesNoon(lat, lon, noon) {
+    lat = _clampLat(lat); lon = _clampLon(lon); noon = _validDate(noon)
     var y = noon.getFullYear(), mo = noon.getMonth(), da = noon.getDate()
     var n = toJulian(noon) - 2451545.0
     var dec = solarDeclination(n)
@@ -103,6 +122,7 @@ function sunTimesNoon(lat, lon, noon) {
 }
 
 function solarWindow(lat, lon, now) {
+    now = _validDate(now)
     var t = sunTimes(lat, lon, now)
     if (now.getTime() < t.sunrise.getTime()) {
         return {
@@ -121,6 +141,8 @@ function solarWindow(lat, lon, now) {
 }
 
 function fmtHM(date) {
+    if (!date || typeof date.getTime !== "function" || !isFinite(date.getTime()))
+        return "--:--"
     var h = date.getHours(), m = date.getMinutes()
     return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m
 }
@@ -162,8 +184,8 @@ function muhurtaSchedule(lat, lon, now) {
     var w = solarWindow(lat, lon, now)
     var dayLen = w.sunset.getTime() - w.sunrise.getTime()
     var nightLen = w.nextSunrise.getTime() - w.sunset.getTime()
-    if (dayLen < 60000) dayLen = 43200000
-    if (nightLen < 60000) nightLen = 43200000
+    if (!(dayLen >= 60000) || dayLen > 172800000) dayLen = 43200000
+    if (!(nightLen >= 60000) || nightLen > 172800000) nightLen = 43200000
     var daySlot = dayLen / 15
     var nightSlot = nightLen / 15
     var periods = []
@@ -171,7 +193,7 @@ function muhurtaSchedule(lat, lon, now) {
     for (i = 0; i < 15; i++) {
         start = new Date(w.sunrise.getTime() + i * daySlot)
         end = new Date(w.sunrise.getTime() + (i + 1) * daySlot)
-        meta = MUHURTA[i]
+        meta = MUHURTA[i] || MUHURTA[0]
         periods.push({
             index: i + 1, name: meta.name, meaning: meta.meaning, quality: meta.quality,
             start: start, end: end, label: fmtHM(start) + "–" + fmtHM(end), daypart: "day"
@@ -180,7 +202,7 @@ function muhurtaSchedule(lat, lon, now) {
     for (i = 0; i < 15; i++) {
         start = new Date(w.sunset.getTime() + i * nightSlot)
         end = new Date(w.sunset.getTime() + (i + 1) * nightSlot)
-        meta = MUHURTA[15 + i]
+        meta = MUHURTA[15 + i] || MUHURTA[0]
         periods.push({
             index: 16 + i, name: meta.name, meaning: meta.meaning, quality: meta.quality,
             start: start, end: end, label: fmtHM(start) + "–" + fmtHM(end), daypart: "night"
@@ -208,11 +230,11 @@ function horaSchedule(lat, lon, now) {
     var w = solarWindow(lat, lon, now)
     var dayLen = w.sunset.getTime() - w.sunrise.getTime()
     var nightLen = w.nextSunrise.getTime() - w.sunset.getTime()
-    if (dayLen < 60000) dayLen = 43200000
-    if (nightLen < 60000) nightLen = 43200000
+    if (!(dayLen >= 60000) || dayLen > 172800000) dayLen = 43200000
+    if (!(nightLen >= 60000) || nightLen > 172800000) nightLen = 43200000
     var daySlot = dayLen / 12
     var nightSlot = nightLen / 12
-    var lord = DAY_LORD[w.weekday]
+    var lord = DAY_LORD[w.weekday] || "sun"
     var idx = CHALDEAN.indexOf(lord)
     if (idx < 0) idx = 0
     var periods = []
@@ -221,7 +243,7 @@ function horaSchedule(lat, lon, now) {
         start = new Date(w.sunrise.getTime() + i * daySlot)
         end = new Date(w.sunrise.getTime() + (i + 1) * daySlot)
         id = CHALDEAN[(idx + i) % 7]
-        info = HORA_INFO[id]
+        info = HORA_INFO[id] || HORA_INFO.sun
         periods.push({
             index: i + 1, planet: id, name: info.name, meaning: info.quality, quality: info.tone,
             start: start, end: end, label: fmtHM(start) + "–" + fmtHM(end), daypart: "day"
@@ -231,7 +253,7 @@ function horaSchedule(lat, lon, now) {
         start = new Date(w.sunset.getTime() + i * nightSlot)
         end = new Date(w.sunset.getTime() + (i + 1) * nightSlot)
         id = CHALDEAN[(idx + 12 + i) % 7]
-        info = HORA_INFO[id]
+        info = HORA_INFO[id] || HORA_INFO.sun
         periods.push({
             index: 13 + i, planet: id, name: info.name, meaning: info.quality, quality: info.tone,
             start: start, end: end, label: fmtHM(start) + "–" + fmtHM(end), daypart: "night"
@@ -239,27 +261,31 @@ function horaSchedule(lat, lon, now) {
     }
     return {
         kind: "hora", window: w, periods: periods, current: currentPeriod(periods, now),
-        dayLord: HORA_INFO[lord].name,
+        dayLord: (HORA_INFO[lord] || HORA_INFO.sun).name,
         sunriseLabel: fmtHM(w.sunrise), sunsetLabel: fmtHM(w.sunset)
     }
 }
 
 function currentPeriod(periods, now) {
-    var t = now.getTime()
-    var i
+    if (!periods || !periods.length) return null
+    var t = _validDate(now).getTime()
+    var i, p, a, b
     for (i = 0; i < periods.length; i++) {
-        if (t >= periods[i].start.getTime() && t < periods[i].end.getTime())
-            return periods[i]
+        p = periods[i]
+        if (!p || !p.start || !p.end) continue
+        a = p.start.getTime(); b = p.end.getTime()
+        if (isFinite(a) && isFinite(b) && t >= a && t < b)
+            return p
     }
-    return periods[periods.length - 1]
+    return periods[periods.length - 1] || null
 }
 
 function progress(period, now) {
-    if (!period) return 0
-    var a = period.start.getTime(), b = period.end.getTime(), t = now.getTime()
-    if (b <= a) return 0
+    if (!period || !period.start || !period.end) return 0
+    var a = period.start.getTime(), b = period.end.getTime(), t = _validDate(now).getTime()
+    if (!isFinite(a) || !isFinite(b) || b <= a) return 0
     var p = (t - a) / (b - a)
-    if (p < 0) return 0
+    if (!isFinite(p) || p < 0) return 0
     if (p > 1) return 1
     return p
 }
