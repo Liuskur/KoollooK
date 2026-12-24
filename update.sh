@@ -60,7 +60,11 @@ version() {
 OLD="$(version)"
 OLD_VER=""
 [ -f VERSION ] && OLD_VER="$(tr -d '[:space:]' < VERSION)"
-git pull --ff-only
+# Explicit origin + branch: branch upstream may point elsewhere
+# (Queen had origin2); Rait directed updates pull from origin.
+BRANCH="$(git branch --show-current)"
+[ -n "$BRANCH" ] || BRANCH=main
+git pull --ff-only origin "$BRANCH"
 NEW="$(version)"
 echo "KoollooK all-in-one: $OLD -> $NEW"
 

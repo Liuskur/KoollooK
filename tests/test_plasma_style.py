@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """KoollooK Plasma Style: palette consistency, variants, contrast."""
 import json
+import re
 import subprocess
 import sys
 import unittest
@@ -37,10 +38,19 @@ class PlasmaStyleTest(unittest.TestCase):
 class UpdateScriptTest(unittest.TestCase):
     def test_update_contract(self):
         s = (HERE / "update.sh").read_text()
-        for needle in ("git diff --quiet", "git pull --ff-only",
+        for needle in ("git diff --quiet",
+                       'git pull --ff-only origin "$BRANCH"',
+                       "git branch --show-current", "BRANCH=main",
                        "bash scripts/install.sh", "--restart",
                        "git@github.com:Liuskur/KoollooK.git"):
             self.assertIn(needle, s)
+        # Plain pull follows branch upstream (Queen: origin2); forbid it
+        # in every shell script, updates pull from origin explicitly.
+        for script in HERE.rglob("*.sh"):
+            for line in script.read_text(errors="ignore").splitlines():
+                if re.match(r"\s*git pull\b", line):
+                    self.assertIn("git pull --ff-only origin", line,
+                                  f"{script}: {line}")
 
 
 if __name__ == "__main__":
