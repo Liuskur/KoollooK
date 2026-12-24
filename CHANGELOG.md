@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- DJänk animation redeploy fix (2026-12-24, Queen): `djank-animation-deploy.sh install` no longer dies on "output directory shared/djank-animation/build is not empty" — the default build dir is generated output and build/install/watch replace it automatically; custom `build --out DIR` still refuses a non-empty directory without explicit `--force`; stub CLI in tests now mirrors the real refusal, regression tests
+
 - KoollooK Dotted is the default window decoration (2026-12-24, Rait): installer, release installer, kwinrc preset and both look-and-feel defaults now select Aurorae `__aurorae__svg__KoollookDotted`; main Koollook decoration remains available
 
 - KDE 2 decoration install reverted to quiet best-effort (2026-12-24, Rait): retry/failure reporting from the second review batch removed; build only attempted when ECM + KDecoration3 cmake configs are installed, otherwise one clean skip line. Dotted main decoration + Aurorae pkexec unchanged

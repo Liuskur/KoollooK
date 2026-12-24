@@ -109,6 +109,12 @@ bash scripts/djank-animation-deploy.sh rollback            # restore pre-install
 bash scripts/djank-animation-deploy.sh uninstall           # disable + remove, keep thoughts/backups
 ```
 
+Redeploying is idempotent: `shared/djank-animation/build/` is
+generated output and every `build`/`install`/`watch` cycle replaces
+it automatically (no `--force` needed); only a custom
+`build --out DIR` refuses a non-empty directory unless `--force` is
+given.
+
 Install targets (user XDG only, refuse-root, downgrade guard,
 backup+manifest before replacing anything): effect →
 `~/.local/share/kwin/effects/koollook_djank`, script →

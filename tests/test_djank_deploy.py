@@ -44,6 +44,14 @@ if cmd == "validate":
     print("stub validate ok")
 elif cmd == "build":
     out = Path(args[args.index("--out") + 1])
+    # Mirror the real CLI: refuse a non-empty out dir without --force.
+    if out.exists() and any(out.iterdir()) and "--force" not in args:
+        print("error: output directory %s is not empty "
+              "(use --force to replace it)" % out, file=sys.stderr)
+        sys.exit(1)
+    if "--force" in args and out.exists():
+        import shutil
+        shutil.rmtree(out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "bundle.json").write_text('{"stub": true}\\n', encoding="utf-8")
     print("stub build ->", out)
@@ -439,6 +447,33 @@ class DevLoopTest(DeployFixture):
         calls = self.stub_log.read_text(encoding="utf-8")
         self.assertIn("validate", calls)
         self.assertIn("preview --out", calls)
+
+    def test_rebuild_and_redeploy_replace_generated_build_dir(self):
+        # Queen regression: second install died on "output directory
+        # shared/djank-animation/build is not empty". The default
+        # build dir is generated output: build/install/watch replace
+        # it without --force.
+        self.assert_ok(self.run_deploy("build"))
+        self.assert_ok(self.run_deploy("build"))
+        self.assert_ok(self.run_deploy("install", "--assistant"))
+        self.assert_ok(self.run_deploy("install", "--assistant"))
+        self.assert_ok(self.run_deploy("watch", "--once"))
+        self.assert_ok(self.run_deploy("watch", "--once"))
+        calls = self.stub_log.read_text(encoding="utf-8")
+        self.assertIn("--force", calls)
+
+    def test_custom_build_out_needs_force(self):
+        out = Path(self._tmp.name) / "custom-out"
+        out.mkdir(parents=True)
+        (out / "keep.txt").write_text("mine\n", encoding="utf-8")
+        r = self.run_deploy("build", "--out", str(out))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("not empty", r.stderr)
+        self.assertTrue((out / "keep.txt").is_file())
+        self.assert_ok(self.run_deploy(
+            "build", "--out", str(out), "--force"))
+        self.assertFalse((out / "keep.txt").exists())
+        self.assertTrue((out / "bundle.json").is_file())
 
     def test_edit_glaxnimate_records_lottie_path(self):
         log = self.fake_tool("glaxnimate", "glaxnimate.log")

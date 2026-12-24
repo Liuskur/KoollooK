@@ -372,11 +372,24 @@ require_cli() {
   require_python3
 }
 run_validate() { require_cli; echo "validate: $SRC_BUNDLE"; python3 "$ANIM_CLI" validate; }
-run_build() { # $1 = out dir
+run_build() { # $1 = out dir, $2 = force (0/1, default 0)
   require_cli
+  local force="${2:-0}"
+  # The default build dir is our own generated output
+  # (shared/djank-animation/build, or the explicit
+  # KOOLLOOK_DJANK_BUILD_OUT override): redeploy/rebuild replaces it
+  # without asking, so a second install never dies on "output
+  # directory ... is not empty". A custom --out directory is only
+  # replaced when the caller passes --force; the CLI itself still
+  # refuses /, $HOME and the asset tree.
+  if [ "$1" = "$BUILD_OUT" ]; then force=1; fi
   mkdir -p "$1"
   echo "build: -> $1"
-  python3 "$ANIM_CLI" build --out "$1"
+  if [ "$force" -eq 1 ]; then
+    python3 "$ANIM_CLI" build --out "$1" --force
+  else
+    python3 "$ANIM_CLI" build --out "$1"
+  fi
 }
 run_preview() { # $1 = out file
   require_cli
@@ -386,15 +399,16 @@ run_preview() { # $1 = out file
 }
 
 cmd_build() {
-  local out="$BUILD_OUT"
+  local out="$BUILD_OUT" force=0
   while [ $# -gt 0 ]; do
     case "$1" in
       --out) [ $# -ge 2 ] || die "build --out needs a directory"; out="$2"; shift 2 ;;
+      --force) force=1; shift ;;
       *) die "unknown build option: $1 (see help)" ;;
     esac
   done
   run_validate
-  run_build "$out"
+  run_build "$out" "$force"
 }
 
 cmd_preview() {
@@ -588,7 +602,7 @@ cmd_install() {
   # yet) the raw bundle still installs, loudly.
   if have_cli; then
     if [ "$DRY_RUN" -eq 1 ]; then
-      echo "dry-run: would validate and build bundle ($ANIM_CLI validate; build --out $BUILD_OUT)"
+      echo "dry-run: would validate and build bundle ($ANIM_CLI validate; build --out $BUILD_OUT --force)"
     else
       run_validate
       run_build "$BUILD_OUT"
@@ -904,7 +918,11 @@ DJänk animation deploy tool
 Usage: bash scripts/djank-animation-deploy.sh <command> [options]
 
 Commands:
-  build [--out DIR]            validate + build the animation bundle
+  build [--out DIR] [--force]  validate + build the animation bundle
+                               (default out shared/djank-animation/build
+                               is generated output and is replaced on
+                               every build/install; a custom --out is
+                               only replaced with --force)
   preview [name] [--out FILE]  render a preview (default build/preview[-name].html)
   list                         list animations (via the animation CLI)
   edit [name] [--tool editor|glaxnimate|inkscape|krita]
