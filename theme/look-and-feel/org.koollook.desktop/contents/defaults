@@ -27,7 +27,7 @@ ButtonsOnLeft=M
 ButtonsOnRight=_IAX
 NoPlugin=false
 library=org.kde.kwin.aurorae.v2
-theme=__aurorae__svg__Koollook
+theme=__aurorae__svg__KoollookDotted
 
 [Sounds]
 Theme=freedesktop

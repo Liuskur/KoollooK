@@ -398,7 +398,7 @@ if [[ "$WANT_APPLY" -eq 1 ]]; then
   kwriteconfig6 --file kdeglobals --group General --key ColorScheme Koollook
   kwriteconfig6 --file kdeglobals --group Icons --key Theme Koollook
   kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae.v2
-  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme '__aurorae__svg__Koollook'
+  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme '__aurorae__svg__KoollookDotted'
   if [[ "$WANT_SPLASH" -eq 1 ]]; then
     kwriteconfig6 --file ksplashrc --group KSplash --key Engine KSplashQML
     kwriteconfig6 --file ksplashrc --group KSplash --key Theme org.koollook.desktop

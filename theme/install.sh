@@ -104,7 +104,7 @@ if command -v plasma-apply-wallpaperimage >/dev/null && [[ -f "$WP" ]]; then
 fi
 
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae.v2
-kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme '__aurorae__svg__Koollook'
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme '__aurorae__svg__KoollookDotted'
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft M
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight _IAX
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key BorderSizeAuto false
@@ -162,7 +162,7 @@ elif [[ -f "$DECO/CMakeLists.txt" ]]; then
 fi
 
 echo "KoollooK theme installed and applied (dark; griffin-teal accent #00d3b8)."
-echo "Window decorations: Koollook (default), Koollook Dotted (Aurorae + QML), KDE 2 (if built)."
+echo "Window decorations: Koollook Dotted (default, Aurorae), Koollook, org.koollook.dotted (QML), KDE 2 (if built)."
 echo "Global themes: Koollook (dark) and Koollook Light. Colors: Dark, Light, Aqua, Eesti, Liwi."
 echo "Griffin is the Porgand default icon (launcher: start-here-kde)."
 # System pieces: SDDM + Plymouth + Aurorae engine, one batched pkexec elevation.

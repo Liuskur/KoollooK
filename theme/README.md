@@ -74,7 +74,8 @@ decoration consistency and WCAG AA contrast. Select style in
 System Settings → Colors & Themes → Plasma Style (`Koollook`
 follows the active color scheme; `KoollookEesti`/`KoollookLiwi`
 pin their matching scheme), decoration in Window Decorations
-(`Koollook`, Aurorae).
+(`KoollookDotted`, Aurorae — the default decoration applied by
+the installer and both look-and-feel packages).
 
 Schemes: **Koollook Dark** / **Koollook Light** (gold/teal pair),
 **Aqua** (cream, crimson, gold), **Eesti** (dark; Estonian blue-black-white

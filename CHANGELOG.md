@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- KoollooK Dotted is the default window decoration (2026-12-24, Rait): installer, release installer, kwinrc preset and both look-and-feel defaults now select Aurorae `__aurorae__svg__KoollookDotted`; main Koollook decoration remains available
+
 - KDE 2 decoration install reverted to quiet best-effort (2026-12-24, Rait): retry/failure reporting from the second review batch removed; build only attempted when ECM + KDecoration3 cmake configs are installed, otherwise one clean skip line. Dotted main decoration + Aurorae pkexec unchanged
 
 - Built-in accent is griffin-teal (2026-12-24, Rait): dark KoollooK accent #e7bf7e elephant-bone -> #00d3b8 griffin-teal everywhere it is the built-in accent — palette.json (`griffinTeal` token, dark accent/selection/complementary/WM-active, light complementary foreground), Koollook/KoollookLight color schemes, dark look-and-feel defaults, installer-applied AccentColor; light keeps dark-teal #00a0a8 accent for contrast on light surfaces; palette contrast checker + contract tests
