@@ -26,7 +26,11 @@ class DigitalClockTest(unittest.TestCase):
     def test_adapter_boundary(self):
         # Platform Intl/locale touchpoints only in shared/plasma.
         self.assertNotIn("Intl.", MAIN)
-        self.assertIn("import org.koollook.plasma", MAIN)
+        self.assertIn('import "org/koollook/plasma"', MAIN)
+        # Bare module import fails: contents/ui is not on the QML
+        # import path (Queen Plasma 6.8.4, 2026-12-24). Relative
+        # directory import is the pattern glass/location widgets use.
+        self.assertNotIn("\nimport org.koollook.plasma", MAIN)
         self.assertIn("PlasmaAdapter { id: plasma }", MAIN)
         adapter = (HERE / "shared/plasma/PlasmaAdapter.qml").read_text()
         self.assertIn("Intl.DateTimeFormat(Qt.locale().name", adapter)
@@ -86,6 +90,21 @@ class DigitalClockTest(unittest.TestCase):
                 self.assertIn(key, keys, "%s: %s" % (f, key))
 
 
+    def test_vendored_module_packaged(self):
+        # sync-shared vendors adapter+qmldir into the plasmoid and
+        # package.sh zips contents/ recursively, so the relative
+        # import resolves inside the installed .plasmoid.
+        sync = (HERE / "scripts/sync-shared.sh").read_text()
+        self.assertIn("org/koollook/plasma", sync)
+        self.assertIn("shared/plasma/PlasmaAdapter.qml", sync)
+        self.assertIn("shared/plasma/qmldir", sync)
+        qmldir = (HERE / "shared/plasma/qmldir").read_text()
+        self.assertIn("module org.koollook.plasma", qmldir)
+        self.assertIn("PlasmaAdapter 1.0 PlasmaAdapter.qml", qmldir)
+        package = (HERE / "scripts/package.sh").read_text()
+        self.assertIn("zip_add \"$out\" metadata.json contents LICENSE", package)
+        self.assertIn("package_one com.koollook.digitalclock", package)
+
     def test_copy_submenu_grouped(self):
         # Grouped submenu via own QQC2.Menu, not flat contextual
         # actions and not private ClipboardMenu.
@@ -104,7 +123,7 @@ class DigitalClockTest(unittest.TestCase):
                     'i18n("Configure...")'):
             self.assertIn(fmt, MAIN)
         meta = json.loads((CLOCK / "metadata.json").read_text())
-        self.assertEqual(meta["KPlugin"]["Version"], "1.1.23")
+        self.assertEqual(meta["KPlugin"]["Version"], "1.1.24")
 
 
 if __name__ == "__main__":

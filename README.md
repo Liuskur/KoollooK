@@ -15,7 +15,7 @@ Plasma 6 widgets, theme, local accessibility STT, and DJänk animation (window e
 | Koollook STT | `com.koollook.stt` | 0.7.9 |
 | Koollook Wavebar | `com.koollook.audioviz` | 0.7.9 |
 
-| Digital Clock (KoollooK) | `com.koollook.digitalclock` | 1.1.23 |
+| Digital Clock (KoollooK) | `com.koollook.digitalclock` | 1.1.24 |
 | DJänk Assistant (KoollooK) | `com.koollook.djankassistant` | 0.2.0 |
 `shared/glass` is QML module `org.koollook.glass`. `shared/location` is `org.koollook.location`.
 `shared/appearance/ConfigAppearance.qml` is the common Appearance page.

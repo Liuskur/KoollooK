@@ -6,7 +6,10 @@
 // and themed controls only; nothing hardcoded. Stock Plasma 6.8
 // exports no DigitalClock/CalendarView QML types (verified on
 // Queen), so own implementation, no private-API dependency.
-// Platform touchpoints: org.koollook.plasma PlasmaAdapter (shared/plasma).
+// Platform touchpoints: PlasmaAdapter (shared/plasma), vendored to
+// contents/ui/org/koollook/plasma and imported by relative path:
+// contents/ui is not on the QML import path, so a bare
+// `import org.koollook.plasma` fails on Plasma 6.8 (Queen-verified).
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -15,7 +18,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.extras as PlasmaExtras
-import org.koollook.plasma
+import "org/koollook/plasma"
 
 PlasmoidItem {
     id: root

@@ -56,3 +56,9 @@ receiving plasmoid at `contents/ui/org/koollook/plasma/` by
   bound to Kirigami.Theme so it follows Plasma desktop theme.
 - Config pages: QQC2/Kirigami (application/System Settings style is
   correct there, stock config pages do the same).
+
+Import it by relative path from the receiving plasmoid's
+`contents/ui/main.qml`: `import "org/koollook/plasma"`. A bare
+`import org.koollook.plasma` fails on Plasma 6.8 because
+`contents/ui` is not on the QML import path (Queen-verified
+2026-12-24); the qmldir module name alone does not register it.
