@@ -8,13 +8,13 @@ Item {
     property string title: ""
     property string timeLabel: ""
     property color pillColor: "#4B9EFF"
-    property color textColor: "#ffffff"
+    property color textColor: "#e7bf7e"
 
     implicitHeight: Kirigami.Units.gridUnit * 1.45
     height: implicitHeight
 
     readonly property color _pill: pillColor.a > 0 ? pillColor : "#4B9EFF"
-    readonly property color _text: textColor.a > 0 ? textColor : "#ffffff"
+    readonly property color _text: textColor.a > 0 ? textColor : "#e7bf7e"
 
     Rectangle {
         anchors.fill: parent

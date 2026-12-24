@@ -728,7 +728,7 @@ PlasmoidItem {
                             ctx.rect(kd.labelX, kd.labelY, kd.labelW, kd.labelH)
                         ctx.fillStyle = "rgba(10,14,24,0.38)"
                         ctx.fill()
-                        ctx.fillStyle = "rgba(255,255,255,0.94)"
+                        ctx.fillStyle = "rgba(231,191,126,0.94)"
                         ctx.fillText(kd.label, kd.labelX + kd.labelW / 2,
                                      kd.labelY + kd.labelH / 2 + 0.5)
                     }
@@ -746,7 +746,8 @@ PlasmoidItem {
                 anchors.right: parent.right
                 anchors.topMargin: 16
                 anchors.rightMargin: 16
-                color: "#ebffffff"
+                visible: Plasmoid.configuration.showClock !== false
+                color: "#ebe7bf7e"
                 font.pixelSize: Math.max(22, Math.round(Math.min(parent.width, parent.height) * 0.07))
                 font.weight: Font.DemiBold
                 text: {
@@ -1098,7 +1099,7 @@ PlasmoidItem {
                 var body = Astronomy.Body ? Astronomy.Body[name] : undefined
                 if (body === undefined || body === null)
                     continue
-                var cfg  = iconConfig[name] || { mode: "color", color: "#ffffff", halo: "#33ffffff", size: 7 }
+                var cfg  = iconConfig[name] || { mode: "color", color: "#e7bf7e", halo: "#33e7bf7e", size: 7 }
 
                 var eq  = Astronomy.Equator(body, date, observer, true, true)
                 if (!eq || !isFinite(eq.ra) || !isFinite(eq.dec))
@@ -1207,7 +1208,7 @@ PlasmoidItem {
                     frac: frac,
                     mode: cfg.mode,
                     size: Math.max(1, cfgSize * root.planetScale),
-                    color: cfg.color  || "#ffffff",
+                    color: cfg.color  || "#e7bf7e",
                     halo:  cfg.halo   || "#33ffffff",
                     image: cfg.image  || (cfg.images ? cfg.images[0] : ""),
                     images: cfg.images || null,

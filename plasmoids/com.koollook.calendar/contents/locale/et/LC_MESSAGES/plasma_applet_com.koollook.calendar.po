@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 msgid ""
 msgstr ""
-"Project-Id-Version: com.koollook.calendar 0.7.9\n"
+"Project-Id-Version: com.koollook.calendar 0.7.10\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-24\n"
 "PO-Revision-Date: 2026-12-24\n"

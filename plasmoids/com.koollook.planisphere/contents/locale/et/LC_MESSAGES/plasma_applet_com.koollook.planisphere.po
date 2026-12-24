@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 msgid ""
 msgstr ""
-"Project-Id-Version: com.koollook.planisphere 0.7.9\n"
+"Project-Id-Version: com.koollook.planisphere 0.7.10\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-24\n"
 "PO-Revision-Date: 2026-12-24\n"
@@ -167,3 +167,9 @@ msgstr "Koollook Planisfäär"
 
 msgid "Local sky at your location"
 msgstr "Kohalik taevas sinu asukohas"
+
+msgid "Clock:"
+msgstr "Kell:"
+
+msgid "Show clock"
+msgstr "Näita kella"

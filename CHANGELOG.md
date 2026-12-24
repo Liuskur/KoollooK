@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Calendar/Weather/Planisphere 0.7.10 (2026-12-24, Rait): white text -> elephant yellow #e7bf7e (shared KoollookColors dark/glass foreground, solid foreground, button/countdown glyphs, calendar EventCard default; selection/hover stays griffin-teal); Weather full representation wall-scales icons+text with widget size (vertical-monitor bottom half, compact panel unchanged); Planisphere clock elephant yellow + Show clock config toggle EN+ET (showClock, default on), sky labels elephant
+
 - Digital Clock 1.1.28: clock text defaults elephant yellow #e7bf7e (dark-theme white substitute, not teal), configurable clock/mask colors (mask follows clock unless own color set, empty = theme foreground) and configurable gradient overlay (toggle off by default, griffin-teal color/angle/opacity) on KoollooK config page, EN+ET, additive kcfg keys, contract tests
 
 - Color roles corrected (2026-12-24, Rait): elephant yellow #e7bf7e is the dark-theme white substitute (foreground text incl. config titles, symbolic icons, trash, WM title, complementary/panel foreground in dark + light); griffin-teal #00d3b8 selection/hover/accent only (light selection now teal too); tooltip text darker yellow #cfa14e (`tooltipYellow` token); palette checker + contract tests assert symbolic/foreground=elephant, selection=teal, tooltip=darker yellow

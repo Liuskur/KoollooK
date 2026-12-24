@@ -54,11 +54,14 @@ QtObject {
     readonly property real  glassFallbackOpacity: isClear ? 0 : (isLight ? 0.72 : 0.55)
 
     readonly property color solidBackground: isLight ? "#ffffff" : "#1A1B1E"
-    readonly property color solidForeground: isLight ? "#1A1B1E" : "#ffffff"
+    readonly property color solidForeground: isLight ? "#1A1B1E" : elephantYellow
 
     readonly property color accentRed: isLight ? "#D70015" : "#FF3B30"
     readonly property color koollookAccent: "#00d3b8"
     readonly property color koollookGold: "#e7bf7e"
+    // Elephant yellow is the dark-theme white substitute (Rait):
+    // foreground text/icons that would be white on dark are elephant.
+    readonly property color elephantYellow: koollookGold
 
     property var foregroundDarkOverride: null
 
@@ -75,20 +78,20 @@ QtObject {
 
     readonly property color foreground: {
         if (isInverse || isClear)
-            return desktopIsDark ? "#ffffff" : "#141414"
+            return desktopIsDark ? elephantYellow : "#141414"
         if (isPlasma)
             return Kirigami.Theme.textColor
         if (isKoollook)
             return koollookGold
         if (isGlass || isChameleon)
-            return "#ffffff"
-        return effectiveLight ? "#1A1B1E" : "#ffffff"
+            return elephantYellow
+        return effectiveLight ? "#1A1B1E" : elephantYellow
     }
 
     readonly property color todayAccent: {
         if (isKoollook) return koollookAccent
         if (isInverse || isClear) return foreground
-        return isGlass ? "#ffffff" : accentRed
+        return isGlass ? elephantYellow : accentRed
     }
 
     readonly property bool punchOutText: isGlass && !isClear
@@ -100,12 +103,12 @@ QtObject {
     readonly property real  cardHoverOpacity:      isLight ? 0.14 : 0.17
     readonly property real  cardPressOpacity:      isLight ? 0.20 : 0.22
 
-    readonly property color countdownText:  isGlass ? "#ffffff" : "#FF8B00"
+    readonly property color countdownText:  isGlass ? elephantYellow : "#FF8B00"
     readonly property color actionGreen:    "#00A832"
     readonly property color actionOrange:   "#FF8E00"
-    readonly property color buttonIcon:     isGlass ? "#ffffff" : solidForeground
+    readonly property color buttonIcon:     isGlass ? elephantYellow : solidForeground
     readonly property color cancelButtonBg: isGlass
-        ? Qt.rgba(1, 1, 1, 0.25)
+        ? Qt.rgba(elephantYellow.r, elephantYellow.g, elephantYellow.b, 0.25)
         : Qt.rgba(solidForeground.r, solidForeground.g, solidForeground.b, 0.12)
     readonly property color actionGreenBg:  isGlass ? "#00A832" : Qt.rgba(0, 0.659, 0.196, 0.18)
     readonly property color actionOrangeBg: isGlass ? "#FF8E00" : Qt.rgba(1, 0.557, 0, 0.18)
@@ -130,7 +133,7 @@ QtObject {
     readonly property color weatherGradientBottom: weatherGradientTop
 
     readonly property color musicSecondary: useLightGlyphs
-        ? Qt.rgba(1, 1, 1, 0.55)
+        ? Qt.rgba(elephantYellow.r, elephantYellow.g, elephantYellow.b, 0.55)
         : Qt.rgba(0.102, 0.106, 0.118, 0.55)
 
     readonly property color weatherForeground: foreground

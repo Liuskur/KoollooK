@@ -27,6 +27,8 @@ Item {
     property double cfg_bgOpacityDefault: 0
     property bool cfg_showSkyLabels: false
     property bool cfg_showSkyLabelsDefault: false
+    property bool cfg_showClock: true
+    property bool cfg_showClockDefault: true
     property var cfg_styleMode
     property var cfg_styleModeDefault
     property var cfg_appearance
@@ -132,6 +134,14 @@ Item {
                 text: i18n("Show planet name labels in the sky")
                 checked: root.cfg_showSkyLabels
                 onToggled: root.cfg_showSkyLabels = checked
+            }
+
+            CheckBox {
+                id: clockCheck
+                Kirigami.FormData.label: i18n("Clock:")
+                text: i18n("Show clock")
+                checked: root.cfg_showClock
+                onToggled: root.cfg_showClock = checked
             }
 
             SpinBox {

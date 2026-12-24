@@ -72,6 +72,16 @@ PlasmoidItem {
         Layout.minimumHeight: Kirigami.Units.gridUnit * 14
         clip: true
 
+        // Wall-calendar scale: bottom half of a vertical monitor is
+        // far larger than the 22-gridUnit design size; icons and text
+        // scale with the widget so it fills that presence. Compact
+        // panel representation is unaffected.
+        readonly property real wallScale: Math.max(1, Math.min(3,
+            Math.min(width / (Kirigami.Units.gridUnit * 22),
+                     height / (Kirigami.Units.gridUnit * 22))))
+        readonly property real baseFont: Kirigami.Units.gridUnit * 0.85 * wallScale
+        readonly property real smallFontPx: Kirigami.Units.gridUnit * 0.72 * wallScale
+
         readonly property real innerPad: {
             if (Plasmoid.configuration.hideFrame)
                 return Kirigami.Units.smallSpacing
@@ -89,7 +99,7 @@ PlasmoidItem {
             id: weatherBody
             anchors.fill: parent
             anchors.margins: weatherRoot.innerPad
-            spacing: Kirigami.Units.smallSpacing
+            spacing: Kirigami.Units.smallSpacing * weatherRoot.wallScale
             clip: true
 
             PlasmaComponents.Label {
@@ -98,6 +108,7 @@ PlasmoidItem {
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 font.weight: Font.DemiBold
+                font.pixelSize: weatherRoot.baseFont * 1.25
                 color: colors.foreground
             }
 
@@ -107,7 +118,7 @@ PlasmoidItem {
 
                 WeatherIcon {
                     iconName: wx.iconName
-                    size: Kirigami.Units.gridUnit * 3.5
+                    size: Kirigami.Units.gridUnit * 3.5 * weatherRoot.wallScale
                 }
 
                 ColumnLayout {
@@ -115,12 +126,13 @@ PlasmoidItem {
                     spacing: 0
                     PlasmaComponents.Label {
                         text: wx.hasData ? wx.formatTemp(wx.temperature) : (wx.loading ? i18n("Loading…") : "—")
-                        font.pixelSize: Kirigami.Units.gridUnit * 2.0
+                        font.pixelSize: Kirigami.Units.gridUnit * 2.0 * weatherRoot.wallScale
                         font.weight: Font.Light
                         color: colors.foreground
                     }
                     PlasmaComponents.Label {
                         text: wx.conditionText
+                        font.pixelSize: weatherRoot.baseFont
                         color: colors.foreground
                         opacity: 0.85
                     }
@@ -129,7 +141,7 @@ PlasmoidItem {
                         text: i18n("Feels like %1", wx.formatTemp(wx.feelsLike))
                         color: colors.foreground
                         opacity: 0.7
-                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                        font.pixelSize: weatherRoot.smallFontPx
                     }
                 }
 
@@ -143,13 +155,13 @@ PlasmoidItem {
                         text: i18n("Humidity %1%", Math.round(wx.humidity))
                         color: colors.foreground
                         opacity: 0.8
-                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                        font.pixelSize: weatherRoot.smallFontPx
                     }
                     PlasmaComponents.Label {
                         text: i18n("%1 hPa", Math.round(wx.pressure))
                         color: colors.foreground
                         opacity: 0.8
-                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                        font.pixelSize: weatherRoot.smallFontPx
                     }
                 }
 
@@ -163,8 +175,8 @@ PlasmoidItem {
                     KSvg.SvgItem {
                         id: windArrow
                         anchors.horizontalCenter: parent.horizontalCenter
-                        implicitWidth: Kirigami.Units.gridUnit * 1.5
-                        implicitHeight: Kirigami.Units.gridUnit * 1.5
+                        implicitWidth: Kirigami.Units.gridUnit * 1.5 * weatherRoot.wallScale
+                        implicitHeight: Kirigami.Units.gridUnit * 1.5 * weatherRoot.wallScale
                         imagePath: "weather/wind-arrows"
                         elementId: parent.arrow
                         visible: parent.arrow.length > 0
@@ -174,7 +186,7 @@ PlasmoidItem {
                         anchors.top: windArrow.bottom
                         anchors.horizontalCenter: parent.horizontalCenter
                         color: colors.foreground
-                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                        font.pixelSize: weatherRoot.smallFontPx
                         text: wx.windSpeed < 0.5 ? i18nc("Wind condition", "Calm") : (Math.round(wx.windSpeed) + " m/s")
                     }
                 }
@@ -194,13 +206,13 @@ PlasmoidItem {
                 id: hourlyView
                 visible: wx.hourly.length > 0
                 Layout.fillWidth: true
-                Layout.preferredHeight: Kirigami.Units.gridUnit * 5.2
+                Layout.preferredHeight: Kirigami.Units.gridUnit * 5.2 * weatherRoot.wallScale
                 orientation: ListView.Horizontal
                 clip: true
                 spacing: 0
                 model: wx.hourly
                 delegate: Item {
-                    width: Math.max(Kirigami.Units.gridUnit * 2.4,
+                    width: Math.max(Kirigami.Units.gridUnit * 2.4 * weatherRoot.wallScale,
                                     (isFinite(hourlyView.width) ? hourlyView.width : 0)
                                     / Math.max(1, hourlyView.count))
                     height: hourlyView.height
@@ -211,18 +223,19 @@ PlasmoidItem {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: modelData ? (modelData.label || "") : ""
                         textFormat: Text.PlainText
-                            font.pointSize: Kirigami.Theme.smallFont.pointSize
+                            font.pixelSize: weatherRoot.smallFontPx
                             color: colors.foreground
                             opacity: 0.7
                         }
                         WeatherIcon {
                             anchors.horizontalCenter: parent.horizontalCenter
                             iconName: modelData ? modelData.icon : ""
-                            size: Kirigami.Units.gridUnit * 1.5
+                            size: Kirigami.Units.gridUnit * 1.5 * weatherRoot.wallScale
                         }
                         PlasmaComponents.Label {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: modelData ? (modelData.temp || "—") : "—"
+                            font.pixelSize: weatherRoot.baseFont
                             color: colors.foreground
                         }
                     }
@@ -237,14 +250,14 @@ PlasmoidItem {
             RowLayout {
                 Layout.fillWidth: true
                 visible: wx.daily.length > 0
-                Item { Layout.preferredWidth: Kirigami.Units.gridUnit * 2.6 }
+                Item { Layout.preferredWidth: Kirigami.Units.gridUnit * 2.6 * weatherRoot.wallScale }
                 Repeater {
                     model: wx.slotHours
                     PlasmaComponents.Label {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
                         text: wx.formatHour(modelData)
-                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                        font.pixelSize: weatherRoot.smallFontPx
                         color: colors.foreground
                         opacity: 0.45
                     }
@@ -265,33 +278,36 @@ PlasmoidItem {
                         PlasmaComponents.Label {
                             text: modelData ? (modelData.name || "") : ""
                         textFormat: Text.PlainText
-                            Layout.preferredWidth: Kirigami.Units.gridUnit * 2.6
+                            Layout.preferredWidth: Kirigami.Units.gridUnit * 2.6 * weatherRoot.wallScale
                             color: colors.foreground
+                            font.pixelSize: weatherRoot.baseFont
                             font.weight: Font.DemiBold
                         }
                         Repeater {
                             model: modelData ? (modelData.slots || []) : []
                             Item {
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: Kirigami.Units.gridUnit * 1.25
+                                Layout.preferredHeight: Kirigami.Units.gridUnit * 1.25 * weatherRoot.wallScale
                                 WeatherIcon {
                                     anchors.centerIn: parent
                                     iconName: modelData ? modelData.icon : ""
                                     // Shrink with a very narrow cell rather
                                     // than overflowing into the next slot.
-                                    size: Math.min(Kirigami.Units.gridUnit * 1.25,
+                                    size: Math.min(Kirigami.Units.gridUnit * 1.25 * weatherRoot.wallScale,
                                                    parent.width > 0 ? parent.width
-                                                                    : Kirigami.Units.gridUnit * 1.25)
+                                                                    : Kirigami.Units.gridUnit * 1.25 * weatherRoot.wallScale)
                                 }
                             }
                         }
                         PlasmaComponents.Label {
                             text: modelData ? (modelData.high || "—") : "—"
+                            font.pixelSize: weatherRoot.baseFont
                             color: colors.foreground
                             font.weight: Font.DemiBold
                         }
                         PlasmaComponents.Label {
                             text: modelData ? (modelData.low || "—") : "—"
+                            font.pixelSize: weatherRoot.baseFont
                             color: colors.foreground
                             opacity: 0.65
                         }
