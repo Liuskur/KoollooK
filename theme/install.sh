@@ -180,17 +180,32 @@ echo "Global themes: Koollook (dark) and Koollook Light. Colors: Dark, Light, Aq
 echo "Griffin is the Porgand default icon (launcher: start-here-kde)."
 # System pieces: SDDM + Plymouth, one batched pkexec elevation.
 if [[ "$SYSTEM" == 1 ]]; then
+  # install-system.sh exit codes: 0 full, 3 partial (themes installed,
+  # initramfs rebuild still needed), 1 hard failure. pkexec itself
+  # returns 126 when the prompt is dismissed / authorization refused,
+  # before the script ever runs -- report that as skipped, not failed,
+  # and never call a partial install "skipped".
+  report_system_result() { # report_system_result <rc> <via>
+    case "$1" in
+      0) echo "SDDM + Plymouth KoollooK themes installed system-wide." ;;
+      3) echo "System pieces partially installed: SDDM + Plymouth themes" >&2
+         echo "are in place; rebuild initramfs manually (see above) for" >&2
+         echo "the boot splash to change. User install unaffected." >&2 ;;
+      126) echo "System pieces skipped (admin prompt dismissed). Re-run theme/install.sh to retry, or --no-system to silence." ;;
+      *) echo "System pieces failed ($2 exit $1); user install unaffected." >&2
+         echo "Re-run theme/install.sh to retry, or --no-system to silence." >&2 ;;
+    esac
+  }
   if [[ "$(id -u)" -eq 0 ]]; then
-    bash "$ROOT/scripts/install-system.sh" "$ROOT" || \
-      echo "System pieces (SDDM/Plymouth) failed; user install unaffected." >&2
+    sys_rc=0
+    bash "$ROOT/scripts/install-system.sh" "$ROOT" || sys_rc=$?
+    report_system_result "$sys_rc" "install-system.sh"
   elif command -v pkexec >/dev/null; then
     echo "System pieces: SDDM theme + Plymouth theme need one admin prompt (pkexec)."
     echo "Dismiss it to skip them; everything user-local is already installed."
-    if SHELL=/bin/bash pkexec bash "$ROOT/scripts/install-system.sh" "$ROOT"; then
-      echo "SDDM + Plymouth KoollooK themes installed system-wide."
-    else
-      echo "System pieces skipped (pkexec dismissed/failed). Re-run theme/install.sh to retry, or --no-system to silence."
-    fi
+    sys_rc=0
+    SHELL=/bin/bash pkexec bash "$ROOT/scripts/install-system.sh" "$ROOT" || sys_rc=$?
+    report_system_result "$sys_rc" "pkexec"
   else
     echo "pkexec not found; skipping SDDM/Plymouth system install (install polkit, or KOOLLOOK_SYSTEM=0)."
   fi

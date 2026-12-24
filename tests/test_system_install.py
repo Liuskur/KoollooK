@@ -1,6 +1,9 @@
 """Contract: griffin plain splash + pkexec SDDM/Plymouth system install."""
+import os
 import pathlib
 import re
+import subprocess
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -58,6 +61,77 @@ class TestSystemInstall(unittest.TestCase):
         self.assertIn("plymouth-set-default-theme koollook", sh)
         self.assertIn("mkinitcpio -P", sh)
         self.assertNotRegex(sh, r"(?m)^\s*sudo\s")
+
+
+class TestInitramfsDetection(unittest.TestCase):
+    """Queen/CachyOS: mkinitcpio binary, no presets, dracut system."""
+
+    def tool_for(self, tools, dracut_conf=False, presets=False):
+        sh = read("scripts/install-system.sh")
+        start = sh.index('DRACUT_CONF=')
+        end = sh.index('if command -v plymouth-set-default-theme')
+        snippet = sh[start:end] + "\ninitramfs_tool\n"
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            bindir = td / "bin"; bindir.mkdir()
+            for tool in tools:
+                stub = bindir / tool
+                stub.write_text("#!/bin/sh\nexit 0\n")
+                stub.chmod(0o755)
+            conf_d = td / "dracut.conf.d"; conf_d.mkdir()
+            if dracut_conf:
+                (conf_d / "koollook.conf").write_text("# test\n")
+            preset_d = td / "mkinitcpio.d"; preset_d.mkdir()
+            if presets:
+                (preset_d / "linux.preset").write_text("# test\n")
+            env = dict(os.environ)
+            env.update({
+                "PATH": str(bindir),
+                "KOOLLOOK_DRACUT_CONF": str(td / "dracut.conf"),
+                "KOOLLOOK_DRACUT_CONF_DIR": str(conf_d),
+                "KOOLLOOK_MKINITCPIO_PRESET_DIR": str(preset_d),
+            })
+            out = subprocess.run(["/bin/bash", "-c", snippet],
+                                 capture_output=True, text=True, env=env)
+            self.assertEqual(out.returncode, 0, out.stderr)
+            return out.stdout.strip()
+
+    def test_queen_dracut_configured_mkinitcpio_no_presets(self):
+        self.assertEqual(
+            self.tool_for(["dracut", "mkinitcpio"], dracut_conf=True),
+            "dracut")
+
+    def test_dracut_present_mkinitcpio_no_presets_unconfigured(self):
+        self.assertEqual(self.tool_for(["dracut", "mkinitcpio"]), "dracut")
+
+    def test_mkinitcpio_with_presets_no_dracut_config(self):
+        self.assertEqual(
+            self.tool_for(["dracut", "mkinitcpio"], presets=True),
+            "mkinitcpio")
+
+    def test_mkinitcpio_no_presets_falls_to_update_initramfs(self):
+        self.assertEqual(
+            self.tool_for(["mkinitcpio", "update-initramfs"]),
+            "update-initramfs")
+
+    def test_no_tool_is_none(self):
+        self.assertEqual(self.tool_for(["mkinitcpio"]), "none")
+
+    def test_partial_exit_and_manual_rebuild_warning(self):
+        sh = read("scripts/install-system.sh")
+        self.assertIn("exit 3", sh)
+        self.assertIn("partially installed", sh)
+        self.assertIn("rebuild manually", sh)
+        self.assertIn("dracut --regenerate-all --force", sh)
+        self.assertIn("if ! rebuild_initramfs; then", sh)
+
+    def test_caller_distinguishes_partial_dismissed_failed(self):
+        sh = read("theme/install.sh")
+        self.assertIn("report_system_result", sh)
+        self.assertIn("System pieces partially installed", sh)
+        self.assertIn("126)", sh)
+        self.assertIn("admin prompt dismissed", sh)
+        self.assertNotIn("pkexec dismissed/failed", sh)
 
 
 if __name__ == "__main__":
