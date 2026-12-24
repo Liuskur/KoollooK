@@ -153,6 +153,18 @@ PlasmoidItem {
             console.log("KoollooK clock: panel action unavailable: "
                 + name)
     }
+    // Applet's own config dialog: Plasma 6 route is the attached
+    // Plasmoid.internalAction("configure"); Plasma 5
+    // plasmoid .action("configure") no longer exists (Queen 1.1.26:
+    // Configure... silently did nothing). Distinct from the
+    // containment "configure" action (Show Panel Configuration).
+    function openConfigure() {
+        var action = Plasmoid.internalAction("configure")
+        if (action)
+            action.trigger()
+        else
+            console.log("KoollooK clock: configure action unavailable")
+    }
     Component.onCompleted: refreshPanelActions()
     function panelActionText(action, fallback) {
         // Shell action text may carry a mnemonic marker.
@@ -328,10 +340,7 @@ PlasmoidItem {
             PlasmaExtras.MenuItem {
                 text: i18n("Configure...")
                 icon: "configure"
-                onClicked: {
-                    try { plasmoid.action("configure").trigger() }
-                    catch (e) {}
-                }
+                onClicked: root.openConfigure()
             }
             PlasmaExtras.MenuItem { separator: true }
             PlasmaExtras.MenuItem {

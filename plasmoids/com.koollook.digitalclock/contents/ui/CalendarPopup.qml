@@ -115,7 +115,7 @@ Item {
                 QQC2.ToolTip.text: i18n("Configure")
                 QQC2.ToolTip.visible: hovered
                 onClicked: {
-                    try { plasmoid.action("configure").trigger() } catch (e) {}
+                    try { plasmoid.internalAction("configure").trigger() } catch (e) {}
                 }
             }
             PlasmaComponents3.ToolButton {

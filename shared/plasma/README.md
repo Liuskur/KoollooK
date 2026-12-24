@@ -68,7 +68,10 @@ receiving plasmoid at `contents/ui/org/koollook/plasma/` by
   (Queen) showed only the first submenu entry and anchored over
   the panel — do not use it for plasmoid context menus. Panel
   entries via containment.internalAction("add widgets"/"configure"),
-  always visible with i18n fallback labels.
+  always visible with i18n fallback labels. Applet's own config
+  dialog: Plasmoid.internalAction("configure").trigger() — Plasma 5
+  plasmoid.action("configure") is gone in Plasma 6 and fails
+  silently (Queen-verified 2026-12-24).
 - Config pages: QQC2/Kirigami (application/System Settings style is
   correct there, stock config pages do the same).
 

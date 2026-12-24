@@ -142,7 +142,7 @@ class DigitalClockTest(unittest.TestCase):
                     'i18n("Configure...")'):
             self.assertIn(fmt, MAIN)
         meta = json.loads((CLOCK / "metadata.json").read_text())
-        self.assertEqual(meta["KPlugin"]["Version"], "1.1.26")
+        self.assertEqual(meta["KPlugin"]["Version"], "1.1.27")
 
     def test_panel_context_menu_entries(self):
         # Panel entries kept like stock clock, separated from our
@@ -161,6 +161,11 @@ class DigitalClockTest(unittest.TestCase):
         self.assertNotIn("visible: !!root.addWidgetsAction", MAIN)
         self.assertNotIn("visible: !!root.panelConfigAction", MAIN)
         self.assertIn("panelDiagLogged", MAIN)
+        # Applet configure: Plasma 6 internalAction, not Plasma 5
+        # plasmoid.action (silently dead on Queen 1.1.26).
+        self.assertIn('Plasmoid.internalAction("configure")', MAIN)
+        self.assertIn("root.openConfigure()", MAIN)
+        self.assertNotIn('plasmoid.action("configure")', MAIN)
         # Separator + panel items come after Configure (our menu).
         self.assertLess(MAIN.index('i18n("Configure...")'),
                         MAIN.index('i18n("Add or Manage Widgets'))

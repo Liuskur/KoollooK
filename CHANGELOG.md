@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Digital Clock 1.1.27: Configure... opens config page again — Plasma 6 route Plasmoid.internalAction("configure") (applet's own action, distinct from containment panel-configuration action); Plasma 5 plasmoid.action("configure") silently did nothing on Queen. Calendar popup configure header icon fixed same way (plasmoid.internalAction via context property), contract tests
+
 - Digital Clock 1.1.26: context menu rebuilt on PlasmaExtras.Menu (native QMenu) — QQC2.Menu on Queen 6.8.4 showed only Copy submenu, swallowing Hide/Configure/separator/panel entries and anchoring over panel; now Copy submenu, Hide checkable, Configure, separator, Add or Manage Widgets, Show Panel Configuration all shown (panel entries always visible with EN/ET fallback, one-time console diagnostics), placement follows panel edge via openRelative, contract tests
 
 - Dotted stipple on main window decoration (2026-12-24, Rait): Aurorae engine dottedBar now matches Koollook as well as KoollookDotted, main decoration.svg adopts dotted variant colors; Aurorae engine QML installed system-wide via same batched pkexec install-system.sh as SDDM/Plymouth (backups *.bak-koollook, --no-system opts out, no raw sudo/KOOLLOOK_SYSTEM_AURORAE note removed); decoration release packages ship engine QML; contract tests
