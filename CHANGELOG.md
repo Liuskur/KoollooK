@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Griffin plain splash + system install (2026-12-24, Rait): dark splash and applied wallpaper now use theme/splash/griffin-splash-plain.webp (single source; installer copies into installed look-and-feel, packaging injects into look-and-feel unit); SDDM + Plymouth install system-wide from theme/install.sh via one batched pkexec prompt with notice, graceful skip on dismiss, --no-system/KOOLLOOK_SYSTEM=0 opt-out, sddm.conf/Plymouth backups, idempotent scripts/install-system.sh; contract tests
+- Griffin plain splash + system install (2026-12-24, Rait): dark splash uses theme/splash/griffin-splash-plain.webp where splash is used, not as wallpaper (single source; installer copies into installed look-and-feel, packaging injects into look-and-feel unit; applied wallpaper stays GriffinNight); SDDM + Plymouth install system-wide from theme/install.sh via one batched pkexec prompt with notice, graceful skip on dismiss, --no-system/KOOLLOOK_SYSTEM=0 opt-out, sddm.conf/Plymouth backups, idempotent scripts/install-system.sh; contract tests
 
 - Digital Clock 1.1.25: context menu keeps panel entries like stock clock — separator, then Add or Manage Widgets and Show Panel Configuration bound to containment internal actions ("add widgets" / "configure", shell wording/locale/locked state), EN+ET fallback strings, contract tests
 

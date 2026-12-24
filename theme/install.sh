@@ -69,8 +69,6 @@ cp -a "$ROOT/theme/look-and-feel/org.koollook.desktop" "$HOME_SHARE/plasma/look-
 mkdir -p "$HOME_SHARE/plasma/look-and-feel/org.koollook.desktop/contents/splash/images"
 cp -a "$ROOT/theme/splash/griffin-splash-plain.webp" \
   "$HOME_SHARE/plasma/look-and-feel/org.koollook.desktop/contents/splash/images/griffin-splash-plain.webp"
-cp -a "$ROOT/theme/splash/griffin-splash-plain.webp" \
-  "$HOME_SHARE/wallpapers/koollook-griffin-splash-plain.webp"
 rm -rf "$HOME_SHARE/plasma/look-and-feel/org.koollook.light.desktop"
 cp -a "$ROOT/theme/look-and-feel/org.koollook.light.desktop" "$HOME_SHARE/plasma/look-and-feel/"
 for style in Koollook KoollookEesti KoollookLiwi; do
@@ -116,7 +114,7 @@ kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage org.koolloo
 kwriteconfig6 --file plasmarc --group Theme --key name Koollook
 kwriteconfig6 --file ksplashrc --group KSplash --key Engine KSplashQML
 kwriteconfig6 --file ksplashrc --group KSplash --key Theme org.koollook.desktop
-WP="$HOME_SHARE/wallpapers/koollook-griffin-splash-plain.webp"
+WP="$HOME_SHARE/wallpapers/Koollook-GriffinNight/contents/images/2560x1440.webp"
 if command -v plasma-apply-wallpaperimage >/dev/null && [[ -f "$WP" ]]; then
   plasma-apply-wallpaperimage "$WP" >/dev/null 2>&1 || true
 fi

@@ -17,12 +17,13 @@ class TestGriffinPlainSplash(unittest.TestCase):
         self.assertIn('source: "images/griffin-splash-plain.webp"', qml)
         self.assertIn("theme/splash/griffin-splash-plain.webp", qml)
 
-    def test_installer_copies_plain_and_applies_wallpaper(self):
+    def test_installer_copies_plain_to_splash_only_wallpaper_griffinnight(self):
         sh = read("theme/install.sh")
         self.assertIn("theme/splash/griffin-splash-plain.webp", sh)
         self.assertIn("contents/splash/images/griffin-splash-plain.webp", sh)
-        self.assertIn('WP="$HOME_SHARE/wallpapers/'
-                      'koollook-griffin-splash-plain.webp"', sh)
+        self.assertIn('WP="$HOME_SHARE/wallpapers/Koollook-GriffinNight/'
+                      'contents/images/2560x1440.webp"', sh)
+        self.assertNotIn("wallpapers/koollook-griffin-splash-plain", sh)
 
     def test_package_injects_plain_into_look_and_feel(self):
         sh = read("scripts/package.sh")
