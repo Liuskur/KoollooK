@@ -18,7 +18,9 @@ belong to each receiving plasmoid's domain. com.koollook.stt receives no
 shared code.
 """
 import ast
+import datetime
 import glob
+import json
 import os
 import re
 import struct
@@ -149,6 +151,63 @@ def read_mo(path):
     return entries
 
 
+def po_header_fields(pid):
+    """Complete gettext header (msgfmt warns on any missing field)."""
+    version = ""
+    meta = os.path.join(ROOT, "plasmoids", pid, "metadata.json")
+    try:
+        version = json.load(open(meta, encoding="utf-8"))["KPlugin"]["Version"]
+    except Exception:
+        pass
+    today = datetime.date.today().isoformat()
+    return [
+        ("Project-Id-Version", ("%s %s" % (pid, version)).strip()),
+        ("Report-Msgid-Bugs-To", ""),
+        ("POT-Creation-Date", today),
+        ("PO-Revision-Date", today),
+        ("Last-Translator", "Rait Liiv"),
+        ("Language-Team", "Estonian"),
+        ("Language", LANG),
+        ("MIME-Version", "1.0"),
+        ("Content-Type", "text/plain; charset=UTF-8"),
+        ("Content-Transfer-Encoding", "8bit"),
+        ("Plural-Forms", "nplurals=2; plural=(n != 1);"),
+    ]
+
+
+def ensure_po_header(pid, po):
+    """Create a new .po with a full header, or insert any header
+    fields missing from an existing one (existing values preserved,
+    Project-Id-Version refreshed from metadata). No rewrite when
+    the header is already complete and current."""
+    fields = po_header_fields(pid)
+    if not os.path.exists(po):
+        os.makedirs(os.path.dirname(po), exist_ok=True)
+        with open(po, "w", encoding="utf-8") as f:
+            f.write("# Estonian translation for %s\n"
+                    "# SPDX-License-Identifier: MIT\n"
+                    'msgid ""\nmsgstr ""\n' % pid)
+            for name, value in fields:
+                f.write('"%s: %s\\n"\n' % (name, value))
+        return
+    text = open(po, encoding="utf-8").read()
+    m = re.search(r'msgid ""\nmsgstr ""\n((?:"[^"]*"\n)+)', text)
+    if not m:
+        return
+    present = dict(re.findall(r'"([^:"]+): ([^\\]*)\\n"', m.group(1)))
+    merged = [(name, value if name == "Project-Id-Version"
+               else present.get(name, value)) for name, value in fields]
+    for name, value in present.items():
+        if name not in dict(fields):
+            merged.append((name, value))
+    block = 'msgid ""\nmsgstr ""\n' + "".join(
+        '"%s: %s\\n"\n' % (name, value) for name, value in merged)
+    new = text[:m.start()] + block + text[m.end():]
+    if new != text:
+        with open(po, "w", encoding="utf-8") as f:
+            f.write(new)
+
+
 def po_path(pid):
     return os.path.join(ROOT, "plasmoids", pid, "contents", "locale",
                         LANG, "LC_MESSAGES", "plasma_applet_%s.po" % pid)
@@ -160,10 +219,7 @@ def main():
     for pid in plasmoid_ids():
         po = po_path(pid)
         mo = po[:-3] + ".mo"
-        if not os.path.exists(po):
-            print("%s: MISSING %s" % (pid, os.path.relpath(po, ROOT)))
-            failures += 1
-            continue
+        ensure_po_header(pid, po)
         entries = parse_po(po)
         expected = expected_strings(pid)
         missing = sorted(s for s in expected if not entries.get(s))
@@ -194,7 +250,7 @@ def main():
             if subprocess.run(["which", "msgfmt"], capture_output=True).returncode == 0:
                 subprocess.run(["msgfmt", "--check", "-o", mo, po], check=True)
             else:
-                write_mo({k: v for k, v in entries.items() if k}, mo)
+                write_mo(entries, mo)
             print("%s: wrote %s (%d entries)" % (pid, os.path.relpath(mo, ROOT),
                                                  len(entries)))
     return 1 if failures else 0

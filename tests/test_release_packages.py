@@ -3,6 +3,7 @@
 """Release-package contracts: every installable unit has store-ready
 metadata EN+ET and a separate package in scripts/package.sh."""
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -33,6 +34,33 @@ class ReleasePackagesTest(unittest.TestCase):
                   ("plasma_applet_%s.po" % pid))
             self.assertTrue(po.exists(), po)
             self.assertNotIn('msgstr ""\n\n', po.read_text())
+
+    def test_plasmoid_et_po_headers_complete(self):
+        # msgfmt warns (Queen install 2026-12-24) on any missing
+        # header field; every et .po carries the full set, with
+        # Project-Id-Version matching metadata.
+        required = {
+            "PO-Revision-Date": None,
+            "Last-Translator": "Rait Liiv",
+            "Language-Team": "Estonian",
+            "Language": "et",
+            "MIME-Version": "1.0",
+            "Content-Type": "text/plain; charset=UTF-8",
+            "Content-Transfer-Encoding": "8bit",
+            "Plural-Forms": "nplurals=2; plural=(n != 1);",
+        }
+        for meta in ROOT.glob("plasmoids/*/metadata.json"):
+            k = json.loads(meta.read_text())["KPlugin"]
+            po = (meta.parent / "contents/locale/et/LC_MESSAGES" /
+                  ("plasma_applet_%s.po" % k["Id"]))
+            head = po.read_text().split("\n\n", 1)[0]
+            fields = dict(re.findall(r'"([^:"]+): ([^\\]*)\\n"', head))
+            self.assertEqual(fields.get("Project-Id-Version"),
+                             "%s %s" % (k["Id"], k["Version"]), po)
+            for name, value in required.items():
+                self.assertTrue(fields.get(name), "%s missing %s" % (po, name))
+                if value is not None:
+                    self.assertEqual(fields[name], value, po)
 
     def test_package_sh_separate_units_no_suite_default(self):
         s = (ROOT / "scripts/package.sh").read_text()
