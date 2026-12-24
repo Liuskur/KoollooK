@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Digital Clock 1.1.28: clock text defaults elephant yellow #e7bf7e (dark-theme white substitute, not teal), configurable clock/mask colors (mask follows clock unless own color set, empty = theme foreground) and configurable gradient overlay (toggle off by default, griffin-teal color/angle/opacity) on KoollooK config page, EN+ET, additive kcfg keys, contract tests
+
 - Color roles corrected (2026-12-24, Rait): elephant yellow #e7bf7e is the dark-theme white substitute (foreground text incl. config titles, symbolic icons, trash, WM title, complementary/panel foreground in dark + light); griffin-teal #00d3b8 selection/hover/accent only (light selection now teal too); tooltip text darker yellow #cfa14e (`tooltipYellow` token); palette checker + contract tests assert symbolic/foreground=elephant, selection=teal, tooltip=darker yellow
 
 - DJänk animation redeploy fix (2026-12-24, Queen): `djank-animation-deploy.sh install` no longer dies on "output directory shared/djank-animation/build is not empty" — the default build dir is generated output and build/install/watch replace it automatically; custom `build --out DIR` still refuses a non-empty directory without explicit `--force`; stub CLI in tests now mirrors the real refusal, regression tests

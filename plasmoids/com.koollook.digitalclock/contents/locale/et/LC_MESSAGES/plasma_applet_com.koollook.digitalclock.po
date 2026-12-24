@@ -318,3 +318,30 @@ msgstr "Lisa või halda vidinaid…"
 
 msgid "Show Panel Configuration"
 msgstr "Näita paneeli seadistust"
+
+msgid "Clock text color:"
+msgstr "Kella teksti värv:"
+
+msgid "#e7bf7e elephant yellow; empty = theme"
+msgstr "#e7bf7e elevandikollane; tühi = teema"
+
+msgid "Mask color:"
+msgstr "Maski värv:"
+
+msgid "Empty = follow clock color"
+msgstr "Tühi = järgi kella värvi"
+
+msgid "Gradient overlay:"
+msgstr "Gradiendikate:"
+
+msgid "Show gradient overlay"
+msgstr "Näita gradiendikatet"
+
+msgid "Gradient color:"
+msgstr "Gradiendi värv:"
+
+msgid "Gradient angle:"
+msgstr "Gradiendi nurk:"
+
+msgid "Gradient opacity:"
+msgstr "Gradiendi läbipaistmatus:"

@@ -16,10 +16,22 @@ Item {
     property alias cfg_koollookMaskText: maskTextField.text
     property alias cfg_koollookMaskFontFamily: maskFontFamily.text
     property alias cfg_koollookMaskFontSize: maskFontSize.value
+    property alias cfg_koollookMaskColor: maskColorField.text
+    property alias cfg_clockTextColor: clockColorField.text
+    property alias cfg_gradientEnabled: gradientCheck.checked
+    property alias cfg_gradientColor: gradientColorField.text
+    property alias cfg_gradientAngle: gradientAngle.value
+    property alias cfg_gradientOpacity: gradientOpacity.value
     property bool cfg_koollookMaskEnabledDefault: false
     property string cfg_koollookMaskTextDefault: "🥕"
     property string cfg_koollookMaskFontFamilyDefault: ""
     property int cfg_koollookMaskFontSizeDefault: 0
+    property string cfg_koollookMaskColorDefault: ""
+    property string cfg_clockTextColorDefault: "#e7bf7e"
+    property bool cfg_gradientEnabledDefault: false
+    property string cfg_gradientColorDefault: "#00d3b8"
+    property int cfg_gradientAngleDefault: 90
+    property int cfg_gradientOpacityDefault: 35
 
     QQC2.ScrollView {
         id: scroll
@@ -62,6 +74,50 @@ Item {
                 }
             }
 
+            QQC2.TextField {
+                id: clockColorField
+                Kirigami.FormData.label: i18n("Clock text color:")
+                Layout.fillWidth: true
+                placeholderText: i18n("#e7bf7e elephant yellow; empty = theme")
+            }
+
+            QQC2.TextField {
+                id: maskColorField
+                Kirigami.FormData.label: i18n("Mask color:")
+                Layout.fillWidth: true
+                placeholderText: i18n("Empty = follow clock color")
+            }
+
+            QQC2.CheckBox {
+                id: gradientCheck
+                Kirigami.FormData.label: i18n("Gradient overlay:")
+                text: i18n("Show gradient overlay")
+            }
+
+            QQC2.TextField {
+                id: gradientColorField
+                Kirigami.FormData.label: i18n("Gradient color:")
+                Layout.fillWidth: true
+                enabled: gradientCheck.checked
+                placeholderText: "#00d3b8"
+            }
+
+            QQC2.SpinBox {
+                id: gradientAngle
+                Kirigami.FormData.label: i18n("Gradient angle:")
+                from: 0; to: 360
+                enabled: gradientCheck.checked
+                textFromValue: function(v) { return v + "°" }
+            }
+
+            QQC2.SpinBox {
+                id: gradientOpacity
+                Kirigami.FormData.label: i18n("Gradient opacity:")
+                from: 0; to: 100
+                enabled: gradientCheck.checked
+                textFromValue: function(v) { return v + " %" }
+            }
+
             Rectangle {
                 Kirigami.FormData.label: i18n("Preview:")
                 Layout.fillWidth: false
@@ -82,6 +138,7 @@ Item {
                     font.italic: !maskCheck.checked || maskTextField.text === ""
                     font.family: maskCheck.checked && maskTextField.text !== "" && maskFontFamily.text !== "" ? maskFontFamily.text : Kirigami.Theme.defaultFont.family
                     font.pixelSize: maskCheck.checked && maskTextField.text !== "" && maskFontSize.value > 0 ? maskFontSize.value : Kirigami.Theme.defaultFont.pixelSize
+                    color: maskColorField.text !== "" ? maskColorField.text : (clockColorField.text !== "" ? clockColorField.text : Kirigami.Theme.textColor)
                     opacity: (!maskCheck.checked || maskTextField.text === "") ? 0.7 : 1
                     text: {
                         if (!maskCheck.checked)

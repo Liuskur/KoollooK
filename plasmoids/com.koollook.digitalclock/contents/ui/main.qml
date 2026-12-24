@@ -2,8 +2,9 @@
 // Copyright (c) 2026 Rait Liiv
 // KoollooK Digital Clock: stock KDE Plasma digital clock parity
 // (popup, copy formats, Appearance/Calendar/Time Zones) + unique
-// KoollooK mask. Theme-susceptible: colors/fonts from Kirigami.Theme
-// and themed controls only; nothing hardcoded. Stock Plasma 6.8
+// KoollooK mask. Clock text defaults to elephant yellow #e7bf7e
+// (dark-theme white substitute), configurable; gradient overlay
+// configurable, off by default. Other colors/fonts Kirigami.Theme. Stock Plasma 6.8
 // exports no DigitalClock/CalendarView QML types (verified on
 // Queen), so own implementation, no private-API dependency.
 // Platform touchpoints: PlasmaAdapter (shared/plasma), vendored to
@@ -27,6 +28,13 @@ PlasmoidItem {
     readonly property int secondsMode: plasmoid.configuration.showSecondsMode
     readonly property string zone: plasmoid.configuration.lastSelectedTimezone
     property date now: new Date()
+    // Elephant yellow default; empty config = theme foreground.
+    readonly property string clockColor:
+        plasmoid.configuration.clockTextColor !== ""
+            ? plasmoid.configuration.clockTextColor : ""
+    readonly property string maskColor:
+        plasmoid.configuration.koollookMaskColor !== ""
+            ? plasmoid.configuration.koollookMaskColor : clockColor
 
     // Platform interfaces live in shared/plasma/PlasmaAdapter.qml
     // (org.koollook.plasma); this widget only calls plain functions.
@@ -222,6 +230,7 @@ PlasmoidItem {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: root.timeText()
+                color: root.clockColor !== "" ? root.clockColor : Kirigami.Theme.textColor
                 font.bold: plasmoid.configuration.boldText
                 font.italic: plasmoid.configuration.italicText
                 font.family: plasmoid.configuration.textStyleMode === 1
@@ -245,6 +254,7 @@ PlasmoidItem {
                 verticalAlignment: Text.AlignVCenter
                 visible: plasmoid.configuration.showDate
                 text: root.dateText()
+                color: root.clockColor !== "" ? root.clockColor : Kirigami.Theme.textColor
                 opacity: 0.8
                 font.bold: plasmoid.configuration.boldText
                 font.italic: plasmoid.configuration.italicText
@@ -260,6 +270,23 @@ PlasmoidItem {
                     && plasmoid.configuration.fontSize > 0
                     ? Text.FixedSize : Text.Fit
                 minimumPixelSize: Kirigami.Theme.smallFont.pixelSize
+            }
+        }
+
+        // Configurable gradient overlay (off by default; stock
+        // clock has none). Rotated gradient wash over clock area.
+        Rectangle {
+            anchors.fill: parent
+            visible: plasmoid.configuration.gradientEnabled && !root.masked
+            opacity: plasmoid.configuration.gradientOpacity / 100
+            rotation: plasmoid.configuration.gradientAngle - 90
+            scale: 1.5
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop {
+                    position: 1.0
+                    color: plasmoid.configuration.gradientColor
+                }
             }
         }
 
@@ -373,6 +400,7 @@ PlasmoidItem {
             text: root.maskText
             maskFontFamily: plasmoid.configuration.koollookMaskFontFamily
             maskFontSize: plasmoid.configuration.koollookMaskFontSize
+            maskColor: root.maskColor
         }
     }
     fullRepresentation: PlasmaExtras.Representation {

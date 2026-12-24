@@ -196,3 +196,25 @@ class PlasmaStyleTest(unittest.TestCase):
         self.assertNotIn("QQC2.Label", popup)
         mask = (CLOCK / "contents/ui/MaskLabel.qml").read_text()
         self.assertIn("PlasmaComponents3.Label", mask)
+
+
+class ClockColorGradientTest(unittest.TestCase):
+    def test_elephant_default_configurable_gradient(self):
+        kcfg = (CLOCK / "contents/config/main.xml").read_text()
+        self.assertIn('name="clockTextColor"', kcfg)
+        self.assertIn("<default>#e7bf7e</default>", kcfg)
+        self.assertIn('name="koollookMaskColor"', kcfg)
+        self.assertIn('name="gradientEnabled"', kcfg)
+        self.assertIn('name="gradientColor"', kcfg)
+        self.assertIn("<default>#00d3b8</default>", kcfg)
+        self.assertIn("root.clockColor", MAIN)
+        self.assertIn("gradientEnabled", MAIN)
+        self.assertIn("maskColor: root.maskColor", MAIN)
+        cfg = (CLOCK / "contents/ui/config/ConfigKoollooK.qml").read_text()
+        for key in ("cfg_clockTextColor", "cfg_koollookMaskColor",
+                    "cfg_gradientEnabled", "cfg_gradientColor",
+                    "cfg_gradientAngle", "cfg_gradientOpacity"):
+            self.assertIn(key, cfg)
+            self.assertIn(key + "Default", cfg)
+        mask = (CLOCK / "contents/ui/MaskLabel.qml").read_text()
+        self.assertIn("maskColor", mask)

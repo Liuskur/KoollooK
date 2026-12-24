@@ -9,6 +9,13 @@
         <entry name="koollookMaskText" type="String"><default>🥕</default></entry>
         <entry name="koollookMaskFontFamily" type="String"><default></default></entry><!--empty = theme font, independent of clock font-->
         <entry name="koollookMaskFontSize" type="Int"><default>0</default></entry><!--0 = automatic/theme size-->
+        <entry name="koollookMaskColor" type="String"><default></default></entry><!--empty = follow clock text color-->
+        <!-- Clock color + gradient overlay (KoollooK) -->
+        <entry name="clockTextColor" type="String"><default>#e7bf7e</default></entry><!--elephant yellow, dark-theme white substitute; empty = theme foreground-->
+        <entry name="gradientEnabled" type="Bool"><default>false</default></entry>
+        <entry name="gradientColor" type="String"><default>#00d3b8</default></entry><!--griffin-teal-->
+        <entry name="gradientAngle" type="Int"><default>90</default></entry><!--degrees-->
+        <entry name="gradientOpacity" type="Int"><default>35</default></entry><!--percent-->
         <!-- Appearance (stock parity) -->
         <entry name="showDate" type="Bool"><default>true</default></entry>
         <entry name="dateLocation" type="Int"><default>0</default></entry><!--0 adaptive 1 beside 2 below-->
