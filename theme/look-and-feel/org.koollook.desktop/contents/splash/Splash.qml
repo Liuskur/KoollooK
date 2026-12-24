@@ -1,7 +1,9 @@
 import QtQuick
 
 // KoollooK dark splash: griffin knight + DJ rabbit art, full-bleed.
-// Art source: theme/splash/griffin-splash.webp (Rait's griffins, blended).
+// Art source: theme/splash/griffin-splash-plain.webp (Rait's griffin,
+// plain). Installer/package copy it into splash/images/ (not duplicated
+// in the repo).
 // Light global theme keeps the griffin-mark splash; this art is dark-only.
 Rectangle {
     id: root
@@ -12,7 +14,7 @@ Rectangle {
     Image {
         id: art
         anchors.fill: parent
-        source: "images/griffin-splash.webp"
+        source: "images/griffin-splash-plain.webp"
         fillMode: Image.PreserveAspectCrop
         smooth: true
         opacity: 0

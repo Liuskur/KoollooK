@@ -6,16 +6,20 @@
 #   com.koollook.hora com.koollook.audioviz
 # Opt back in with --include-excluded or KOOLLOOK_INCLUDE_EXCLUDED=1
 # (that also re-enables the STT helper/tray steps).
+# SDDM+Plymouth system install via pkexec (theme/install.sh);
+# opt out with --no-system or KOOLLOOK_SYSTEM=0.
 # KOOLLOOK_NO_RELOAD=1 skips the plasmashell reload at the end
 # (update.sh --no-restart sets it).
 set -euo pipefail
 
 EXCLUDED_PLASMOIDS=(com.koollook.stt com.koollook.sttclip com.koollook.muhurta com.koollook.hora com.koollook.audioviz)
 INCLUDE_EXCLUDED="${KOOLLOOK_INCLUDE_EXCLUDED:-0}"
+THEME_ARGS=()
 for arg in "$@"; do
   case "$arg" in
     --include-excluded) INCLUDE_EXCLUDED=1 ;;
-    *) echo "Error: unknown option: $arg (only --include-excluded)" >&2; exit 2 ;;
+    --no-system|--system) THEME_ARGS+=("$arg") ;;
+    *) echo "Error: unknown option: $arg (only --include-excluded/--no-system)" >&2; exit 2 ;;
   esac
 done
 export KOOLLOOK_INCLUDE_EXCLUDED="$INCLUDE_EXCLUDED"
@@ -61,7 +65,7 @@ for f in "$ROOT/dist"/com.koollook.*.plasmoid; do
   fi
   kpackagetool6 -t Plasma/Applet -u "$f" 2>/dev/null || kpackagetool6 -t Plasma/Applet -i "$f"
 done
-bash "$ROOT/theme/install.sh"
+bash "$ROOT/theme/install.sh" "${THEME_ARGS[@]+"${THEME_ARGS[@]}"}"
 # Konsole colour schemes: plain files Konsole reads from the user's
 # data dir; no kpackagetool type exists for them.
 konsole_dir="${XDG_DATA_HOME:-$HOME/.local/share}/konsole"

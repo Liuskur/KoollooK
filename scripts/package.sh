@@ -44,6 +44,13 @@ pack_unit() {
   tmp="$(mktemp -d)"
   cp -a "$ROOT/$src" "$tmp/$base"
   cp -a "$ROOT/LICENSE" "$tmp/$base/LICENSE"
+  # Dark splash art lives once in theme/splash/; inject into the
+  # look-and-feel package so the store unit is self-contained.
+  if [[ "$base" == "org.koollook.desktop" ]]; then
+    mkdir -p "$tmp/$base/contents/splash/images"
+    cp -a "$ROOT/theme/splash/griffin-splash-plain.webp" \
+      "$tmp/$base/contents/splash/images/griffin-splash-plain.webp"
+  fi
   rm -rf "$tmp/$base/src" "$tmp/$base/build" "$tmp/$base/.git"
   out="$DIST/${slug}-${SUITE_VER}.tar.gz"
   rm -f "$out"

@@ -3,12 +3,23 @@
 # color schemes, Plasma style, window decorations, look-and-feel, KWin effects.
 # Flags: KOOLLOOK_APPLY=0 files only; KOOLLOOK_SYSTEM_AURORAE=1 also overwrite
 # system Aurorae engine QML (all themes affected); APPLY_LAYOUT=1 apply LNF layout.
+# System pieces (SDDM + Plymouth) install via one batched pkexec prompt;
+# opt out with --no-system or KOOLLOOK_SYSTEM=0. Dismissing the prompt
+# skips them gracefully; the user-local install still succeeds.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 HOME_SHARE="${XDG_DATA_HOME:-$HOME/.local/share}"
 APPLY_LAYOUT="${APPLY_LAYOUT:-0}"
 APPLY="${KOOLLOOK_APPLY:-1}"
 SYSTEM_AURORAE="${KOOLLOOK_SYSTEM_AURORAE:-0}"
+SYSTEM="${KOOLLOOK_SYSTEM:-1}"
+for arg in "$@"; do
+  case "$arg" in
+    --no-system) SYSTEM=0 ;;
+    --system) SYSTEM=1 ;;
+    *) echo "Error: unknown option: $arg (only --system/--no-system)" >&2; exit 2 ;;
+  esac
+done
 
 # Preflight: fail before mutating anything.
 [[ -n "${HOME:-}" && "$HOME" == /* ]] || { echo "HOME must be an absolute path" >&2; exit 1; }
@@ -53,6 +64,13 @@ rm -rf "$HOME_SHARE/kwin/decorations/org.koollook.dotted"
 cp -a "$ROOT/theme/window-decoration/org.koollook.dotted" "$HOME_SHARE/kwin/decorations/org.koollook.dotted"
 rm -rf "$HOME_SHARE/plasma/look-and-feel/org.koollook.desktop"
 cp -a "$ROOT/theme/look-and-feel/org.koollook.desktop" "$HOME_SHARE/plasma/look-and-feel/"
+# Griffin plain splash art: single source theme/splash/, copied into
+# the installed dark look-and-feel (Splash.qml references it relative).
+mkdir -p "$HOME_SHARE/plasma/look-and-feel/org.koollook.desktop/contents/splash/images"
+cp -a "$ROOT/theme/splash/griffin-splash-plain.webp" \
+  "$HOME_SHARE/plasma/look-and-feel/org.koollook.desktop/contents/splash/images/griffin-splash-plain.webp"
+cp -a "$ROOT/theme/splash/griffin-splash-plain.webp" \
+  "$HOME_SHARE/wallpapers/koollook-griffin-splash-plain.webp"
 rm -rf "$HOME_SHARE/plasma/look-and-feel/org.koollook.light.desktop"
 cp -a "$ROOT/theme/look-and-feel/org.koollook.light.desktop" "$HOME_SHARE/plasma/look-and-feel/"
 for style in Koollook KoollookEesti KoollookLiwi; do
@@ -98,7 +116,7 @@ kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage org.koolloo
 kwriteconfig6 --file plasmarc --group Theme --key name Koollook
 kwriteconfig6 --file ksplashrc --group KSplash --key Engine KSplashQML
 kwriteconfig6 --file ksplashrc --group KSplash --key Theme org.koollook.desktop
-WP="$HOME_SHARE/wallpapers/Koollook-GriffinNight/contents/images/2560x1440.webp"
+WP="$HOME_SHARE/wallpapers/koollook-griffin-splash-plain.webp"
 if command -v plasma-apply-wallpaperimage >/dev/null && [[ -f "$WP" ]]; then
   plasma-apply-wallpaperimage "$WP" >/dev/null 2>&1 || true
 fi
@@ -162,6 +180,22 @@ echo "KoollooK theme installed and applied (dark; elephant-bone accent #e7bf7e).
 echo "Window decorations: Koollook (default), Koollook Dotted (Aurorae + QML), KDE 2 (if built)."
 echo "Global themes: Koollook (dark) and Koollook Light. Colors: Dark, Light, Aqua, Eesti, Liwi."
 echo "Griffin is the Porgand default icon (launcher: start-here-kde)."
-echo "Manual system pieces (not installed user-locally):"
-echo "  SDDM:    sudo cp -a theme/sddm/Koollook /usr/share/sddm/themes/ and set Current=Koollook in /etc/sddm.conf"
-echo "  Plymouth: sudo theme/plymouth/install.sh"
+# System pieces: SDDM + Plymouth, one batched pkexec elevation.
+if [[ "$SYSTEM" == 1 ]]; then
+  if [[ "$(id -u)" -eq 0 ]]; then
+    bash "$ROOT/scripts/install-system.sh" "$ROOT" || \
+      echo "System pieces (SDDM/Plymouth) failed; user install unaffected." >&2
+  elif command -v pkexec >/dev/null; then
+    echo "System pieces: SDDM theme + Plymouth theme need one admin prompt (pkexec)."
+    echo "Dismiss it to skip them; everything user-local is already installed."
+    if SHELL=/bin/bash pkexec bash "$ROOT/scripts/install-system.sh" "$ROOT"; then
+      echo "SDDM + Plymouth KoollooK themes installed system-wide."
+    else
+      echo "System pieces skipped (pkexec dismissed/failed). Re-run theme/install.sh to retry, or --no-system to silence."
+    fi
+  else
+    echo "pkexec not found; skipping SDDM/Plymouth system install (install polkit, or KOOLLOOK_SYSTEM=0)."
+  fi
+else
+  echo "System pieces skipped (--no-system / KOOLLOOK_SYSTEM=0): SDDM + Plymouth not installed."
+fi

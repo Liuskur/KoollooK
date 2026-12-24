@@ -106,6 +106,13 @@ Update an existing clone (pull + reinstall, like the clock):
 
 ```bash
 bash update.sh --restart
+
+Install/update also applies the griffin plain splash
+(`theme/splash/griffin-splash-plain.webp`) as dark splash + wallpaper,
+and installs SDDM + Plymouth themes system-wide via one batched
+`pkexec` prompt (dismiss to skip; opt out `--no-system` /
+`KOOLLOOK_SYSTEM=0`). Backups of `sddm.conf`/Plymouth config are kept
+beside the originals (`*.bak-koollook-*`).
 ```
 
 Excluded from install/update for now (still packaged as separate

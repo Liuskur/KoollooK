@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Griffin plain splash + system install (2026-12-24, Rait): dark splash and applied wallpaper now use theme/splash/griffin-splash-plain.webp (single source; installer copies into installed look-and-feel, packaging injects into look-and-feel unit); SDDM + Plymouth install system-wide from theme/install.sh via one batched pkexec prompt with notice, graceful skip on dismiss, --no-system/KOOLLOOK_SYSTEM=0 opt-out, sddm.conf/Plymouth backups, idempotent scripts/install-system.sh; contract tests
+
 - Digital Clock 1.1.25: context menu keeps panel entries like stock clock — separator, then Add or Manage Widgets and Show Panel Configuration bound to containment internal actions ("add widgets" / "configure", shell wording/locale/locked state), EN+ET fallback strings, contract tests
 
 - Install/update excludes stt, sttclip, muhurta, hora, audioviz by default (2026-12-24, Rait): scripts/install.sh skips the five plasmoids and the STT helper/tray steps, update.sh and the release-bundle `--all` likewise, downgrade guard ignores them; opt in with `--include-excluded` or `KOOLLOOK_INCLUDE_EXCLUDED=1`. Packaging/release pieces unchanged
