@@ -27,6 +27,35 @@ ApplicationWindow {
     property bool playing: false
     property bool sunglasses: false
     property var sampled: null
+    // Existing 5-second avatar animations as editor status:
+    // waking on load, making-something while preview plays,
+    // working-waiting on validation errors, milestone on save.
+    // Bounded + Loader-isolated (AvatarPlayer.qml); absent asset
+    // or QtMultimedia simply shows nothing extra.
+    property string avatarAnimation: ""
+    readonly property var avatarLoops: ({
+        "waking": 1, "working-waiting": 2, "making-something": 2,
+        "milestone-level-up": 1, "idle-connecting": 1,
+        "djank-wink": 1
+    })
+    function playAvatar(name) {
+        if (avatarLoops[name] !== undefined)
+            avatarAnimation = name;
+    }
+    function avatarSource(name) {
+        // Repo layout: <root>/shared/djank-animation/animations/x
+        //   -> <root>/theme/mascot/avatar/
+        // Installed bundle: <bundle>/animations/x -> <bundle>/avatar/
+        var path = root.filePath || "";
+        var marker = "/shared/djank-animation/";
+        var idx = path.indexOf(marker);
+        var dir;
+        if (idx >= 0)
+            dir = path.substring(0, idx) + "/theme/mascot/avatar/";
+        else
+            dir = path.replace(/\/animations\/[^/]*$/, "/avatar/");
+        return "file://" + dir + name + "-transparent.webm";
+    }
 
     function currentTrack() {
         if (!root.choreo || !root.choreo.tracks
@@ -106,6 +135,8 @@ ApplicationWindow {
         root.playing = false;
         var errors = root.showValidation();
         root.refreshSample();
+        root.playAvatar(errors.length === 0
+            ? "waking" : "working-waiting");
         root.statusText = errors.length === 0
             ? qsTr("Loaded / Laaditud: ") + path
             : qsTr("Loaded with errors, fix before saving / "
@@ -120,6 +151,7 @@ ApplicationWindow {
         }
         var errors = root.showValidation();
         if (errors.length > 0) {
+            root.playAvatar("working-waiting");
             root.statusText = qsTr("Not saved: validation failed / "
                                    + "Ei salvestanud: kontroll "
                                    + "ebaõnnestus");
@@ -127,6 +159,7 @@ ApplicationWindow {
         }
         var text = JSON.stringify(root.choreo, null, 2) + "\n";
         if (fileIO.writeFile(root.filePath, text)) {
+            root.playAvatar("milestone-level-up");
             root.statusText = qsTr("Saved / Salvestatud: ")
                 + root.filePath;
         } else {
@@ -732,6 +765,8 @@ ApplicationWindow {
                         root.scrubT = 0;
                     }
                     root.playing = !root.playing;
+                    if (root.playing)
+                        root.playAvatar("making-something");
                     root.refreshSample();
                 }
             }
@@ -754,6 +789,28 @@ ApplicationWindow {
                         + " / " + root.choreo.durationMs + " ms"
                     : "0 ms"
             }
+        }
+    }
+
+    // Avatar status animation, bottom-right corner, click-through
+    // (no MouseArea), bounded; hidden when finished/failed.
+    Loader {
+        id: avatarLoader
+        width: 140
+        height: 140
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 12
+        active: root.avatarAnimation !== "" && root.visible
+        source: Qt.resolvedUrl("AvatarPlayer.qml")
+        onLoaded: {
+            item.source = root.avatarSource(root.avatarAnimation);
+            item.loops = root.avatarLoops[root.avatarAnimation] || 1;
+            item.active = true;
+        }
+        Connections {
+            target: avatarLoader.item
+            function onFinished() { root.avatarAnimation = ""; }
         }
     }
 }

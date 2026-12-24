@@ -24,6 +24,8 @@ Item {
     property string cfg_corner: "bottom-right"
     property alias cfg_snoozeMinutes: snoozeSpin.value
     property alias cfg_helperPath: helperPathField.text
+    property alias cfg_avatarAnimations: avatarCheck.checked
+    property alias cfg_avatarPath: avatarPathField.text
 
     // Defaults must match contents/config/main.xml exactly, or
     // reset-to-defaults would jump (TECHNICAL-APPROACHES §9.1).
@@ -37,6 +39,8 @@ Item {
     property string cfg_cornerDefault: "bottom-right"
     property int cfg_snoozeMinutesDefault: 30
     property string cfg_helperPathDefault: ""
+    property bool cfg_avatarAnimationsDefault: true
+    property string cfg_avatarPathDefault: ""
 
     readonly property var cornerValues:
         ["top-left", "top-right", "bottom-left", "bottom-right"]
@@ -66,6 +70,20 @@ Item {
                 id: reducedMotionCheck
                 text: i18n("Reduced motion (no idle bobbing)")
                 enabled: enabledCheck.checked
+            }
+            QQC2.CheckBox {
+                id: avatarCheck
+                text: i18n("Play DJänk avatar animations")
+                enabled: enabledCheck.checked
+                    && !reducedMotionCheck.checked
+            }
+            QQC2.TextField {
+                id: avatarPathField
+                Kirigami.FormData.label: i18n("Avatar animations:")
+                Layout.fillWidth: true
+                enabled: enabledCheck.checked && avatarCheck.checked
+                placeholderText:
+                    i18n("Automatic (deploy script location)")
             }
             QQC2.ComboBox {
                 id: cornerCombo

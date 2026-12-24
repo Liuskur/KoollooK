@@ -22,6 +22,10 @@ CLI:
                          [--urgency low|normal|critical]
                          [--action-url URL] [--forward] [--dnd]
   djank-assistant booth-event TYPE [--json '{...}'] [--dnd]
+  djank-assistant state ANIMATION|none [--ttl SECONDS]
+                         transient avatar state for the plasmoid
+                         (deploy/install progress; expires, never
+                         stored as a message)
   djank-assistant thought [--lang en|et] [--json]
   djank-assistant list [--json]
   djank-assistant dismiss ID | dismiss --all
@@ -55,6 +59,34 @@ BOOTH_EVENT_TYPES = (
 # Transient event types are signalled but never stored in the inbox:
 # a beat entry every half second would bury everything else.
 TRANSIENT_BOOTH_EVENTS = {"beat"}
+
+# Existing 5-second avatar animations (theme/mascot/avatar/, manifest
+# shared/djank-animation/avatar-animations.json). Entries and the
+# transient state carry one of these names (or "" = still pose); the
+# plasmoid maps name -> transparent .webm and bounds playback.
+# beat/error/idle deliberately map to "" (still): a video per beat
+# would thrash, and errors get a badge, not a cute loop.
+AVATAR_ANIMATIONS = (
+    "waking", "working-waiting", "making-something",
+    "milestone-level-up", "idle-connecting", "djank-wink",
+)
+BOOTH_ANIMATIONS = {
+    "track-started": "milestone-level-up",
+    "beat": "",
+    "clipping": "working-waiting",
+    "stream-live": "idle-connecting",
+    "error": "",
+}
+# recording depends on payload state: started -> making-something,
+# stopped (track finished) -> milestone-level-up.
+
+
+def booth_animation(event_type, payload):
+    if event_type == "recording":
+        return ("milestone-level-up"
+                if str(payload.get("state", "started")) == "stopped"
+                else "making-something")
+    return BOOTH_ANIMATIONS.get(event_type, "")
 
 FALLBACK_THOUGHTS = [
     {"id": "djank-thought-01", "en": "Carrots first. Then the drop.",
@@ -98,26 +130,36 @@ def inbox_lock():
         lock_file.close()
 
 
-def read_inbox():
-    """Return the entry list; missing/corrupt inbox reads as empty."""
+def read_inbox_data():
+    """Return (entries, state); missing/corrupt inbox reads empty.
+    state is the transient avatar state dict or None."""
     try:
         data = json.loads(inbox_path().read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return []
+        return [], None
     if isinstance(data, dict):
         entries = data.get("entries")
-        return entries if isinstance(entries, list) else []
-    return data if isinstance(data, list) else []
+        state = data.get("state")
+        return (entries if isinstance(entries, list) else [],
+                state if isinstance(state, dict) else None)
+    return (data if isinstance(data, list) else []), None
 
 
-def write_inbox(entries):
+def read_inbox():
+    return read_inbox_data()[0]
+
+
+def write_inbox(entries, state="keep"):
     """Atomically replace inbox.json (temp file + os.replace + fsync),
     so the plasmoid's poll can never observe a torn write."""
     directory = state_dir()
     directory.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(
-        {"version": INBOX_VERSION, "entries": entries},
-        ensure_ascii=False, indent=2) + "\n"
+    if state == "keep":
+        state = read_inbox_data()[1]
+    doc = {"version": INBOX_VERSION, "entries": entries}
+    if state:
+        doc["state"] = state
+    payload = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
     fd, tmp_name = tempfile.mkstemp(
         dir=str(directory), prefix=".inbox-", suffix=".tmp")
     try:
@@ -159,7 +201,8 @@ def add_entry(entry):
 
 
 def make_entry(kind, title, body="", app="", urgency="normal",
-               action_url="", event_type="", payload=None):
+               action_url="", event_type="", payload=None,
+               animation=""):
     entry = {
         "id": uuid.uuid4().hex,
         "kind": kind,
@@ -171,6 +214,8 @@ def make_entry(kind, title, body="", app="", urgency="normal",
         "created": datetime.datetime.now(
             datetime.timezone.utc).isoformat(timespec="seconds"),
     }
+    if animation in AVATAR_ANIMATIONS:
+        entry["animation"] = animation
     if event_type:
         entry["eventType"] = event_type
     if payload is not None:
@@ -256,7 +301,8 @@ def booth_entry(event_type, payload):
         return make_entry(
             "booth", title, body, app="DJänk Booth", urgency=urgency,
             action_url=str(payload.get("url", "")),
-            event_type=event_type, payload=payload)
+            event_type=event_type, payload=payload,
+            animation=booth_animation(event_type, payload))
     elif event_type == "error":
         title = "Booth error"
         body = str(payload.get("message", ""))
@@ -266,7 +312,8 @@ def booth_entry(event_type, payload):
         urgency = "low"
     return make_entry(
         "booth", title, body, app="DJänk Booth", urgency=urgency,
-        event_type=event_type, payload=payload)
+        event_type=event_type, payload=payload,
+        animation=booth_animation(event_type, payload))
 
 
 def load_thoughts():
@@ -310,7 +357,8 @@ def cmd_notify(args):
         return 2
     entry = make_entry(
         "notification", args.title, args.body, app=args.app,
-        urgency=args.urgency, action_url=args.action_url)
+        urgency=args.urgency, action_url=args.action_url,
+        animation=args.animation or "working-waiting")
     entry_id = deliver(entry, dnd_flag=args.dnd, forward=args.forward)
     print(entry_id if entry_id else "suppressed-dnd")
     return 0
@@ -339,6 +387,40 @@ def cmd_booth_event(args):
     entry = booth_entry(args.type, payload)
     entry_id = deliver(entry, dnd_flag=args.dnd, forward=args.forward)
     print(entry_id if entry_id else "suppressed-dnd")
+    return 0
+
+
+def set_state(animation, ttl=30):
+    """Transient avatar state (deploy/install/editor progress).
+    Stored beside the entries with an expiry; the plasmoid plays it
+    bounded and ignores it after ttl seconds. Not a message: no
+    badge, no history, DND does not suppress it (the plasmoid's own
+    snooze/reduced-motion still gate playback)."""
+    if animation in ("", "none", "idle"):
+        state = None
+    elif animation in AVATAR_ANIMATIONS:
+        state = {
+            "animation": animation,
+            "created": datetime.datetime.now(
+                datetime.timezone.utc).isoformat(timespec="seconds"),
+            "ttlSec": max(1, min(600, int(ttl))),
+        }
+    else:
+        raise ValueError("unknown animation %r (one of: %s, none)"
+                         % (animation, ", ".join(AVATAR_ANIMATIONS)))
+    with inbox_lock():
+        entries = read_inbox()
+        write_inbox(entries, state=state)
+    return state
+
+
+def cmd_state(args):
+    try:
+        state = set_state(args.animation, ttl=args.ttl)
+    except ValueError as exc:
+        print("djank-assistant: %s" % exc, file=sys.stderr)
+        return 2
+    print(state["animation"] if state else "none")
     return 0
 
 
@@ -415,6 +497,11 @@ INTERFACE_XML = """
     </method>
     <method name="Thought">
       <arg name="text" type="s" direction="out"/>
+    </method>
+    <method name="State">
+      <arg name="animation" type="s" direction="in"/>
+      <arg name="ttlSec" type="i" direction="in"/>
+      <arg name="animation" type="s" direction="out"/>
     </method>
     <method name="Dismiss">
       <arg name="id" type="s" direction="in"/>
@@ -547,6 +634,11 @@ def cmd_serve(_args):
                     emit_delivered(entry_id, "booth")
                     invocation.return_value(
                         GLib.Variant("(s)", (entry_id,)))
+            elif method == "State":
+                animation, ttl = values
+                state = set_state(str(animation), ttl=int(ttl))
+                invocation.return_value(GLib.Variant(
+                    "(s)", (state["animation"] if state else "",)))
             elif method == "Thought":
                 invocation.return_value(
                     GLib.Variant("(s)", (pick_thought(),)))
@@ -615,7 +707,19 @@ def build_parser():
                    help="also forward to org.freedesktop.Notifications")
     p.add_argument("--dnd", action="store_true",
                    help="treat do-not-disturb as on for this call")
+    p.add_argument("--animation", choices=AVATAR_ANIMATIONS, default="",
+                   help="avatar animation for this entry "
+                        "(default: working-waiting)")
     p.set_defaults(func=cmd_notify)
+
+    p = sub.add_parser(
+        "state", help="set transient avatar state (progress/success)")
+    p.add_argument("animation",
+                   help="one of: " + ", ".join(AVATAR_ANIMATIONS)
+                   + ", none")
+    p.add_argument("--ttl", type=int, default=30,
+                   help="seconds the state stays fresh (1-600)")
+    p.set_defaults(func=cmd_state)
 
     p = sub.add_parser("booth-event", help="record a DJ Booth event")
     p.add_argument("type", help="one of: " + ", ".join(BOOTH_EVENT_TYPES))

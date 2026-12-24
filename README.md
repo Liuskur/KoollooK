@@ -16,7 +16,7 @@ Plasma 6 widgets, theme, local accessibility STT, and DJänk animation (window e
 | Koollook Wavebar | `com.koollook.audioviz` | 0.7.9 |
 
 | Digital Clock (KoollooK) | `com.koollook.digitalclock` | 1.1.23 |
-| DJänk Assistant (KoollooK) | `com.koollook.djankassistant` | 0.1.0 |
+| DJänk Assistant (KoollooK) | `com.koollook.djankassistant` | 0.2.0 |
 `shared/glass` is QML module `org.koollook.glass`. `shared/location` is `org.koollook.location`.
 `shared/appearance/ConfigAppearance.qml` is the common Appearance page.
 `shared/timekeeping/koollook-time.js` is the Muhurta/Hora engine (browser + QML).
@@ -28,8 +28,11 @@ Plasma 6 widgets, theme, local accessibility STT, and DJänk animation (window e
 
 DJänk pops in from a screen edge with no neighbouring output, grabs
 windows by the titlebar and drags them off on minimize/close,
-delivers notifications/Booth events in a speech bubble, and shares
-rotating thoughts. Opt-in, tool-editable (Glaxnimate/Inkscape/Krita
+delivers notifications/Booth events in a speech bubble, shares
+rotating thoughts, and plays his existing 5-second avatar
+animations (waking / working-waiting / making-something /
+milestone-level-up / idle-connecting / wink) for greeting, busy,
+progress, success, Booth and splash states. Opt-in, tool-editable (Glaxnimate/Inkscape/Krita
 + KoollooK timeline editor), one deploy script:
 
 ```bash

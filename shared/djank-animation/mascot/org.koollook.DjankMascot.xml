@@ -32,6 +32,15 @@
       <arg name="dragMs" type="i" direction="in"/>
       <arg name="sunglasses" type="b" direction="in"/>
     </method>
+    <!-- Play one existing 5-second avatar animation as a corner
+         cameo: waking | working-waiting | making-something |
+         milestone-level-up | idle-connecting | djank-wink.
+         Bounded loops, reduced motion shows nothing, missing
+         asset/codec degrades to nothing (never an error surface).
+         Additive; Play signature unchanged. -->
+    <method name="PlayAvatar">
+      <arg name="animation" type="s" direction="in"/>
+    </method>
     <!-- Health check for the KWin script / deploy tooling: true
          while the helper is alive and its QML scene is loaded. -->
     <method name="Ping">

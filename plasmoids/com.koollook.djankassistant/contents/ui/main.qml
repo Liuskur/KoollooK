@@ -22,6 +22,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import QtCore as QtCore
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
@@ -65,6 +66,14 @@ PlasmoidItem {
     }
     readonly property int cfgSnoozeMinutes: cfgInt("snoozeMinutes", 30, 1, 1440)
     readonly property string cfgHelperPath: cfgString("helperPath", "")
+    // Existing 5-second avatar animations (theme/mascot/avatar/,
+    // manifest shared/djank-animation/avatar-animations.json).
+    // Assets are NOT duplicated into this package: deploy installs
+    // the transparent variants to the bundle avatar dir below; a
+    // Store-only install without them keeps the still mascot.
+    readonly property bool cfgAvatarAnimations:
+        cfgBool("avatarAnimations", true)
+    readonly property string cfgAvatarPath: cfgString("avatarPath", "")
 
     // Kirigami durations are scaled by the system animation duration
     // factor, so a factor of 0 (animations off) yields 0 here and the
@@ -72,6 +81,56 @@ PlasmoidItem {
     readonly property int animMs: Kirigami.Units.longDuration
     readonly property bool motionAllowed:
         cfgEnabled && !cfgReducedMotion && animMs > 0
+    readonly property bool avatarAllowed:
+        motionAllowed && cfgAvatarAnimations && !snoozed
+    readonly property string avatarDir: cfgAvatarPath !== ""
+        ? (cfgAvatarPath.charAt(cfgAvatarPath.length - 1) === "/"
+            ? cfgAvatarPath : cfgAvatarPath + "/")
+        : QtCore.StandardPaths.writableLocation(
+              QtCore.StandardPaths.GenericDataLocation)
+          + "/koollook/djank-animation/avatar/"
+    // name -> bounded loops (parity with avatar-animations.json;
+    // a test asserts this table). Idle/snoozed/error/beat = still.
+    readonly property var avatarLoops: ({
+        "waking": 1, "working-waiting": 2, "making-something": 2,
+        "milestone-level-up": 1, "idle-connecting": 1,
+        "djank-wink": 1
+    })
+    property string avatarAnimation: ""
+    property bool summonedOnce: false
+    property string lastEntryId: ""
+    property string lastStateKey: ""
+
+    function playAvatar(name) {
+        if (!avatarAllowed || avatarLoops[name] === undefined)
+            return
+        avatarAnimation = name
+    }
+    function avatarSource(name) {
+        return name === "" ? "" : "file://" + avatarDir + name
+            + "-transparent.webm"
+    }
+    // Fallback derivation for inbox entries written before the
+    // helper carried `animation` (same table as PROTOCOL.md).
+    function entryAnimation(e) {
+        if (!e)
+            return ""
+        if (e.animation && avatarLoops[e.animation] !== undefined)
+            return e.animation
+        if (e.kind === "booth") {
+            if (e.eventType === "track-started")
+                return "milestone-level-up"
+            if (e.eventType === "clipping")
+                return "working-waiting"
+            if (e.eventType === "stream-live")
+                return "idle-connecting"
+            if (e.eventType === "recording")
+                return e.payload && e.payload.state === "stopped"
+                    ? "milestone-level-up" : "making-something"
+            return "" // beat, error: still pose + badge
+        }
+        return "working-waiting"
+    }
 
     // --- state --------------------------------------------------------
     property bool snoozed: false
@@ -116,6 +175,7 @@ PlasmoidItem {
         while (next === thoughtIndex)
             next = Math.floor(Math.random() * thoughts.length)
         thoughtIndex = next
+        playAvatar("djank-wink")
     }
 
     function loadThoughts() {
@@ -198,6 +258,23 @@ PlasmoidItem {
         })
         // Pose + badge only. Never auto-expand, never take focus.
         entries = kept
+        // Transient progress state (deploy/install/editor) wins over
+        // entry animation; both are bounded and expiry-checked.
+        var state = parsed && parsed.state ? parsed.state : null
+        var stateKey = state ? String(state.animation || "") + "@"
+            + String(state.created || "") : ""
+        if (state && stateKey !== lastStateKey) {
+            lastStateKey = stateKey
+            var ageSec = (Date.now()
+                - Date.parse(String(state.created || ""))) / 1000
+            var ttl = Number(state.ttlSec || 30)
+            if (ageSec >= -5 && ageSec <= ttl)
+                playAvatar(String(state.animation || ""))
+        } else if (kept.length > 0
+                && String(kept[0].id) !== lastEntryId) {
+            lastEntryId = String(kept[0].id)
+            playAvatar(entryAnimation(kept[0]))
+        }
     }
 
     function dismissEntry(id) {
@@ -215,6 +292,8 @@ PlasmoidItem {
         var current = entries.slice()
         for (var i = 0; i < current.length; i++)
             dismissEntry(current[i].id)
+        if (current.length > 0)
+            playAvatar("milestone-level-up")
     }
 
     function openAction(url) {
@@ -227,6 +306,7 @@ PlasmoidItem {
     }
 
     function snooze() {
+        avatarAnimation = ""
         snoozed = true
         root.expanded = false
         snoozeTimer.restart()
@@ -270,6 +350,15 @@ PlasmoidItem {
         thoughtIndex = Math.floor(Math.random() * thoughts.length)
         loadThoughts()
         pollInbox()
+        // Login greeting: waking once per plasmashell session.
+        playAvatar("waking")
+    }
+    onExpandedChanged: {
+        if (expanded && !summonedOnce) {
+            summonedOnce = true
+            if (avatarAnimation === "")
+                playAvatar("waking")
+        }
     }
 
     // --- shell integration ---------------------------------------------
@@ -341,6 +430,31 @@ PlasmoidItem {
                 source: Qt.resolvedUrl(root.hasUnread && !root.snoozed
                     ? "../images/djank-deliver.svg"
                     : "../images/djank-idle.svg")
+            }
+
+            // 5-second avatar animation over the still pose. Loader
+            // isolates QtMultimedia: missing module/codec/file
+            // leaves the still mascot (see DjankAvatarPlayer.qml).
+            // Visibility-gated + bounded loops; finished -> still.
+            Loader {
+                id: compactAvatar
+                anchors.fill: parent
+                anchors.margins: Kirigami.Units.smallSpacing / 2
+                active: root.avatarAllowed && !root.expanded
+                    && root.avatarAnimation !== "" && compact.visible
+                source: Qt.resolvedUrl("DjankAvatarPlayer.qml")
+                onLoaded: {
+                    item.source = root.avatarSource(root.avatarAnimation)
+                    item.loops = root.avatarLoops[root.avatarAnimation] || 1
+                    item.active = true
+                }
+                Connections {
+                    target: compactAvatar.item
+                    function onFinished() {
+                        if (!root.expanded)
+                            root.avatarAnimation = ""
+                    }
+                }
             }
 
             // Sunglasses overlay, aligned to the placeholder SVGs'
@@ -425,6 +539,50 @@ PlasmoidItem {
             anchors.fill: parent
             anchors.margins: Kirigami.Units.largeSpacing
             spacing: Kirigami.Units.largeSpacing
+
+            // Avatar animation in the popup while it plays;
+            // otherwise the still pose underneath shows.
+            Item {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 7
+                Layout.preferredHeight: Kirigami.Units.gridUnit * 7
+                Image {
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    source: Qt.resolvedUrl(root.hasUnread
+                        ? "../images/djank-deliver.svg"
+                        : "../images/djank-idle.svg")
+                }
+                Loader {
+                    id: fullAvatar
+                    anchors.fill: parent
+                    active: root.avatarAllowed && root.expanded
+                        && root.avatarAnimation !== ""
+                    source: Qt.resolvedUrl("DjankAvatarPlayer.qml")
+                    onLoaded: {
+                        item.source =
+                            root.avatarSource(root.avatarAnimation)
+                        item.loops =
+                            root.avatarLoops[root.avatarAnimation] || 1
+                        item.active = true
+                    }
+                    Connections {
+                        target: fullAvatar.item
+                        function onFinished() {
+                            root.avatarAnimation = ""
+                        }
+                    }
+                }
+                PlasmaComponents3.Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.bottom
+                    visible: root.avatarAnimation !== ""
+                    text: root.avatarAnimation
+                    font: Kirigami.Theme.smallFont
+                    opacity: 0.7
+                }
+            }
 
             DjankBubble {
                 Layout.fillWidth: true

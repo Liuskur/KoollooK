@@ -88,7 +88,7 @@ class MetadataTest(unittest.TestCase):
         self.assertEqual(data["X-Plasma-API-Minimum-Version"], "6.0")
         plugin = data["KPlugin"]
         self.assertEqual(plugin["Id"], "com.koollook.djankassistant")
-        self.assertEqual(plugin["Version"], "0.1.0")
+        self.assertEqual(plugin["Version"], "0.2.0")
         self.assertEqual(plugin["License"], "MIT")
         self.assertTrue(plugin["Name[et]"].strip())
         self.assertTrue(plugin["Description[et]"].strip())
@@ -103,6 +103,7 @@ class MetadataTest(unittest.TestCase):
                 "contents/ui/config/ConfigGeneral.qml",
                 "contents/images/djank-idle.svg",
                 "contents/images/djank-deliver.svg",
+                "contents/ui/DjankAvatarPlayer.qml",
                 "contents/thoughts.json"):
             self.assertTrue((PLASMOID / rel).is_file(), rel)
         self.assertTrue(PO.is_file())
@@ -121,6 +122,7 @@ class KcfgConfigTest(unittest.TestCase):
         "enabled", "showThoughts", "thoughtIntervalMin", "sunglasses",
         "reducedMotion", "notificationDelivery", "boothEvents",
         "corner", "snoozeMinutes", "helperPath",
+        "avatarAnimations", "avatarPath",
     }
 
     def test_kcfg_entries_and_opt_in_defaults(self):
@@ -218,7 +220,7 @@ class ProtocolTest(unittest.TestCase):
         self.assertEqual(
             set(methods),
             {"Notify", "BoothEvent", "Thought", "Dismiss", "Ping",
-             "SetOutputLayout"})
+             "SetOutputLayout", "State"})
         notify_args = [(a.get("name"), a.get("type"), a.get("direction"))
                        for a in methods["Notify"].findall("arg")]
         self.assertEqual(notify_args, [
@@ -236,7 +238,7 @@ class ProtocolTest(unittest.TestCase):
     def test_helper_interface_matches_and_templates_opt_in(self):
         helper = HELPER.read_text(encoding="utf-8")
         for name in ("Notify", "BoothEvent", "Thought", "Dismiss",
-                     "Ping", "SetOutputLayout", "Delivered"):
+                     "Ping", "SetOutputLayout", "State", "Delivered"):
             self.assertIn(name, helper)
         for event_type in BOOTH_TYPES:
             self.assertIn(event_type, helper)

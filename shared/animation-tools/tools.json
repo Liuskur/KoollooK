@@ -406,6 +406,32 @@
       "purpose": "Audio visualizer reference for audio-reactive mascot work",
       "tool": "cava",
       "verified": true
+    },
+    {
+      "groups": [
+        "core",
+        "runtime",
+        "all"
+      ],
+      "licence": "GPL-3.0-only/LGPL-3.0-only",
+      "origin": "repo",
+      "package": "qt6-multimedia",
+      "purpose": "QtMultimedia QML MediaPlayer/VideoOutput for the 5-second avatar .webm animations",
+      "tool": "Qt Multimedia",
+      "verified": true
+    },
+    {
+      "groups": [
+        "core",
+        "runtime",
+        "all"
+      ],
+      "licence": "GPL-3.0-only/LGPL-3.0-only",
+      "origin": "repo",
+      "package": "qt6-multimedia-ffmpeg",
+      "purpose": "FFmpeg backend so QtMultimedia decodes VP9 alpha WebM + H.264 MP4",
+      "tool": "Qt Multimedia FFmpeg backend",
+      "verified": true
     }
   ]
 }

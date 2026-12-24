@@ -82,6 +82,7 @@ Bus name `org.koollook.DjankAssistant`, object path
 | `Notify` | `(s title, s body, s app, s urgency, s actionUrl) -> s id` | store a notification; `""` when DND suppressed it |
 | `BoothEvent` | `(s type, s json) -> s id` | record a Booth event; `""` for transient (`beat`) or DND-suppressed |
 | `Thought` | `() -> s` | a random rotating thought |
+| `State` | `(s animation, i ttlSec) -> s` | transient avatar state (below); `""` when cleared |
 | `Dismiss` | `(s id) -> b` | remove one entry; true if it existed |
 | `Ping` | `() -> s` | protocol version as a string (`"1"`) |
 | `Delivered` signal | `(s id, s kind)` | after storing (`id != ""`), and for transient Booth events (`id == ""`, `kind == "booth"`) |
@@ -124,6 +125,7 @@ djank-assistant notify --title "Build finished" --body "clean" \
 djank-assistant booth-event track-started \
     --json '{"title":"Porgand","artist":"DJänk","bpm":128}'
 djank-assistant thought --lang et
+djank-assistant state making-something --ttl 60   # or: state none
 djank-assistant list --json
 djank-assistant dismiss <id>        # or: dismiss --all
 djank-assistant dnd on|off|status
@@ -165,6 +167,28 @@ Payload rules:
 - Display text is derived by the helper (e.g. `track-started` →
   title `Now playing: <title>`, body `<artist>`), so Booth never
   formats UI strings.
+
+## Avatar animations + transient state
+
+Entries carry an optional `animation` field naming one of the
+existing 5-second avatar animations (`waking`, `working-waiting`,
+`making-something`, `milestone-level-up`, `idle-connecting`,
+`djank-wink`; manifest `shared/djank-animation/avatar-animations.json`).
+The helper derives it: Booth `track-started` →
+`milestone-level-up`, `clipping` → `working-waiting`, `recording`
+started → `making-something`, recording stopped →
+`milestone-level-up`, `stream-live` → `idle-connecting`, `beat` /
+`error` → none (still pose + badge); notifications default to
+`working-waiting` (`notify --animation` overrides). Readers ignore
+unknown animation names (still pose).
+
+Transient progress (deploy/install/editor/Booth session start) is
+not a message: `state <animation> [--ttl SECONDS]` / D-Bus `State`
+writes a top-level `state` object `{animation, created, ttlSec}`
+beside `entries` in the inbox file. The plasmoid plays it bounded
+if fresh, ignores it after expiry, and never badges it. `state
+none` clears it. Additive in protocol v1; old readers ignore both
+`animation` and `state`.
 
 ## Do not disturb
 

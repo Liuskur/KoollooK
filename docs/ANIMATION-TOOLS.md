@@ -119,6 +119,7 @@ dead, Flatpak/web-only, wrong job).
 | KWin QML effects (`SceneEffect`, `org.kde.kwin`) | `kwin` (Plasma, already installed; LGPL-2.0-or-later per Arch packaging) + `kpackagetool6 --type KWin/Effect` <https://blog.vladzahorodnii.com/2024/03/> | LGPL-2.0-or-later (KWin) | Native Plasma 6 Wayland | Declarative window effects in QML, package = `metadata.json` + `contents/ui/main.qml` | **Recommended** — official path for DJänk window effects; QML effect can host sprite/Lottie-converted QML |
 | KWin JS effects/scripts | same `kwin`; `KWin/Script`, `KWin/Effect` javascript/declarativescript <http://develop-kde-org.melissaautumn.com/docs/plasma/kwin/> | LGPL | Native | Window-event reactions, shortcuts, shader animations (`Effect.Shader`, `animationProgress` uniform) | **Recommended** for triggers; QML effects for visuals |
 | GLSL shaders (KWin shader effects, Qt `ShaderEffect`) | via `kwin` / `qt6-declarative` (above) | Own code MIT | Native GPU | Wobble, glow, carrot-sparkle, beat pulse on windows/mascot | **Recommended** — small, editable, no assets; keep uniforms driven by state/audio level |
+| Qt Multimedia (`QtMultimedia`, `MediaPlayer`/`VideoOutput`) | `qt6-multimedia` + `qt6-multimedia-ffmpeg` Arch Extra VERIFIED <https://archlinux.org/packages/extra/x86_64/qt6-multimedia/> <https://archlinux.org/packages/extra/x86_64/qt6-multimedia-ffmpeg/> | GPL-3.0-only/LGPL-3.0-only | Native Qt Quick | Bounded playback of the existing 5-second avatar animations (transparent VP9 `.webm` in plasmoid/mascot/editor/splash, white/black MP4 on fixed backgrounds) | **Recommended** — Loader-isolated in QML so a missing module/codec degrades to the still pose; alpha depends on the FFmpeg backend (verify on Queen) |
 | PipeWire audio-reactive | `pipewire`, `libpipewire`, `pipewire-audio` Arch Extra VERIFIED <https://archlinux.org/packages/extra/x86_64/pipewire/> <https://archlinux.org/packages/extra/x86_64/libpipewire/> | MIT/LGPL-2.1-or-later | Native | Capture monitor stream in Booth/helper C++, FFT/level → QML properties (bounce, ear perk, VU ears) | **Recommended** — do FFT in own C++ (deterministic, testable); reference: `cava` (MIT, repo package preferred over AUR `cava-git`) for algorithm ideas, not as a dependency |
 
 ## 4. Export, atlas, tracing, lip-sync, capture
@@ -271,13 +272,13 @@ Tiers and groups (package names; origin in `--list`):
 
 | Selection | Packages |
 |---|---|
-| `--core` (default) | glaxnimate, inkscape, krita, qt6-lottie, qt6-declarative, ffmpeg, librsvg, potrace, gifski, libwebp, imagemagick — the DJänk pipeline set |
+| `--core` (default) | glaxnimate, inkscape, krita, qt6-lottie, qt6-declarative, qt6-multimedia, qt6-multimedia-ffmpeg, ffmpeg, librsvg, potrace, gifski, libwebp, imagemagick — the DJänk pipeline set |
 | `--all` | core plus blender, synfigstudio, opentoonz, pencil2d, kdenlive, godot, pipewire, libpipewire, obs-studio, gimp, tahoma2d, pixelorama-bin, thorvg, gdx-texture-packer-gui |
 | `--group vector` | glaxnimate, inkscape, librsvg, potrace, synfigstudio |
 | `--group raster` | krita, imagemagick, opentoonz, pencil2d, gimp, tahoma2d, pixelorama-bin |
 | `--group 3d` | blender, godot |
 | `--group video` | ffmpeg, gifski, kdenlive, obs-studio |
-| `--group runtime` | qt6-lottie, qt6-declarative, godot, pipewire, libpipewire, thorvg |
+| `--group runtime` | qt6-lottie, qt6-declarative, qt6-multimedia, qt6-multimedia-ffmpeg, godot, pipewire, libpipewire, thorvg |
 | `--group helpers` | ffmpeg, librsvg, potrace, gifski, libwebp, imagemagick, gdx-texture-packer-gui |
 
 Disk size: Blender, Krita and Kdenlive are large installs; the core

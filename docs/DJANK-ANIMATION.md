@@ -173,6 +173,76 @@ commands only), KRunner D-Bus "ask DJänk" runner, Konsole profile
 with DJänk thought-of-the-day. None block v1; each reuses
 `shared/djank-animation` poses/choreographies.
 
+
+## Existing 5-second avatar animations (wired in, 2026-12-24)
+
+Inventory verified with ffprobe against repo main `1c531b8`
+(local originals byte-size-identical to the GitHub listing).
+Binaries live **only** in `theme/mascot/avatar/`; deploy copies
+the transparent variants + still to
+`~/.local/share/koollook/djank-animation/avatar/`, packaging adds
+them to the djank-animation tarball, and no plasmoid duplicates
+them. Manifest (single source, validated by
+`scripts/djank_animation.py validate`):
+`shared/djank-animation/avatar-animations.json`.
+
+| Animation | Duration | Size | Variants (bytes) | Loops |
+|---|---|---|---|---|
+| `waking` | 5.000 s, 480×480, 24 fps, 120 frames | white MP4 354782 / black 365990 / transparent WebM 351231 | 1 |
+| `working-waiting` | 5.000 s, 480×480, 24 fps | 353670 / 342645 / 281470 | 2 |
+| `making-something` | 5.000 s, 480×480, 24 fps | 477206 / 467847 / 451700 | 2 |
+| `milestone-level-up` | 5.000 s, 480×480, 24 fps | 765587 / 720018 / 677179 | 1 |
+| `idle-connecting` | 5.000 s, 480×480, 24 fps | 346539 / 349069 / 281244 | 1 |
+| `djank-wink` | 5.000 s, 720×720, 24 fps (GIF 480×480 12 fps) | MP4 2326835 / 495311 / WebM 468739; GIF 2731567 / 2576743 / 2813390 | 1 |
+| still `djank` | — | WebP 771712 (white same), black 148730, transparent PNG 1081579 | — |
+
+All six are 5-second animations (Rait said four; `idle-connecting`
+and the wink are also exactly 5.000 s, so all are wired). Playback
+rules everywhere: transparent WebM (VP9 alpha) on overlays/panel,
+white/black MP4 only on fixed backgrounds, QtMultimedia
+`MediaPlayer`/`VideoOutput` behind a QML `Loader` (missing
+module/codec/file ⇒ still pose, never a broken widget),
+visibility-gated, bounded loops then still, reduced motion /
+snooze / config-off ⇒ still, no focus steal, muted. Runtime needs
+`qt6-multimedia` + `qt6-multimedia-ffmpeg` (core tier).
+
+State → animation (EN / ET labels in the manifest):
+
+| Surface / state | Animation |
+|---|---|
+| Assistant login greeting, first summon | `waking` |
+| Assistant busy/thinking, unread notification waiting | `working-waiting` |
+| Assistant connecting (delivery on, nothing waiting) | `idle-connecting` (entry/state driven) |
+| Assistant making (progress state) | `making-something` |
+| Assistant success, dismiss-all celebration | `milestone-level-up` |
+| Assistant new thought | `djank-wink` |
+| Assistant idle / snoozed / disabled / error | still pose |
+| Booth session start (`state waking`) | `waking` |
+| Booth `track-started` | `milestone-level-up` |
+| Booth `beat` | still (bob only; a video per beat would thrash) |
+| Booth `clipping` | `working-waiting` |
+| Booth `recording` started / stopped | `making-something` / `milestone-level-up` |
+| Booth `stream-live` | `idle-connecting` |
+| Booth `error`, Booth idle | still pose + badge |
+| Editor load / preview play / save success / validation error | `waking` / `making-something` / `milestone-level-up` / `working-waiting` |
+| Deploy + tools install: waiting for confirmation | `working-waiting` |
+| Deploy + tools install: progress / success | `making-something` / `milestone-level-up` |
+| Splash (both look-and-feel variants) | `waking` cameo, bottom-right |
+| Mascot helper `PlayAvatar(name)` D-Bus | any of the six, corner cameo |
+
+Mechanics: helper entries carry `animation`; transient progress
+uses `djank-assistant state <animation> --ttl N` (inbox `state`,
+expiry-checked, no badge/history, only sent when the assistant is
+already installed — opt-in respected; `KOOLLOOK_DJANK_NO_STATE=1`
+disables). Splash limit, honestly: the splash package cannot
+reference `theme/mascot/avatar/` and binaries cannot be duplicated
+into it, so `Splash.qml` Loaders `images/waking-transparent.webm`
+and deploy copies that one file into each *installed*
+look-and-feel splash; absent file/module or a splash shorter than
+5 s degrades to the still griffin/DJ art. STT plasmoid was not
+wired (separate package, no clean asset path); its processing
+state can send `djank-assistant state working-waiting` later.
+
 ## Booth
 
 Booth (separate repo, not modified here) consumes

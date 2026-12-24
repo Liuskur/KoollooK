@@ -111,13 +111,22 @@ pack_zst "$DIST/koollook-plymouth-${SUITE_VER}.tar.zst" theme/plymouth
 pack_zst "$DIST/koollook-accessibility-${SUITE_VER}.tar.zst" accessibility
 # DJänk animation units: KWin effect + companion script (KDE Store
 # shape, kpackagetool6 --type KWin/Effect resp. KWin/Script), the
-# editable animation bundle + assistant payload, and the tools
+# editable animation bundle + assistant payload, the existing
+# 5-second avatar animations (transparent variants only, from
+# theme/mascot/avatar -- never duplicated in the repo), and the tools
 # installer manifest. Enabling is opt-in via
 # scripts/djank-animation-deploy.sh; packaging never enables anything.
 pack_unit koollook-djank-effect kwin/effects/koollook_djank
 pack_unit koollook-djank-helper-script kwin/scripts/koollook_djank_helper
 pack_zst "$DIST/koollook-djank-animation-${SUITE_VER}.tar.zst" \
   shared/djank-animation shared/djank-assistant shared/animation-tools \
+  theme/mascot/avatar/waking-transparent.webm \
+  theme/mascot/avatar/working-waiting-transparent.webm \
+  theme/mascot/avatar/making-something-transparent.webm \
+  theme/mascot/avatar/milestone-level-up-transparent.webm \
+  theme/mascot/avatar/idle-connecting-transparent.webm \
+  theme/mascot/avatar/djank-wink-transparent.webm \
+  theme/mascot/avatar/djank-transparent.png \
   scripts/djank-animation-deploy.sh scripts/djank_animation.py \
   scripts/generate-djank-poses.py scripts/install-animation-tools.sh \
   docs/ANIMATION-TOOLS.md docs/DJANK-ANIMATION.md

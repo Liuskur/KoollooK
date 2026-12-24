@@ -37,6 +37,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QHash>
 #include <QObject>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
@@ -278,6 +279,39 @@ public:
         m_hideTimer.start(entrance + grab + drag + 1000);
     }
 
+    // Existing 5-second avatar animation corner cameo (waking /
+    // working-waiting / making-something / milestone-level-up /
+    // idle-connecting / djank-wink). Bounded loops mirror
+    // avatar-animations.json; reduced motion shows nothing.
+    void playAvatar(const QString &animation)
+    {
+        static const QHash<QString, int> loops = {
+            {QStringLiteral("waking"), 1},
+            {QStringLiteral("working-waiting"), 2},
+            {QStringLiteral("making-something"), 2},
+            {QStringLiteral("milestone-level-up"), 1},
+            {QStringLiteral("idle-connecting"), 1},
+            {QStringLiteral("djank-wink"), 1},
+        };
+        if (!loops.contains(animation) || reducedMotion()) {
+            return;
+        }
+        if (QScreen *screen = QGuiApplication::primaryScreen()) {
+            m_window->setGeometry(screen->geometry());
+        }
+        configureLayerShell(m_window);
+        if (QGuiApplication::platformName().contains(
+                QStringLiteral("wayland"), Qt::CaseInsensitive)) {
+            m_window->setMask(QRegion(QRect(-2, -2, 1, 1)));
+        }
+        m_root->setProperty("reducedMotion", false);
+        m_root->setProperty("mascotSize", m_sizePx);
+        m_window->show();
+        QMetaObject::invokeMethod(m_root, "playAvatar",
+                                  Q_ARG(QVariant, animation));
+        m_hideTimer.start(loops.value(animation) * 5000 + 1500);
+    }
+
     void stop()
     {
         QMetaObject::invokeMethod(m_root, "stopPlayback");
@@ -334,6 +368,11 @@ public slots:
                            grabMs, dragMs, sunglasses);
     }
 
+    void PlayAvatar(const QString &animation)
+    {
+        m_controller->playAvatar(animation);
+    }
+
     bool Ping()
     {
         return true;
@@ -360,7 +399,8 @@ void printHelp()
           "  object    /org/koollook/DjankMascot\n"
           "  interface org.koollook.DjankMascot\n"
           "  Play(transition, edge, grabX, grabY, entranceMs,\n"
-          "       grabMs, dragMs, sunglasses), Ping(), Stop()\n"
+          "       grabMs, dragMs, sunglasses), PlayAvatar(animation),\n"
+          "       Ping(), Stop()\n"
           "\n"
           "Options:\n"
           "  --pose-dir DIR  pose SVGs (peek/grab/drag[-sunglasses].svg)\n"
@@ -448,6 +488,20 @@ int main(int argc, char *argv[])
         "poseDir",
         QUrl::fromLocalFile(poseDir + QLatin1Char('/')).toString());
     root->setProperty("mascotSize", sizePx);
+    // Avatar animations sit beside poses in the installed bundle
+    // (../avatar from poses/), else XDG bundle avatar dir.
+    QString avatarDir = QDir(poseDir).filePath(QStringLiteral("../avatar"));
+    if (!QDir(avatarDir).exists()) {
+        avatarDir = QDir(QStandardPaths::writableLocation(
+                             QStandardPaths::GenericDataLocation))
+                        .filePath(QStringLiteral(
+                            "koollook/djank-animation/avatar"));
+    }
+    root->setProperty(
+        "avatarDir",
+        QUrl::fromLocalFile(QFileInfo(avatarDir).absoluteFilePath()
+                            + QLatin1Char('/'))
+            .toString());
 
     MascotController controller(window, root, sizePx, testPlay);
 

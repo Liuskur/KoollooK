@@ -26,6 +26,8 @@ real editor — no asset is locked inside code.
 shared/djank-animation/
   README.md                  this file
   thoughts.json              rotating thoughts, EN + ET
+  avatar-animations.json     5s avatar inventory + state map
+                             (binaries in theme/mascot/avatar/)
   poses/
     peek.svg  grab.svg  drag.svg  wave.svg
     deliver.svg  think.svg  idle.svg  sleep.svg

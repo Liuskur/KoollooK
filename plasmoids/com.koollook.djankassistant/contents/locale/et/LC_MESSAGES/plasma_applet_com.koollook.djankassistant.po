@@ -4,7 +4,7 @@
 # com.koollook.djankassistant package (MIT).
 msgid ""
 msgstr ""
-"Project-Id-Version: com.koollook.djankassistant 0.1.0\n"
+"Project-Id-Version: com.koollook.djankassistant 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-24\n"
 "PO-Revision-Date: 2026-12-24\n"
@@ -137,3 +137,12 @@ msgstr "Ärata DJänk"
 
 msgid "via %1"
 msgstr "kaudu %1"
+
+msgid "Automatic (deploy script location)"
+msgstr "Automaatne (paigaldusskripti asukoht)"
+
+msgid "Avatar animations:"
+msgstr "Avatar-animatsioonid:"
+
+msgid "Play DJänk avatar animations"
+msgstr "Mängi DJänki avatar-animatsioone"

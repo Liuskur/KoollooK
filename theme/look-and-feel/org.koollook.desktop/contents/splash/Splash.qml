@@ -60,4 +60,26 @@ Rectangle {
         font.pixelSize: 18
         opacity: 0.7
     }
+
+    // DJänk waking cameo (existing 5-second avatar animation).
+    // The asset is NOT duplicated into this package: the deploy
+    // script copies waking-transparent.webm into splash/images/
+    // when this look-and-feel is installed. Absent asset, missing
+    // QtMultimedia, or a splash shorter than the clip all degrade
+    // to the still art above -- Loader isolates the import.
+    Loader {
+        id: djankWaking
+        width: Math.min(parent.width, parent.height) * 0.22
+        height: width
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 36
+        source: "DjankSplashAvatar.qml"
+        onLoaded: {
+            item.source = Qt.resolvedUrl(
+                "images/waking-transparent.webm");
+            item.loops = 1;
+            item.active = true;
+        }
+    }
 }

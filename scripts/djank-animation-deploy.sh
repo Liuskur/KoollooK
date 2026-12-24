@@ -63,6 +63,12 @@ SRC_PLASMOID="$ROOT/plasmoids/$PLASMOID_ID"
 SRC_BUNDLE="$ROOT/shared/djank-animation"
 SRC_ASSISTANT="$ROOT/shared/djank-assistant"
 SRC_THOUGHTS="$SRC_BUNDLE/thoughts.json"
+# Existing 5-second avatar animations: binaries live only in
+# theme/mascot/avatar/ (manifest shared/djank-animation/
+# avatar-animations.json); deploy copies the transparent variants
+# + still into the bundle, never duplicates them in the repo.
+SRC_AVATAR="$ROOT/theme/mascot/avatar"
+AVATAR_FILES="waking-transparent.webm working-waiting-transparent.webm making-something-transparent.webm milestone-level-up-transparent.webm idle-connecting-transparent.webm djank-wink-transparent.webm djank-transparent.png"
 ANIM_CLI="$ROOT/scripts/djank_animation.py"
 BUILD_OUT="${KOOLLOOK_DJANK_BUILD_OUT:-$SRC_BUNDLE/build}"
 
@@ -75,6 +81,8 @@ DST_DBUS_SERVICE="$DATA_HOME/dbus-1/services/$ASSISTANT_DBUS"
 DST_UNIT="$CONFIG_HOME/systemd/user/$ASSISTANT_UNIT"
 DST_AUTOSTART="$CONFIG_HOME/autostart/$ASSISTANT_DESKTOP"
 DST_THOUGHTS="$CONFIG_HOME/koollook/djank-thoughts.json"
+DST_AVATAR="$DST_BUNDLE/avatar"
+SPLASH_IDS="org.koollook.desktop org.koollook.light.desktop"
 SRC_MASCOT="$SRC_BUNDLE/mascot"
 DST_MASCOT_BIN="$DATA_HOME/koollook/bin/koollook-djank-mascot"
 DST_MASCOT_DBUS="$DATA_HOME/dbus-1/services/org.koollook.DjankMascot.service"
@@ -95,6 +103,27 @@ validate_name() {
 warn() { echo "Warning: $*" >&2; }
 plan() { # one line of the plan / progress, dry-run aware
   if [ "$DRY_RUN" -eq 1 ]; then echo "dry-run: would $*"; else echo "$*"; fi
+}
+
+# Transient avatar state for the assistant plasmoid (making-something
+# during progress, milestone-level-up on success). Only when the
+# assistant helper is already installed (opt-in respected), never
+# fatal, KOOLLOOK_DJANK_NO_STATE=1 disables.
+djank_state() { # $1 animation, $2 ttl seconds
+  [ "${KOOLLOOK_DJANK_NO_STATE:-0}" = "1" ] && return 0
+  [ "$DRY_RUN" -eq 1 ] && return 0
+  local helper=""
+  if [ -f "$DST_ASSISTANT/djank-assistant.py" ]; then
+    helper="$DST_ASSISTANT/djank-assistant.py"
+  elif [ -x "$HOME/.local/bin/djank-assistant" ]; then
+    "$HOME/.local/bin/djank-assistant" state "$1" --ttl "${2:-30}" \
+      >/dev/null 2>&1 || true
+    return 0
+  else
+    return 0
+  fi
+  command -v python3 >/dev/null 2>&1 || return 0
+  python3 "$helper" state "$1" --ttl "${2:-30}" >/dev/null 2>&1 || true
 }
 
 refuse_root() {
@@ -288,7 +317,11 @@ kwin_reconfigure() {
 BACKUP_DIR=""
 make_backup() { # $@ = targets about to be replaced
   local stamp n=0 target slot type
-  stamp="$(date +%Y%m%d-%H%M%S)"
+  # Nanosecond stamp: two installs in one second must still order
+  # correctly for latest_backup (plain + "-1" suffix sorts wrongly
+  # under some locales and rollback restored the older backup).
+  stamp="$(date +%Y%m%d-%H%M%S-%N)"
+  case "$stamp" in *N) stamp="$(date +%Y%m%d-%H%M%S)" ;; esac
   BACKUP_DIR="$BACKUP_ROOT/$stamp"
   while [ -e "$BACKUP_DIR" ]; do
     n=$((n + 1)); BACKUP_DIR="$BACKUP_ROOT/$stamp-$n"
@@ -487,6 +520,9 @@ cmd_edit() {
 # land in parallel); zero components at all is an error.
 COMP_SRC=(); COMP_DST=(); COMP_LABEL=(); COMP_KIND=()
 add_component() { # $1 label, $2 src, $3 dst, $4 kind
+  if [ "$4" = avatar ] && [ ! -d "$2" ]; then
+    warn "skipping $1: source not present: $2 (still mascot only)"; return 0
+  fi
   if [ "$4" = dir ] && [ ! -d "$2" ]; then
     warn "skipping $1: source not present: $2"; return 0
   fi
@@ -501,6 +537,18 @@ build_components() { # $1 = assistant (0/1)
   add_component "KWin helper"   "$SRC_HELPER"   "$DST_HELPER"   dir
   add_component "plasmoid"      "$SRC_PLASMOID" "$DST_PLASMOID" dir
   add_component "bundle"        "$SRC_BUNDLE"   "$DST_BUNDLE"   dir
+  add_component "avatar animations" "$SRC_AVATAR" "$DST_AVATAR" avatar
+  # Splash cameo: waking into each installed KoollooK look-and-feel
+  # splash (Splash.qml Loader degrades to still art when absent).
+  local splash_id splash_dst
+  for splash_id in $SPLASH_IDS; do
+    splash_dst="$DATA_HOME/plasma/look-and-feel/$splash_id/contents/splash"
+    if [ -d "$splash_dst" ]; then
+      add_component "splash waking ($splash_id)" \
+        "$SRC_AVATAR/waking-transparent.webm" \
+        "$splash_dst/images/waking-transparent.webm" file
+    fi
+  done
   if [ "$1" -eq 1 ]; then
     add_component "assistant payload" "$SRC_ASSISTANT" "$DST_ASSISTANT" dir
     add_component "assistant D-Bus service" \
@@ -531,6 +579,7 @@ cmd_install() {
   done
   require_python3
   build_components "$assistant"
+  djank_state making-something 180
   [ "${#COMP_SRC[@]}" -gt 0 ] || die "nothing to install: no effect/plasmoid/bundle sources under $ROOT."
   check_downgrade "$force" || exit 1
 
@@ -561,7 +610,19 @@ cmd_install() {
   for ((i = 0; i < ${#COMP_SRC[@]}; i++)); do
     plan "install ${COMP_LABEL[i]}: ${COMP_SRC[i]} -> ${COMP_DST[i]}"
     [ "$DRY_RUN" -eq 1 ] && continue
-    if [ "${COMP_KIND[i]}" = dir ]; then
+    if [ "${COMP_KIND[i]}" = avatar ]; then
+      assert_safe_target "${COMP_DST[i]}"
+      remove_target "${COMP_DST[i]}"
+      mkdir -p "${COMP_DST[i]}"
+      local avatar_file
+      for avatar_file in $AVATAR_FILES; do
+        if [ -f "${COMP_SRC[i]}/$avatar_file" ]; then
+          cp -a "${COMP_SRC[i]}/$avatar_file" "${COMP_DST[i]}/$avatar_file"
+        else
+          warn "avatar asset missing, skipping: ${COMP_SRC[i]}/$avatar_file"
+        fi
+      done
+    elif [ "${COMP_KIND[i]}" = dir ]; then
       copy_dir "${COMP_SRC[i]}" "${COMP_DST[i]}"
     else
       copy_file "${COMP_SRC[i]}" "${COMP_DST[i]}"
@@ -633,6 +694,7 @@ cmd_install() {
   if [ "$DRY_RUN" -eq 1 ]; then
     echo "dry-run: nothing was written."
   else
+    djank_state milestone-level-up 30
     echo "installed. Backup of previous state: $BACKUP_DIR"
     echo "rollback: bash scripts/djank-animation-deploy.sh rollback"
   fi
@@ -648,7 +710,9 @@ cmd_uninstall() {
   done
   local targets=("$DST_EFFECT" "$DST_HELPER" "$DST_PLASMOID" "$DST_BUNDLE"
                  "$DST_ASSISTANT" "$DST_DBUS_SERVICE" "$DST_UNIT" "$DST_AUTOSTART"
-                 "$DST_MASCOT_BIN" "$DST_MASCOT_DBUS" "$DST_MASCOT_UNIT")
+                 "$DST_MASCOT_BIN" "$DST_MASCOT_DBUS" "$DST_MASCOT_UNIT"
+                 "$DATA_HOME/plasma/look-and-feel/org.koollook.desktop/contents/splash/images/waking-transparent.webm"
+                 "$DATA_HOME/plasma/look-and-feel/org.koollook.light.desktop/contents/splash/images/waking-transparent.webm")
   local t
   for t in "${targets[@]}"; do
     if [ -e "$t" ]; then
@@ -735,6 +799,20 @@ cmd_status() {
   local f
   for f in "$DST_DBUS_SERVICE" "$DST_UNIT" "$DST_AUTOSTART" "$DST_THOUGHTS"; do
     if [ -f "$f" ]; then echo "file: present $f"; else echo "file: absent  $f"; fi
+  done
+  local avatar_file avatar_present=0 avatar_total=0
+  for avatar_file in $AVATAR_FILES; do
+    avatar_total=$((avatar_total + 1))
+    [ -f "$DST_AVATAR/$avatar_file" ] && avatar_present=$((avatar_present + 1))
+  done
+  echo "avatar animations: $avatar_present/$avatar_total in $DST_AVATAR"
+  local splash_id
+  for splash_id in $SPLASH_IDS; do
+    if [ -f "$DATA_HOME/plasma/look-and-feel/$splash_id/contents/splash/images/waking-transparent.webm" ]; then
+      echo "splash waking: present ($splash_id)"
+    else
+      echo "splash waking: absent ($splash_id; still art only)"
+    fi
   done
   enabled="$(read_kwinrc "Plugins" "$KWIN_PLUGIN_KEY")"
   echo "kwinrc [Plugins] $KWIN_PLUGIN_KEY=${enabled:-<unset>}"
@@ -846,6 +924,9 @@ Commands:
                                the KWin effect (--no-enable: files only,
                                kwinrc untouched). --assistant also
                                installs the D-Bus assistant service,
+                               avatar animations (5s transparent
+                               variants into the bundle) and splash
+                               waking where look-and-feel is installed,
                                systemd user unit and autostart entry.
                                Refuses to downgrade a newer installed
                                copy unless --force.

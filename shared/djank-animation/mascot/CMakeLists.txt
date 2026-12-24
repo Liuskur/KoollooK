@@ -23,6 +23,7 @@ qt_add_resources(koollook-djank-mascot "djank-mascot-qml"
     PREFIX "/"
     FILES
         qml/Main.qml
+        qml/AvatarPlayer.qml
 )
 
 target_link_libraries(koollook-djank-mascot PRIVATE

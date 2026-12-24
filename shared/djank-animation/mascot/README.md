@@ -20,7 +20,7 @@ Wayland / KDE Plasma 6.8 target. MIT licensed.
 Dependencies (CachyOS/Arch):
 
 ```sh
-sudo pacman -S --needed cmake qt6-base qt6-declarative qt6-svg layer-shell-qt
+sudo pacman -S --needed cmake qt6-base qt6-declarative qt6-svg qt6-multimedia qt6-multimedia-ffmpeg layer-shell-qt
 ```
 
 - `qt6-declarative` provides QtQml/QtQuick; `qt6-base` provides
@@ -227,3 +227,15 @@ so API corrections are one-place fixes. Verify, in order:
 - `org.koollook.DjankMascot.service` — D-Bus activation template.
 - `koollook-djank-mascot.service` — systemd user unit template
   (opt-in; enabled by the deploy script / user, never automatically).
+
+
+`PlayAvatar(animation)` (additive D-Bus method) plays one existing
+5-second avatar animation (waking / working-waiting /
+making-something / milestone-level-up / idle-connecting /
+djank-wink) as a bounded corner cameo from the bundle `avatar/`
+dir beside `poses/`; reduced motion or a missing asset/codec shows
+nothing. Example:
+
+```sh
+qdbus6 org.koollook.DjankMascot /org/koollook/DjankMascot org.koollook.DjankMascot.PlayAvatar milestone-level-up
+```

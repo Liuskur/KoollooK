@@ -21,6 +21,7 @@ qt_add_resources(djank-animation-editor "djank-editor-qml"
     PREFIX "/"
     FILES
         qml/Main.qml
+        qml/AvatarPlayer.qml
         qml/choreo.js
 )
 

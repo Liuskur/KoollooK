@@ -42,5 +42,14 @@
              (~/.local/bin/djank-assistant, then the shared copy under
              ~/.local/share/koollook/djank-assistant/). -->
         <entry name="helperPath" type="String"><default></default></entry>
+        <!-- Existing 5-second avatar animations (waking, working-
+             waiting, making-something, milestone-level-up,
+             idle-connecting, djank-wink). Bounded, visibility-gated,
+             reduced-motion wins. Assets installed by the deploy
+             script; absent assets keep the still mascot. -->
+        <entry name="avatarAnimations" type="Bool"><default>true</default></entry>
+        <!-- Empty = ~/.local/share/koollook/djank-animation/avatar/
+             (GenericDataLocation + koollook/djank-animation/avatar). -->
+        <entry name="avatarPath" type="String"><default></default></entry>
     </group>
 </kcfg>

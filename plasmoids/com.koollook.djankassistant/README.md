@@ -11,7 +11,7 @@ DJänk **never steals focus**: new entries change the mascot pose and
 badge only; the popup opens on your click or the right-click
 "Summon DJänk" action, and every button is `Qt.NoFocus`.
 
-**Unverified on Queen.** This first release (0.1.0) is static-checked
+**Unverified on Queen.** This release (0.2.0) is static-checked
 only (QML syntax checker, metadata/kcfg/i18n/thoughts contract tests,
 helper CLI tests). Runtime behaviour on Queen (Plasma 6.8) — popup
 placement, DataSource polling, image rendering — still needs a live
@@ -24,7 +24,7 @@ plasmoid:
 
 ```bash
 ./scripts/package.sh   # builds dist/*.plasmoid
-kpackagetool6 -t Plasma/Applet -u dist/com.koollook.djankassistant-0.1.0.plasmoid
+kpackagetool6 -t Plasma/Applet -u dist/com.koollook.djankassistant-0.2.0.plasmoid
 ```
 
 Or directly from the source tree for testing:
@@ -87,6 +87,19 @@ editable). The widget loads that copy when local-file reads are
 allowed and otherwise falls back to an identical embedded copy, so
 editing the JSON is safe either way. A canonical copy may later live
 in `shared/djank-animation/thoughts.json` with the same id style.
+
+Avatar animations: the existing 5-second DJänk animations
+(waking on greeting/first summon, working-waiting for unread/busy,
+idle-connecting, making-something for progress, milestone-level-up
+for success/dismiss-all, wink for a new thought) play bounded and
+visibility-gated over the still pose, reduced-motion/snooze/config
+off means still. Assets are not duplicated into this package:
+`bash scripts/djank-animation-deploy.sh install --assistant`
+installs the transparent variants to
+`~/.local/share/koollook/djank-animation/avatar/` (Configure can
+override the path); without them, or without QtMultimedia
+(`qt6-multimedia` + `qt6-multimedia-ffmpeg`), the still mascot
+shows — no error box.
 
 Mascot images are self-contained placeholders
 (`contents/images/djank-idle.svg`, `djank-deliver.svg`) so the Store

@@ -65,6 +65,20 @@ EOF
 
 die() { echo "Error: $*" >&2; exit 1; }
 
+# Transient DJänk avatar state (working-waiting while waiting for
+# confirmation, making-something during install, milestone-level-up
+# on success). Only when the assistant helper is already installed
+# (opt-in respected), never fatal, KOOLLOOK_DJANK_NO_STATE=1 off.
+djank_state() {
+    [ "${KOOLLOOK_DJANK_NO_STATE:-0}" = "1" ] && return 0
+    local helper="${XDG_DATA_HOME:-$HOME/.local/share}/koollook/djank-assistant/djank-assistant.py"
+    if [ -f "$helper" ] && command -v python3 >/dev/null 2>&1; then
+        python3 "$helper" state "$1" --ttl "${2:-30}" >/dev/null 2>&1 || true
+    elif [ -x "$HOME/.local/bin/djank-assistant" ]; then
+        "$HOME/.local/bin/djank-assistant" state "$1" --ttl "${2:-30}" >/dev/null 2>&1 || true
+    fi
+}
+
 MODE="install"
 MODE_SET=0
 ASSUME_YES=0
@@ -314,6 +328,7 @@ if [ "${#REPO_TODO[@]}" -gt 0 ] && [ "$HAVE_PACMAN" -eq 0 ]; then
 fi
 
 if [ "$ASSUME_YES" -ne 1 ]; then
+    djank_state working-waiting 60
     printf 'Proceed with the install above? [y/N] '
     read -r answer || answer=""
     case "$answer" in
@@ -336,6 +351,7 @@ log_line() {
 }
 say() { echo "$*"; log_line "$*"; }
 
+djank_state making-something 600
 log_line "install-animation-tools selection=$SELECTION_DESC already=${ALREADY[*]:-} repo=${REPO_TODO[*]:-} aur=${AUR_TODO[*]:-} helper=${HELPER:-none}"
 
 SUCCEEDED=(); FAILED=()
@@ -400,5 +416,9 @@ fi
 [ -n "$LOG_PATH" ] && echo "Log: $LOG_PATH"
 log_line "summary already=${ALREADY[*]:-} installed=${SUCCEEDED[*]:-} failed=${FAILED[*]:-}"
 
-[ "${#FAILED[@]}" -eq 0 ] || exit 1
+if [ "${#FAILED[@]}" -ne 0 ]; then
+    djank_state working-waiting 30
+    exit 1
+fi
+djank_state milestone-level-up 30
 exit 0

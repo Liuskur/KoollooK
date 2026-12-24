@@ -29,6 +29,17 @@
       <arg name="json" type="s" direction="in"/>
       <arg name="id" type="s" direction="out"/>
     </method>
+    <!-- Transient avatar state for progress/success (deploy, install,
+         editor, Booth session start): animation is one of waking,
+         working-waiting, making-something, milestone-level-up,
+         idle-connecting, djank-wink, or "none". Expires after ttlSec;
+         not a message (no badge/history). Returns the animation set,
+         or "" when cleared. Additive in protocol v1. -->
+    <method name="State">
+      <arg name="animation" type="s" direction="in"/>
+      <arg name="ttlSec" type="i" direction="in"/>
+      <arg name="animation" type="s" direction="out"/>
+    </method>
     <!-- A random rotating thought (English; the plasmoid localizes
          its own bundled copy). -->
     <method name="Thought">

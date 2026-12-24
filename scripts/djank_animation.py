@@ -666,6 +666,90 @@ def validate_pose_svg(text, where):
     return errs
 
 
+AVATAR_ANIMATIONS = (
+    "waking", "working-waiting", "making-something",
+    "milestone-level-up", "idle-connecting", "djank-wink",
+)
+AVATAR_REQUIRED_STATES = {
+    "assistant": ("greeting", "busy", "connecting", "making",
+                  "success", "thought", "idle", "snoozed",
+                  "disabled", "error"),
+    "booth": ("session-start", "track-started", "beat", "clipping",
+              "recording-started", "recording-stopped",
+              "stream-live", "error", "idle"),
+    "tools": ("editor-start", "editor-preview",
+              "editor-save-success", "editor-validation-error",
+              "deploy-progress", "deploy-success",
+              "install-progress", "install-success",
+              "waiting-for-confirmation", "splash"),
+}
+
+
+def validate_avatar_manifest(data, where="avatar-animations.json"):
+    """Existing 5-second avatar animations: inventory + state map.
+    Every animation must be used by at least one state, every
+    required state mapped to an animation or null (still), EN+ET
+    labels present, deploy files are the transparent variants."""
+    errs = []
+    if not isinstance(data, dict):
+        return ["%s: top level must be an object" % where]
+    anims = data.get("animations")
+    if not isinstance(anims, dict):
+        return ["%s: animations must be an object" % where]
+    for name in AVATAR_ANIMATIONS:
+        entry = anims.get(name)
+        if not isinstance(entry, dict):
+            errs.append("%s: missing animation %r" % (where, name))
+            continue
+        if entry.get("durationSec") != 5.0:
+            errs.append("%s: %s durationSec must be 5.0, got %r"
+                        % (where, name, entry.get("durationSec")))
+        variants = entry.get("variants") or {}
+        for variant in ("white", "black", "transparent"):
+            if not variants.get(variant):
+                errs.append("%s: %s missing %s variant"
+                            % (where, name, variant))
+        label = entry.get("label") or {}
+        for lang in ("en", "et"):
+            if not label.get(lang):
+                errs.append("%s: %s missing label[%s]"
+                            % (where, name, lang))
+        loops = entry.get("loops")
+        if not isinstance(loops, int) or not 1 <= loops <= 3:
+            errs.append("%s: %s loops must be 1..3, got %r"
+                        % (where, name, loops))
+    states = data.get("states") or {}
+    used = set()
+    for group, required in AVATAR_REQUIRED_STATES.items():
+        mapping = states.get(group)
+        if not isinstance(mapping, dict):
+            errs.append("%s: states.%s must be an object"
+                        % (where, group))
+            continue
+        for state in required:
+            if state not in mapping:
+                errs.append("%s: states.%s missing %r"
+                            % (where, group, state))
+            elif mapping[state] is not None:
+                if mapping[state] not in AVATAR_ANIMATIONS:
+                    errs.append(
+                        "%s: states.%s.%s -> unknown animation %r"
+                        % (where, group, state, mapping[state]))
+                else:
+                    used.add(mapping[state])
+    for name in AVATAR_ANIMATIONS:
+        if name not in used:
+            errs.append("%s: animation %r is not used by any state"
+                        % (where, name))
+    deploy = data.get("deployFiles") or []
+    for name in AVATAR_ANIMATIONS:
+        want = (anims.get(name) or {}).get("variants", {}) \
+            .get("transparent")
+        if want and want not in deploy:
+            errs.append("%s: deployFiles missing %r" % (where, want))
+    return errs
+
+
 def validate_path(path):
     """Validate one asset file by name; returns error list."""
     path = Path(path)
@@ -683,6 +767,9 @@ def validate_path(path):
             return validate_lottie(load_json(path), str(path))
         if name == "thoughts.json":
             return validate_thoughts(load_json(path), str(path))
+        if name == "avatar-animations.json":
+            return validate_avatar_manifest(
+                load_json(path), str(path))
         if name.endswith(".svg"):
             return validate_pose_svg(
                 path.read_text(encoding="utf-8"), str(path))
@@ -702,6 +789,8 @@ def asset_files(assets):
         files += sorted((assets / sub).glob(pattern))
     if (assets / "thoughts.json").exists():
         files.append(assets / "thoughts.json")
+    if (assets / "avatar-animations.json").exists():
+        files.append(assets / "avatar-animations.json")
     return files
 
 
@@ -718,6 +807,8 @@ def validate_tree(assets):
                 errs.append("missing animations/%s%s" % (anim, suffix))
     if not (assets / "thoughts.json").exists():
         errs.append("missing thoughts.json")
+    if not (assets / "avatar-animations.json").exists():
+        errs.append("missing avatar-animations.json")
     for path in asset_files(assets):
         errs += validate_path(path)
     return errs
@@ -770,6 +861,7 @@ def build_bundle(assets, out, force=False):
         "version": 1,
         "poses": list(POSE_NAMES),
         "animations": list(ANIMATIONS),
+        "avatarAnimations": list(AVATAR_ANIMATIONS),
         "files": copied,
     }
     (out / "manifest.json").write_text(

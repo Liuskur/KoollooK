@@ -101,6 +101,13 @@ def make_fixture_repo(repo, version="1.0.0"):
     write(assistant / "koollook-djank-assistant.desktop",
           "[Desktop Entry]\nType=Application\nName=DJank Assistant\n")
     write(assistant / "PROTOCOL.md", "# protocol\n")
+    for name in ("waking", "working-waiting", "making-something",
+                 "milestone-level-up", "idle-connecting",
+                 "djank-wink"):
+        write(repo / "theme/mascot/avatar"
+              / (name + "-transparent.webm"), "webm-" + name + "\n")
+    write(repo / "theme/mascot/avatar/djank-transparent.png",
+          "png-still\n")
     write(repo / "scripts/djank_animation.py", STUB_CLI)
     return repo
 
@@ -321,6 +328,36 @@ class InstallTest(DeployFixture):
         self.assert_ok(self.run_deploy("rollback"))
         self.assertEqual(main_qml.read_text(encoding="utf-8"), "// effect v1\n")
         self.assertTrue((self.dst_plasmoid / "metadata.json").is_file())
+
+    def test_avatar_and_splash_install_status_rollback(self):
+        splash = (self.data / "plasma/look-and-feel"
+                  / "org.koollook.desktop/contents/splash")
+        (splash / "images").mkdir(parents=True)
+        write(splash / "Splash.qml", "// splash\n")
+        r = self.assert_ok(self.run_deploy(
+            "install", "--dry-run", "--assistant"))
+        self.assertIn("avatar animations", r.stdout)
+        self.assertIn("splash waking", r.stdout)
+        self.assertFalse((self.dst_bundle / "avatar").exists())
+        self.assert_ok(self.run_deploy("install", "--assistant"))
+        avatar = self.dst_bundle / "avatar"
+        for name in ("waking", "working-waiting",
+                     "making-something", "milestone-level-up",
+                     "idle-connecting", "djank-wink"):
+            self.assertTrue(
+                (avatar / (name + "-transparent.webm")).is_file(),
+                name)
+        self.assertTrue((avatar / "djank-transparent.png").is_file())
+        self.assertTrue(
+            (splash / "images/waking-transparent.webm").is_file())
+        r = self.assert_ok(self.run_deploy("status"))
+        self.assertIn("avatar animations: 7/7", r.stdout)
+        self.assertIn("splash waking: present", r.stdout)
+        self.assert_ok(self.run_deploy("rollback"))
+        self.assertFalse(avatar.exists())
+        self.assertFalse(
+            (splash / "images/waking-transparent.webm").exists())
+        self.assertTrue((splash / "Splash.qml").is_file())
 
     def test_rollback_without_backup_refuses(self):
         r = self.run_deploy("rollback")

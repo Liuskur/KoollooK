@@ -76,7 +76,7 @@ class TestDbusInterface(unittest.TestCase):
             "interface[@name='org.koollook.DjankMascot']")
         self.assertIsNotNone(interface)
         methods = {m.get("name"): m for m in interface.findall("method")}
-        self.assertEqual(set(methods), {"Play", "Ping", "Stop"})
+        self.assertEqual(set(methods), {"Play", "PlayAvatar", "Ping", "Stop"})
         play_args = [(a.get("name"), a.get("type"))
                      for a in methods["Play"].findall("arg")
                      if a.get("direction") == "in"]

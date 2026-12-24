@@ -51,6 +51,23 @@ Window {
     // phase-1 D-Bus Play signature; kept so notification delivery can
     // reuse this scene later by setting one property.
     property string speechText: ""
+    // Existing 5-second avatar animation mode (PlayAvatar D-Bus):
+    // corner cameo, bounded loops, Loader-isolated QtMultimedia.
+    property string avatarAnimation: ""
+    property string avatarDir: ""
+    readonly property var avatarLoops: ({
+        "waking": 1, "working-waiting": 2, "making-something": 2,
+        "milestone-level-up": 1, "idle-connecting": 1,
+        "djank-wink": 1
+    })
+    function playAvatar(name) {
+        if (avatarLoops[name] === undefined || reducedMotion) {
+            playbackFinished();
+            return;
+        }
+        timeline.stop();
+        avatarAnimation = name;
+    }
 
     // Current pose name: "peek" -> "grab" -> "drag" (drag-out) or the
     // reverse order for drag-in transitions.
@@ -134,10 +151,12 @@ Window {
 
     function stopPlayback() {
         timeline.stop();
+        avatarAnimation = "";
     }
 
     Item {
         id: mascot
+        visible: root.avatarAnimation === ""
         width: root.mascotSize
         height: root.mascotSize
 
@@ -193,6 +212,30 @@ Window {
     MouseArea {
         anchors.fill: parent
         enabled: false
+    }
+
+    Loader {
+        id: avatarLoader
+        width: root.mascotSize
+        height: root.mascotSize
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 24
+        active: root.avatarAnimation !== "" && root.visible
+        source: Qt.resolvedUrl("AvatarPlayer.qml")
+        onLoaded: {
+            item.source = root.avatarDir + root.avatarAnimation
+                + "-transparent.webm";
+            item.loops = root.avatarLoops[root.avatarAnimation] || 1;
+            item.active = true;
+        }
+        Connections {
+            target: avatarLoader.item
+            function onFinished() {
+                root.avatarAnimation = "";
+                root.playbackFinished();
+            }
+        }
     }
 
     SequentialAnimation {

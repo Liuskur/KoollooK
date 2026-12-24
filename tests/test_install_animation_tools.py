@@ -28,6 +28,7 @@ DOCS = ROOT / "docs" / "ANIMATION-TOOLS.md"
 CORE = [
     "glaxnimate", "inkscape", "krita", "qt6-lottie", "qt6-declarative",
     "ffmpeg", "librsvg", "potrace", "gifski", "libwebp", "imagemagick",
+    "qt6-multimedia", "qt6-multimedia-ffmpeg",
 ]
 AUR_PACKAGES = ["tahoma2d", "pixelorama-bin", "thorvg", "gdx-texture-packer-gui",
                 "obs-pipewire-audio-capture", "rlottie", "libresprite-git",
@@ -235,7 +236,7 @@ class InstallerBehaviourTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertRegex(result.stdout, r"installed\s+krita\s+1\.0-1")
         self.assertRegex(result.stdout, r"missing\s+glaxnimate")
-        self.assertIn("9 missing", result.stdout)
+        self.assertIn("11 missing", result.stdout)
 
     def test_check_all_installed_exit_zero(self):
         fx = Fixture(self, installed=CORE)
