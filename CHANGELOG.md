@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Color roles corrected (2026-12-24, Rait): elephant yellow #e7bf7e is the dark-theme white substitute (foreground text incl. config titles, symbolic icons, trash, WM title, complementary/panel foreground in dark + light); griffin-teal #00d3b8 selection/hover/accent only (light selection now teal too); tooltip text darker yellow #cfa14e (`tooltipYellow` token); palette checker + contract tests assert symbolic/foreground=elephant, selection=teal, tooltip=darker yellow
+
 - DJänk animation redeploy fix (2026-12-24, Queen): `djank-animation-deploy.sh install` no longer dies on "output directory shared/djank-animation/build is not empty" — the default build dir is generated output and build/install/watch replace it automatically; custom `build --out DIR` still refuses a non-empty directory without explicit `--force`; stub CLI in tests now mirrors the real refusal, regression tests
 
 - KoollooK Dotted is the default window decoration (2026-12-24, Rait): installer, release installer, kwinrc preset and both look-and-feel defaults now select Aurorae `__aurorae__svg__KoollookDotted`; main Koollook decoration remains available

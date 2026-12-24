@@ -79,6 +79,23 @@ def check(root):
                 if ratio < 4.5:
                     errors.append("%s %s contrast %.2f < 4.5"
                                   % (name, section, ratio))
+    # Color roles (Rait 2026-12-24): elephant yellow is the dark-theme
+    # white substitute (foreground text, symbolic icons, trash);
+    # griffin-teal is selection/hover only; tooltip text darker yellow.
+    for scheme_name in ("Koollook", "KoollookLight"):
+        c = parse_ini(root / "theme/color-schemes" / (scheme_name + ".colors"))
+        if hexs(c["Colors:Complementary"]["ForegroundNormal"]) != palette["elephantYellow"]:
+            errors.append("%s complementary foreground must be elephant yellow" % scheme_name)
+        if hexs(c["Colors:Selection"]["BackgroundNormal"]) != palette["griffinTeal"]:
+            errors.append("%s selection background must be griffin-teal" % scheme_name)
+        if hexs(c["Colors:Tooltip"]["ForegroundNormal"]) != palette["tooltipYellow"]:
+            errors.append("%s tooltip foreground must be tooltip yellow" % scheme_name)
+    dark = parse_ini(root / "theme/color-schemes/Koollook.colors")
+    for section in ("Colors:Window", "Colors:View", "Colors:Button", "Colors:Header"):
+        if hexs(dark[section]["ForegroundNormal"]) != palette["elephantYellow"]:
+            errors.append("Koollook %s foreground must be elephant yellow" % section)
+    if hexs(dark["WM"]["activeForeground"]) != palette["elephantYellow"]:
+        errors.append("Koollook WM activeForeground must be elephant yellow")
     # Plasma Style variants inherit assets, pin matching colors.
     for name in ("KoollookEesti", "KoollookLiwi"):
         base = root / "theme/plasma/desktoptheme" / name

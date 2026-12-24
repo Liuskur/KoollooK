@@ -32,15 +32,16 @@ repository `LICENSE` (included in every tarball).
 
 ## Accent
 
-KoollooK's built-in accent is griffin-teal **#00d3b8** (the teal
-the griffin-teal icon uses; `griffinTeal` in
-`shared/appearance/palette.json`). Dark applies it as the system
-accent, selection and complementary foreground. The dotted
-titlebar's 3-dot line follows the system accent color (exact
-accent, dimmed on inactive windows) in all three dotted
-implementations. Light keeps a dark-teal accent (#00a0a8) for
-contrast on light surfaces, with griffin-teal on its dark
-complementary surfaces.
+Color roles: **elephant yellow #e7bf7e** is the dark-theme white
+substitute — foreground text (config page titles included), symbolic
+icons and trash use it (`elephantYellow` in
+`shared/appearance/palette.json`). **Griffin-teal #00d3b8** is the
+built-in accent for selection and hover only (selected/hover tint,
+`griffinTeal`); it is not a foreground/icon color. Tooltip text is a
+darker yellow, **#cfa14e** (`tooltipYellow`). Light keeps a dark-teal
+accent (#00a0a8) for contrast on light surfaces; its dark complementary
+(panel) foreground is elephant yellow too. The dotted titlebar's 3-dot
+line follows the title text color.
 
 ## Install (standalone)
 
