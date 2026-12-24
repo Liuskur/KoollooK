@@ -269,16 +269,19 @@ systemctl --user enable --now koollook-djank-mascot.service
 qdbus6 org.koollook.DjankMascot /org/koollook/DjankMascot org.koollook.DjankMascot.Ping
 ```
 
-Then look at: minimize/close a normal window (DJänk from a free
+Then look at: maximize/unmaximize a normal window (must always
+maximize instantly, DJänk transform never blocks/offsets it),
+minimize/close a normal window (DJänk from a free
 edge, grab, drag off together; multi-monitor: edge with a neighbour
 must not be chosen), restore, cooldown, reduced-motion
 (AnimationDurationFactor=0 ⇒ stock), plasmoid bubble/thoughts,
 `djank-assistant.py notify --title Test` delivery, editor
 open-edit-save-deploy round trip, Glaxnimate opening a
-`.lottie.json` starter. Report anything that differs — FPx2
-encoding, ConfigModule spelling, LayerShellQt enum names and
-signal ordering are the known-uncertain points, each isolated to
-one place in code.
+`.lottie.json` starter. FPx2 encoding is {value1,value2} (array [x,y] was Queen
+2026-12-24 minimize bug, fixed); minimize/restore use
+effect-context windowMinimized/windowUnminimized. Report anything
+that differs — ConfigModule spelling, LayerShellQt enum names and
+signal ordering remain known-uncertain, each isolated to one place.
 
 ## Sources
 

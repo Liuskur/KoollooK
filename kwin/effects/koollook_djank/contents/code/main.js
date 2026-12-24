@@ -477,7 +477,8 @@ var djankEffectState = {
     config: normalizeConfig(null),
     lastRunMs: null,
     tracked: [],   // windows with minimizedChanged connected
-    active: []     // {window, ids:[], setIds:[], transition}
+    active: [],    // {window, ids:[], setIds:[], transition}
+    lastTransition: [] // {window, transition, ms} dedupe dual signals
 };
 
 function djankEffectLog(message) {
@@ -609,10 +610,18 @@ function djankEffectGrabRole(transition) {
     return undefined;
 }
 
-// One animate()/set() call, fully guarded. FPx2 from/to encoding as [x, y]
-// pairs is [uncertain -- verify on Queen against the stock squash/fade/scale
-// sources in /usr/share/kwin/effects/*/contents/code/main.js]; if stock uses
-// {value1, value2} objects instead, this is the single place to change.
+// One animate()/set() call, fully guarded. FPx2 from/to MUST be
+// {value1, value2} objects (KWin fpx2FromScriptValue reads those
+// properties; a JS array [x, y] has neither and silently becomes
+// FPx2(0,0)-invalid -- Queen 2026-12-24: minimize drag never moved).
+// Callers pass [x, y] pairs; convert here, the single place.
+function djankEffectFpx2(value) {
+    if (value && typeof value === "object" && typeof value.length === "number") {
+        return { value1: value[0], value2: value[1] };
+    }
+    return value;
+}
+
 function djankEffectAnimate(kind, w, attribute, from, to, durationMs, delayMs, curveName) {
     try {
         var settings = {
@@ -620,7 +629,9 @@ function djankEffectAnimate(kind, w, attribute, from, to, durationMs, delayMs, c
             duration: durationMs,
             delay: delayMs,
             keepAlive: true,
-            animations: [{ type: attribute, from: from, to: to, delay: delayMs }]
+            animations: [{ type: attribute,
+                           from: djankEffectFpx2(from),
+                           to: djankEffectFpx2(to), delay: delayMs }]
         };
         var curve = djankEffectCurve(curveName);
         if (curve !== undefined) {
@@ -649,6 +660,18 @@ function djankEffectCancelIds(ids) {
 
 function djankEffectCleanupEntry(entry) {
     djankEffectCancelIds(entry.setIds);
+    if (entry.transition === "restore" || entry.transition === "open") {
+        // Never leave a visible window translated/faded if animationEnded
+        // bookkeeping raced the real animations.
+        try {
+            if (typeof Effect !== "undefined") {
+                djankEffectAnimate("set", entry.window, Effect.Translation,
+                                   [0, 0], [0, 0], 1, 0, "Linear");
+                djankEffectAnimate("set", entry.window, Effect.Opacity,
+                                   1.0, 1.0, 1, 0, "Linear");
+            }
+        } catch (e) { /* best-effort */ }
+    }
     var index = djankEffectState.active.indexOf(entry);
     if (index !== -1) { djankEffectState.active.splice(index, 1); }
     try {
@@ -657,6 +680,25 @@ function djankEffectCleanupEntry(entry) {
             effect.ungrab(entry.window, role);
         }
     } catch (e) { /* ungrab is best-effort */ }
+}
+
+// Hard reset: cancel everything for a window, clear transform/opacity,
+// ungrab. Maximize/restore geometry changes call this so a stuck or
+// in-flight DJänk transform can never block or offset real window
+// management -- animation is overlay only, geometry always wins.
+function djankEffectResetWindow(w) {
+    try {
+        for (var i = djankEffectState.active.length - 1; i >= 0; i--) {
+            if (djankEffectState.active[i].window === w) {
+                djankEffectCancelIds(djankEffectState.active[i].ids);
+                djankEffectCleanupEntry(djankEffectState.active[i]);
+            }
+        }
+        if (typeof Effect !== "undefined") {
+            djankEffectAnimate("set", w, Effect.Translation, [0, 0], [0, 0], 1, 0, "Linear");
+            djankEffectAnimate("set", w, Effect.Opacity, 1.0, 1.0, 1, 0, "Linear");
+        }
+    } catch (e) { /* reset is best-effort, never throws into KWin */ }
 }
 
 function djankEffectOnAnimationEnded(w, animationId) {
@@ -673,6 +715,19 @@ function djankEffectOnAnimationEnded(w, animationId) {
 
 function djankEffectRun(transition, w) {
     try {
+        var nowDedupe = djankEffectNowMs();
+        if (nowDedupe > 0) {
+            for (var d = 0; d < djankEffectState.lastTransition.length; d++) {
+                var seen = djankEffectState.lastTransition[d];
+                if (seen.window === w && seen.transition === transition &&
+                        nowDedupe - seen.ms < 500) { return; }
+            }
+            djankEffectState.lastTransition.push(
+                { window: w, transition: transition, ms: nowDedupe });
+            if (djankEffectState.lastTransition.length > 32) {
+                djankEffectState.lastTransition.shift();
+            }
+        }
         var config = djankEffectState.config;
         if (!transitionEnabled(config, transition)) { return; }
         if (!djankEffectFilter(w, transition)) { return; }
@@ -752,15 +807,15 @@ function djankEffectRun(transition, w) {
             if (id !== null) { entry.ids.push(id); }
         }
 
-        if (entry.ids.length === 0 && entry.setIds.length === 0) {
+        if (entry.ids.length === 0) {
+            // No real animation started: ungrab immediately so stock
+            // minimize/close effects are not blocked by our grab.
             djankEffectCleanupEntry(entry);
+            djankEffectLog(transition + ": animate returned no ids, ungrabbed");
             return;
         }
         djankEffectState.active.push(entry);
         if (now > 0) { djankEffectState.lastRunMs = now; }
-        // If animate() returned no ids (API shape surprise), do not leak
-        // bookkeeping forever: drop the entry, animations still play out.
-        if (entry.ids.length === 0) { djankEffectCleanupEntry(entry); }
     } catch (e) {
         djankEffectLog("transition " + transition + " failed: " + e);
     }
@@ -776,6 +831,17 @@ function djankEffectTrackWindow(w) {
                 } catch (e) { /* handler must not throw into KWin */ }
             });
             djankEffectState.tracked.push(w);
+        }
+        // Maximize/unmaximize/move-resize: real geometry wins instantly.
+        var geoSignals = ["geometryChanged", "frameGeometryChanged",
+                          "windowFrameGeometryChanged"];
+        for (var g = 0; g < geoSignals.length; g++) {
+            try {
+                var sig = w[geoSignals[g]];
+                if (sig && typeof sig.connect === "function") {
+                    sig.connect(function () { djankEffectResetWindow(w); });
+                }
+            } catch (e) { /* signal absent in this context */ }
         }
     } catch (e) { /* untracked window just gets no minimize animation */ }
 }
@@ -801,6 +867,23 @@ function djankEffectInit() {
             });
         }
     } catch (e) { /* no open animation */ }
+    // Effect-context minimize signals (EffectWindow has no reliable
+    // minimizedChanged -- that is the script-context Window signal;
+    // relying on it alone meant minimize animation never fired on Queen).
+    try {
+        if (effects.windowMinimized &&
+                typeof effects.windowMinimized.connect === "function") {
+            effects.windowMinimized.connect(function (w) {
+                try { djankEffectRun("minimize", w); } catch (e) { /* no throw */ }
+            });
+        }
+        if (effects.windowUnminimized &&
+                typeof effects.windowUnminimized.connect === "function") {
+            effects.windowUnminimized.connect(function (w) {
+                try { djankEffectRun("restore", w); } catch (e) { /* no throw */ }
+            });
+        }
+    } catch (e) { /* minimizedChanged fallback remains */ }
     try {
         if (effects.windowClosed && typeof effects.windowClosed.connect === "function") {
             effects.windowClosed.connect(function (w) {

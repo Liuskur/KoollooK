@@ -226,7 +226,8 @@ class TestStaticGuards(unittest.TestCase):
                          pure_block(self.script_js))
 
     def test_effect_wiring_surface(self):
-        for needle in ("windowAdded", "windowClosed", "minimizedChanged",
+        for needle in ("windowAdded", "windowClosed", "windowMinimized",
+                       "windowUnminimized", "minimizedChanged",
                        "stackingOrder", "animationEnded",
                        "effects.animationTimeFactor",
                        "WindowMinimizedGrabRole", "WindowClosedGrabRole",
@@ -356,6 +357,15 @@ class TestPureLogicNode(unittest.TestCase):
         payload = json.loads(result.stdout)
         cls.r = payload["effect"]
         cls.parity = payload["parity"]
+
+    def test_fpx2_encoding_and_maximize_guard(self):
+        # Queen 2026-12-24: [x, y] arrays are not FPx2; KWin reads
+        # value1/value2. Maximize must never be blocked by transform.
+        self.assertIn("value1: value[0]", self.effect_js)
+        self.assertIn("value2: value[1]", self.effect_js)
+        self.assertIn("djankEffectResetWindow", self.effect_js)
+        self.assertIn("geometryChanged", self.effect_js)
+        self.assertIn("ungrabbed", self.effect_js)
 
     def test_effect_script_parity(self):
         self.assertTrue(self.parity)

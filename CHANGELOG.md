@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- DJänk animation minimize/maximize fix (2026-12-24, Queen): effect Translation FPx2 now {value1,value2} (array [x,y] silently invalid, minimize drag never moved), minimize/restore via effect-context windowMinimized/windowUnminimized signals (minimizedChanged alone never fired), geometry change (maximize/unmaximize) instantly cancels DJänk transform + resets translation/opacity so maximize always wins, animate failure ungrabs for stock fallback, dual-signal dedupe; contract tests
+
 - Digital Clock 1.1.27: Configure... opens config page again — Plasma 6 route Plasmoid.internalAction("configure") (applet's own action, distinct from containment panel-configuration action); Plasma 5 plasmoid.action("configure") silently did nothing on Queen. Calendar popup configure header icon fixed same way (plasmoid.internalAction via context property), contract tests
 
 - Digital Clock 1.1.26: context menu rebuilt on PlasmaExtras.Menu (native QMenu) — QQC2.Menu on Queen 6.8.4 showed only Copy submenu, swallowing Hide/Configure/separator/panel entries and anchoring over panel; now Copy submenu, Hide checkable, Configure, separator, Add or Manage Widgets, Show Panel Configuration all shown (panel entries always visible with EN/ET fallback, one-time console diagnostics), placement follows panel edge via openRelative, contract tests
