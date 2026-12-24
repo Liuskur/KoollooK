@@ -93,7 +93,10 @@ PlasmoidItem {
     // binding with no children/default property on Plasma 6.8 (verified
     // on Queen), and the stock submenu comes from the private
     // ClipboardMenu type, which an official plugin must not depend on.
-    // QQC2.Menu is the public, themed route. Hide stays a contextual
+    // PlasmaExtras.Menu (native QMenu, taskmanager/kicker pattern) is
+    // the public route: QQC2.Menu on Queen 6.8.4 showed only the Copy
+    // submenu entry, swallowing Hide/Configure/panel entries, and
+    // popup() anchored it over the panel. Hide stays a contextual
     // action too, so it remains reachable from the shell menu.
     PlasmaCore.Action {
         id: maskAction
@@ -110,13 +113,15 @@ PlasmoidItem {
     // containment's own internal actions. "add widgets" is
     // libplasma's Add or Manage Widgets action; the containment
     // "configure" action is relabelled Show/Hide Panel
-    // Configuration by PanelView. Binding text/icon/enabled/
-    // visible to the QActions keeps shell wording, locale and
-    // locked-widgets state; triggering them is the official route
-    // (no private APIs). Refreshed when the menu opens, in case
-    // the containment was not set yet at creation.
+    // Configuration by PanelView. Entries are always shown with
+    // EN/ET fallback labels (never silently hidden when the
+    // QAction is null or visible=false, as on Queen 6.8.4);
+    // triggering the action is the official route (no private
+    // APIs). Refreshed when the menu opens, in case the
+    // containment was not set yet at creation.
     property var addWidgetsAction: null
     property var panelConfigAction: null
+    property bool panelDiagLogged: false
     function refreshPanelActions() {
         try {
             var containment = Plasmoid.containment
@@ -128,6 +133,25 @@ PlasmoidItem {
             addWidgetsAction = null
             panelConfigAction = null
         }
+        if (!panelDiagLogged) {
+            panelDiagLogged = true
+            console.log("KoollooK clock panel actions: containment="
+                + !!Plasmoid.containment
+                + " location=" + Plasmoid.location
+                + " addWidgets=" + !!addWidgetsAction
+                + " visible=" + (addWidgetsAction
+                    ? addWidgetsAction.visible : "-")
+                + " configure=" + !!panelConfigAction
+                + " visible=" + (panelConfigAction
+                    ? panelConfigAction.visible : "-"))
+        }
+    }
+    function triggerPanelAction(action, name) {
+        if (action)
+            action.trigger()
+        else
+            console.log("KoollooK clock: panel action unavailable: "
+                + name)
     }
     Component.onCompleted: refreshPanelActions()
     function panelActionText(action, fallback) {
@@ -143,8 +167,10 @@ PlasmoidItem {
         Kirigami.Theme.inherit: false
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: function(mouse) {
-            if (mouse.button === Qt.RightButton)
-                contextMenu.popup()
+            if (mouse.button === Qt.RightButton) {
+                root.refreshPanelActions()
+                contextMenu.openRelative()
+            }
             else
                 root.expanded = !root.expanded
         }
@@ -225,117 +251,110 @@ PlasmoidItem {
             }
         }
 
-        QQC2.Menu {
+        PlasmaExtras.Menu {
             id: contextMenu
-            onAboutToShow: root.refreshPanelActions()
-            Kirigami.Theme.colorSet: Kirigami.Theme.View
-            Kirigami.Theme.inherit: false
-            palette.window: Kirigami.Theme.backgroundColor
-            palette.windowText: Kirigami.Theme.textColor
-            palette.highlight: Kirigami.Theme.highlightColor
-            palette.highlightedText: Kirigami.Theme.highlightedTextColor
-            background: Rectangle {
-                color: Kirigami.Theme.backgroundColor
-                border.color: Kirigami.Theme.disabledTextColor
-                radius: Kirigami.Units.smallSpacing
+            visualParent: compact
+            // Adjacent to the panel, clear of it, like stock:
+            // placement follows the panel edge.
+            placement: {
+                if (Plasmoid.location === PlasmaCore.Types.LeftEdge)
+                    return PlasmaExtras.Menu.RightPosedTopAlignedPopup
+                if (Plasmoid.location === PlasmaCore.Types.TopEdge)
+                    return PlasmaExtras.Menu.BottomPosedLeftAlignedPopup
+                if (Plasmoid.location === PlasmaCore.Types.RightEdge)
+                    return PlasmaExtras.Menu.LeftPosedTopAlignedPopup
+                return PlasmaExtras.Menu.TopPosedLeftAlignedPopup
             }
-            QQC2.Menu {
-                palette.window: Kirigami.Theme.backgroundColor
-                palette.windowText: Kirigami.Theme.textColor
-                palette.highlight: Kirigami.Theme.highlightColor
-                palette.highlightedText: Kirigami.Theme.highlightedTextColor
-                background: Rectangle {
-                    color: Kirigami.Theme.backgroundColor
-                    border.color: Kirigami.Theme.disabledTextColor
-                    radius: Kirigami.Units.smallSpacing
-                }
-                title: i18n("Copy to Clipboard")
-                icon.name: "edit-copy"
-                QQC2.MenuItem {
-                    text: root.timeTextFor(root.displayDate(), false)
-                    onTriggered: root.copyText(text)
-                }
-                QQC2.MenuItem {
-                    text: root.timeTextFor(root.displayDate(), true) + " "
-                        + root.zonePart(root.now, root.effectiveZone(), "long")
-                    onTriggered: root.copyText(text)
-                }
-                QQC2.MenuItem {
-                    text: Qt.formatDate(root.displayDate(),
-                        Qt.locale().dateFormat(Locale.ShortFormat))
-                    onTriggered: root.copyText(text)
-                }
-                QQC2.MenuItem {
-                    text: Qt.formatDate(root.displayDate(),
-                        Qt.locale().dateFormat(Locale.LongFormat))
-                    onTriggered: root.copyText(text)
-                }
-                QQC2.MenuItem {
-                    text: Qt.formatDate(root.displayDate(),
+            PlasmaExtras.MenuItem {
+                id: copyItem
+                text: i18n("Copy to Clipboard")
+                icon: "edit-copy"
+                property PlasmaExtras.Menu submenu: PlasmaExtras.Menu {
+                    visualParent: copyItem.action
+                    PlasmaExtras.MenuItem {
+                        text: root.timeTextFor(root.displayDate(), false)
+                        onClicked: root.copyText(text)
+                    }
+                    PlasmaExtras.MenuItem {
+                        text: root.timeTextFor(root.displayDate(), true)
+                            + " " + root.zonePart(root.now,
+                                root.effectiveZone(), "long")
+                        onClicked: root.copyText(text)
+                    }
+                    PlasmaExtras.MenuItem {
+                        text: Qt.formatDate(root.displayDate(),
+                            Qt.locale().dateFormat(Locale.ShortFormat))
+                        onClicked: root.copyText(text)
+                    }
+                    PlasmaExtras.MenuItem {
+                        text: Qt.formatDate(root.displayDate(),
                             Qt.locale().dateFormat(Locale.LongFormat))
-                        + " " + root.timeTextFor(root.displayDate(), false)
-                    onTriggered: root.copyText(text)
-                }
-                QQC2.MenuItem {
-                    text: Qt.formatDate(root.displayDate(), "yyyy-MM-dd")
-                    onTriggered: root.copyText(text)
-                }
-                QQC2.MenuItem {
-                    text: Qt.formatDateTime(root.displayDate(),
-                                            "yyyy-MM-dd HH:mm")
-                    onTriggered: root.copyText(text)
-                }
-                QQC2.MenuSeparator {}
-                QQC2.MenuItem {
-                    text: i18n("Other Calendars")
-                    icon.name: "view-calendar"
-                    enabled: false
+                        onClicked: root.copyText(text)
+                    }
+                    PlasmaExtras.MenuItem {
+                        text: Qt.formatDate(root.displayDate(),
+                                Qt.locale().dateFormat(Locale.LongFormat))
+                            + " " + root.timeTextFor(
+                                root.displayDate(), false)
+                        onClicked: root.copyText(text)
+                    }
+                    PlasmaExtras.MenuItem {
+                        text: Qt.formatDate(root.displayDate(),
+                            "yyyy-MM-dd")
+                        onClicked: root.copyText(text)
+                    }
+                    PlasmaExtras.MenuItem {
+                        text: Qt.formatDateTime(root.displayDate(),
+                            "yyyy-MM-dd HH:mm")
+                        onClicked: root.copyText(text)
+                    }
+                    PlasmaExtras.MenuItem { separator: true }
+                    PlasmaExtras.MenuItem {
+                        text: i18n("Other Calendars")
+                        icon: "view-calendar"
+                        enabled: false
+                    }
                 }
             }
-            QQC2.MenuSeparator {}
-            QQC2.MenuItem {
+            PlasmaExtras.MenuItem { separator: true }
+            PlasmaExtras.MenuItem {
                 text: i18n("Hide Clock (KoollooK Mask)")
-                icon.name: "view-hidden"
+                icon: "view-hidden"
                 checkable: true
                 checked: root.masked
-                onTriggered: plasmoid.configuration.koollookMaskEnabled = checked
+                onClicked: plasmoid.configuration.koollookMaskEnabled
+                    = !root.masked
             }
-            QQC2.MenuItem {
+            PlasmaExtras.MenuItem {
                 text: i18n("Configure...")
-                icon.name: "configure"
-                onTriggered: {
+                icon: "configure"
+                onClicked: {
                     try { plasmoid.action("configure").trigger() }
                     catch (e) {}
                 }
             }
-            QQC2.MenuSeparator {
-                visible: addWidgetsItem.visible || panelConfigItem.visible
-            }
-            QQC2.MenuItem {
-                id: addWidgetsItem
+            PlasmaExtras.MenuItem { separator: true }
+            PlasmaExtras.MenuItem {
                 text: root.panelActionText(root.addWidgetsAction,
                     i18n("Add or Manage Widgets…"))
-                icon.name: root.addWidgetsAction
-                    && root.addWidgetsAction.icon.name
-                    ? root.addWidgetsAction.icon.name : "list-add"
-                visible: !!root.addWidgetsAction
-                    && root.addWidgetsAction.visible
-                enabled: !!root.addWidgetsAction
-                    && root.addWidgetsAction.enabled
-                onTriggered: root.addWidgetsAction.trigger()
+                icon: root.addWidgetsAction
+                    && root.addWidgetsAction.icon
+                    ? root.addWidgetsAction.icon : "list-add"
+                enabled: !root.addWidgetsAction
+                    || root.addWidgetsAction.enabled
+                onClicked: root.triggerPanelAction(
+                    root.addWidgetsAction, "add widgets")
             }
-            QQC2.MenuItem {
-                id: panelConfigItem
+            PlasmaExtras.MenuItem {
                 text: root.panelActionText(root.panelConfigAction,
                     i18n("Show Panel Configuration"))
-                icon.name: root.panelConfigAction
-                    && root.panelConfigAction.icon.name
-                    ? root.panelConfigAction.icon.name : "configure"
-                visible: !!root.panelConfigAction
-                    && root.panelConfigAction.visible
-                enabled: !!root.panelConfigAction
-                    && root.panelConfigAction.enabled
-                onTriggered: root.panelConfigAction.trigger()
+                icon: root.panelConfigAction
+                    && root.panelConfigAction.icon
+                    ? root.panelConfigAction.icon : "configure"
+                enabled: !root.panelConfigAction
+                    || root.panelConfigAction.enabled
+                onClicked: root.triggerPanelAction(
+                    root.panelConfigAction, "configure")
             }
         }
         MaskLabel {

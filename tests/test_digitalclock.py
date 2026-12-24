@@ -106,12 +106,31 @@ class DigitalClockTest(unittest.TestCase):
         self.assertIn("package_one com.koollook.digitalclock", package)
 
     def test_copy_submenu_grouped(self):
-        # Grouped submenu via own QQC2.Menu, not flat contextual
-        # actions and not private ClipboardMenu.
-        self.assertIn('title: i18n("Copy to Clipboard")', MAIN)
-        self.assertGreaterEqual(MAIN.count("QQC2.Menu {"), 2)
+        # Grouped submenu via PlasmaExtras.Menu (native QMenu);
+        # QQC2.Menu on Queen 6.8.4 showed only the Copy entry and
+        # anchored over the panel. Not private ClipboardMenu.
+        self.assertIn('text: i18n("Copy to Clipboard")', MAIN)
+        self.assertGreaterEqual(MAIN.count("PlasmaExtras.Menu {"), 2)
+        self.assertNotIn("QQC2.Menu", MAIN)
+        self.assertNotIn("QQC2.MenuItem", MAIN)
         self.assertIn("Qt.LeftButton | Qt.RightButton", MAIN)
-        self.assertIn("contextMenu.popup()", MAIN)
+        self.assertIn("contextMenu.openRelative()", MAIN)
+        self.assertIn("visualParent: compact", MAIN)
+        for placement in ("RightPosedTopAlignedPopup",
+                          "BottomPosedLeftAlignedPopup",
+                          "LeftPosedTopAlignedPopup",
+                          "TopPosedLeftAlignedPopup"):
+            self.assertIn(placement, MAIN)
+        # All entries present in order, separators between groups.
+        order = ['i18n("Copy to Clipboard")',
+                 'i18n("Hide Clock (KoollooK Mask)")',
+                 'i18n("Configure...")',
+                 'i18n("Add or Manage Widgets',
+                 'i18n("Show Panel Configuration")']
+        idx = [MAIN.index(x) for x in order]
+        self.assertEqual(idx, sorted(idx))
+        self.assertGreaterEqual(
+            MAIN.count("PlasmaExtras.MenuItem { separator: true }"), 3)
         self.assertIn("Plasmoid.contextualActions: [maskAction]", MAIN)
         self.assertNotIn("Copy to Clipboard: %1", MAIN)
         self.assertNotIn("private.digitalclock", MAIN)
@@ -123,7 +142,7 @@ class DigitalClockTest(unittest.TestCase):
                     'i18n("Configure...")'):
             self.assertIn(fmt, MAIN)
         meta = json.loads((CLOCK / "metadata.json").read_text())
-        self.assertEqual(meta["KPlugin"]["Version"], "1.1.25")
+        self.assertEqual(meta["KPlugin"]["Version"], "1.1.26")
 
     def test_panel_context_menu_entries(self):
         # Panel entries kept like stock clock, separated from our
@@ -131,13 +150,17 @@ class DigitalClockTest(unittest.TestCase):
         # wording/locale/locked state), no private APIs.
         self.assertIn('containment.internalAction("add widgets")', MAIN)
         self.assertIn('containment.internalAction("configure")', MAIN)
-        self.assertIn("onAboutToShow: root.refreshPanelActions()", MAIN)
+        self.assertIn("root.refreshPanelActions()", MAIN)
         self.assertIn('i18n("Add or Manage Widgets\u2026")', MAIN)
         self.assertIn('i18n("Show Panel Configuration")', MAIN)
-        self.assertIn("root.addWidgetsAction.trigger()", MAIN)
-        self.assertIn("root.panelConfigAction.trigger()", MAIN)
-        self.assertIn("visible: addWidgetsItem.visible "
-                      "|| panelConfigItem.visible", MAIN)
+        self.assertIn("root.triggerPanelAction(", MAIN)
+        self.assertIn("action.trigger()", MAIN)
+        # Never silently hidden: no visible binding on panel items.
+        self.assertNotIn("addWidgetsAction.visible\n", MAIN.replace(
+            "addWidgetsAction.visible :", ""))
+        self.assertNotIn("visible: !!root.addWidgetsAction", MAIN)
+        self.assertNotIn("visible: !!root.panelConfigAction", MAIN)
+        self.assertIn("panelDiagLogged", MAIN)
         # Separator + panel items come after Configure (our menu).
         self.assertLess(MAIN.index('i18n("Configure...")'),
                         MAIN.index('i18n("Add or Manage Widgets'))

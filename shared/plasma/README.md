@@ -62,8 +62,13 @@ receiving plasmoid at `contents/ui/org/koollook/plasma/` by
   to panel height like stock clock; manual config font/size fixed.
 - Popup: `org.kde.plasma.extras` Representation wrapper; popup controls
   PlasmaComponents3, colors Kirigami.Theme View set.
-- Context menu: QQC2.Menu (submenu support) with palette/background
-  bound to Kirigami.Theme so it follows Plasma desktop theme.
+- Context menu: PlasmaExtras.Menu (native QMenu, taskmanager/kicker
+  pattern), visualParent = compact item, placement from
+  Plasmoid.location, openRelative(). QQC2.Menu on Plasma 6.8.4
+  (Queen) showed only the first submenu entry and anchored over
+  the panel — do not use it for plasmoid context menus. Panel
+  entries via containment.internalAction("add widgets"/"configure"),
+  always visible with i18n fallback labels.
 - Config pages: QQC2/Kirigami (application/System Settings style is
   correct there, stock config pages do the same).
 

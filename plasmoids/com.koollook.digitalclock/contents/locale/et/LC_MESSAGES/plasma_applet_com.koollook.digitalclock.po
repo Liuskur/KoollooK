@@ -4,7 +4,7 @@
 # com.koollook.digitalclock package (MIT).
 msgid ""
 msgstr ""
-"Project-Id-Version: com.koollook.digitalclock 1.1.25\n"
+"Project-Id-Version: com.koollook.digitalclock 1.1.26\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22\n"
 "PO-Revision-Date: 2026-12-24\n"
