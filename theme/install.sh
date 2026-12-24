@@ -79,8 +79,8 @@ if [[ "$APPLY" != 1 ]]; then
 fi
 
 # Accent first, so applying the color scheme materializes it.
-kwriteconfig6 --file kdeglobals --group General --key AccentColor "231,191,126"
-kwriteconfig6 --file kdeglobals --group General --key LastUsedCustomAccentColor "231,191,126"
+kwriteconfig6 --file kdeglobals --group General --key AccentColor "0,211,184"
+kwriteconfig6 --file kdeglobals --group General --key LastUsedCustomAccentColor "0,211,184"
 
 if command -v plasma-apply-colorscheme >/dev/null; then
   plasma-apply-colorscheme Koollook >/dev/null || true
@@ -158,7 +158,7 @@ if command -v cmake >/dev/null && [[ -f "$DECO/CMakeLists.txt" ]]; then
   fi
 fi
 
-echo "KoollooK theme installed and applied (dark; elephant-bone accent #e7bf7e)."
+echo "KoollooK theme installed and applied (dark; griffin-teal accent #00d3b8)."
 echo "Window decorations: Koollook (default), Koollook Dotted (Aurorae + QML), KDE 2 (if built)."
 echo "Global themes: Koollook (dark) and Koollook Light. Colors: Dark, Light, Aqua, Eesti, Liwi."
 echo "Griffin is the Porgand default icon (launcher: start-here-kde)."

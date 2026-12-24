@@ -34,6 +34,28 @@ class PlasmaStyleTest(unittest.TestCase):
             self.assertIn(name, palette["variants"])
             self.assertTrue(palette["variants"][name]["accent"])
 
+    def test_builtin_accent_is_griffin_teal(self):
+        palette = json.loads(
+            (HERE / "shared/appearance/palette.json").read_text())
+        self.assertEqual(palette["griffinTeal"], "#00d3b8")
+        dark = palette["variants"]["Koollook"]
+        for token in ("accent", "complementaryForeground",
+                      "selectionBackground", "wmActiveForeground"):
+            self.assertEqual(dark[token], "#00d3b8", token)
+        self.assertEqual(
+            palette["variants"]["KoollookLight"]
+            ["complementaryForeground"], "#00d3b8")
+        scheme = (HERE / "theme/color-schemes/Koollook.colors").read_text()
+        self.assertNotIn("231,191,126", scheme)
+        self.assertIn("BackgroundNormal=0,211,184", scheme)
+        defaults = (HERE / "theme/look-and-feel/org.koollook.desktop"
+                    "/contents/defaults").read_text()
+        self.assertIn("AccentColor=0,211,184", defaults)
+        installer = (HERE / "theme/install.sh").read_text()
+        self.assertIn('AccentColor "0,211,184"', installer)
+        self.assertIn("griffin-teal accent #00d3b8", installer)
+        self.assertNotIn("elephant-bone accent", installer)
+
 
 class UpdateScriptTest(unittest.TestCase):
     def test_update_contract(self):

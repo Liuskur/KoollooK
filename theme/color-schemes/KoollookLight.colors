@@ -42,7 +42,7 @@ ForegroundInactive=120,124,132
 ForegroundLink=120,220,210
 ForegroundNegative=255,200,190
 ForegroundNeutral=255,200,120
-ForegroundNormal=231,191,126
+ForegroundNormal=0,211,184
 ForegroundPositive=140,230,180
 ForegroundVisited=180,160,255
 
@@ -98,7 +98,7 @@ ForegroundInactive=140,140,148
 ForegroundLink=120,210,220
 ForegroundNegative=255,180,170
 ForegroundNeutral=255,200,120
-ForegroundNormal=231,191,126
+ForegroundNormal=0,211,184
 ForegroundPositive=140,230,180
 ForegroundVisited=180,160,255
 

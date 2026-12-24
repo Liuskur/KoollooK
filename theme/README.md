@@ -32,11 +32,15 @@ repository `LICENSE` (included in every tarball).
 
 ## Accent
 
-Dark KoollooK's default accent is elephant-bone light yellow
-**#e7bf7e**. The dotted titlebar's 3-dot line follows the system
-accent color (exact accent, dimmed on inactive windows) in all three
-dotted implementations. Light keeps a dark-teal accent (#00a0a8) —
-bone would wash out on the light/gold titlebar.
+KoollooK's built-in accent is griffin-teal **#00d3b8** (the teal
+the griffin-teal icon uses; `griffinTeal` in
+`shared/appearance/palette.json`). Dark applies it as the system
+accent, selection and complementary foreground. The dotted
+titlebar's 3-dot line follows the system accent color (exact
+accent, dimmed on inactive windows) in all three dotted
+implementations. Light keeps a dark-teal accent (#00a0a8) for
+contrast on light surfaces, with griffin-teal on its dark
+complementary surfaces.
 
 ## Install (standalone)
 
