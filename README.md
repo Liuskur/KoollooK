@@ -107,6 +107,15 @@ Update an existing clone (pull + reinstall, like the clock):
 ```bash
 bash update.sh --restart
 ```
+
+Excluded from install/update for now (still packaged as separate
+release pieces): `com.koollook.stt`, `com.koollook.sttclip`,
+`com.koollook.muhurta`, `com.koollook.hora`, `com.koollook.audioviz`
+— plus the STT helper/tray steps. Opt back in with
+`bash update.sh --restart --include-excluded` (or
+`KOOLLOOK_INCLUDE_EXCLUDED=1`); the release-bundle installer's
+`--all` excludes them too, `--include-excluded` or naming a piece
+by its own flag opts it in.
 # or, from a downloaded bundle / piece dir:
 kpackagetool6 -t Plasma/Applet -i dist/com.koollook.planisphere-0.7.6.plasmoid
 kpackagetool6 -t Plasma/Applet -i dist/com.koollook.calendar-0.7.6.plasmoid

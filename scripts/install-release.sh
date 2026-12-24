@@ -12,7 +12,9 @@ usage() {
   cat <<'U'
 Usage: ./install.sh [options]
 
-  --all              every widget + theme piece + wallpapers + SDDM + Plymouth + STT
+  --all              every widget + theme piece + wallpapers + SDDM + Plymouth
+                     (excludes stt/sttclip/muhurta/hora/audioviz + STT helper;
+                      add --include-excluded, or pick them by their own flags)
   --planisphere      Koollook Planisphere
   --calendar         Koollook Calendar
   --weather          Koollook Weather
@@ -33,6 +35,7 @@ Usage: ./install.sh [options]
   --wallpaper        default griffin wallpaper
   --wallpaper-1 .. --wallpaper-7
   --stt              STT helper (koollook-stt)
+  --include-excluded with --all: also stt, sttclip, muhurta, hora, audioviz, STT helper
   --apply            also switch this session to Koollook colors/icons/Koollook bar
   -h, --help         this text
 
@@ -60,6 +63,8 @@ WANT_WP=()
 WANT_STT=0
 WANT_APPLY=0
 ANY_FLAG=0
+WANT_ALL=0
+INCLUDE_EXCLUDED="${KOOLLOOK_INCLUDE_EXCLUDED:-0}"
 
 want_theme_core() {
   WANT_COLORS=1 WANT_ICONS=1 WANT_AURORAE=1 WANT_SPLASH=1
@@ -70,14 +75,14 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --all)
+      WANT_ALL=1
       WANT_PLANISPHERE=1 WANT_CALENDAR=1 WANT_WEATHER=1
-      WANT_STTCLIP=1 WANT_STTTRAY=1 WANT_WAVEBAR=1
-      WANT_MUHURTA=1 WANT_HORA=1
       want_theme_core
-      WANT_DOTTED=1 WANT_SDDM=1 WANT_PLYMOUTH=1 WANT_STT=1
+      WANT_DOTTED=1 WANT_SDDM=1 WANT_PLYMOUTH=1
       WANT_WP+=(1 2 3 4 5 6 7)
       ANY_FLAG=1
       ;;
+    --include-excluded) INCLUDE_EXCLUDED=1; ANY_FLAG=1 ;;
     --planisphere) WANT_PLANISPHERE=1; ANY_FLAG=1 ;;
     --calendar) WANT_CALENDAR=1; ANY_FLAG=1 ;;
     --weather) WANT_WEATHER=1; ANY_FLAG=1 ;;
@@ -101,6 +106,18 @@ while [[ $# -gt 0 ]]; do
   esac
   shift
 done
+
+# --all leaves the excluded plasmoids + STT helper out unless
+# --include-excluded / KOOLLOOK_INCLUDE_EXCLUDED=1; naming one by its
+# own flag (--sttclip, --hora, ...) always opts that piece in.
+if [[ "$WANT_ALL" -eq 1 ]]; then
+  if [[ "$INCLUDE_EXCLUDED" = 1 ]]; then
+    WANT_STTCLIP=1 WANT_STTTRAY=1 WANT_WAVEBAR=1
+    WANT_MUHURTA=1 WANT_HORA=1 WANT_STT=1
+  else
+    echo "Skipping excluded plasmoids (opt in: --include-excluded): com.koollook.stt com.koollook.sttclip com.koollook.muhurta com.koollook.hora com.koollook.audioviz (+ STT helper)"
+  fi
+fi
 
 ask_yn() {
   local prompt="$1" def="${2:-n}" ans

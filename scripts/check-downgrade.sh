@@ -67,9 +67,18 @@ if [[ ${#files[@]} -eq 0 ]]; then
   exit 2
 fi
 
+# Plasmoids excluded from install/update by default (see
+# scripts/install.sh) must not block an update either; explicit
+# metadata arguments (tests, deliberate installs) are always checked.
+EXCLUDED_PLASMOIDS=" com.koollook.stt com.koollook.sttclip com.koollook.muhurta com.koollook.hora com.koollook.audioviz "
+
 refused=0
 for meta in "${files[@]}"; do
   read -r id repo_version <<<"$(meta_id_version "$meta")"
+  if [[ $# -eq 0 && "${KOOLLOOK_INCLUDE_EXCLUDED:-0}" != 1 \
+        && "$EXCLUDED_PLASMOIDS" == *" $id "* ]]; then
+    continue
+  fi
   if [[ -z "${id:-}" || -z "${repo_version:-}" ]]; then
     echo "check-downgrade: cannot read Id/Version from $meta." >&2
     exit 2

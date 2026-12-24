@@ -8,6 +8,9 @@
 #   --restart     restart plasmashell after install, without asking
 #   --no-restart  never restart; do it yourself when it suits you
 #   (neither)     ask on a terminal; default to not restarting
+#   --include-excluded  also install the plasmoids excluded by
+#                 default (stt, sttclip, muhurta, hora, audioviz);
+#                 KOOLLOOK_INCLUDE_EXCLUDED=1 does the same
 # Extra args are passed to scripts/install.sh.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -47,6 +50,7 @@ for arg in "$@"; do
     case "$arg" in
         --restart) RESTART=yes ;;
         --no-restart) RESTART=no ;;
+        --include-excluded) export KOOLLOOK_INCLUDE_EXCLUDED=1; ARGS+=("$arg") ;;
         *) ARGS+=("$arg") ;;
     esac
 done

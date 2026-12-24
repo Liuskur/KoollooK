@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Install/update excludes stt, sttclip, muhurta, hora, audioviz by default (2026-12-24, Rait): scripts/install.sh skips the five plasmoids and the STT helper/tray steps, update.sh and the release-bundle `--all` likewise, downgrade guard ignores them; opt in with `--include-excluded` or `KOOLLOOK_INCLUDE_EXCLUDED=1`. Packaging/release pieces unchanged
+
 - Digital Clock 1.1.24: fix `module "org.koollook.plasma" is not installed` on Queen Plasma 6.8.4 — vendored PlasmaAdapter now imported by relative path `import "org/koollook/plasma"` (contents/ui is not on the QML import path; same pattern as glass/location widgets), contract test for vendored module packaging
 
 - DJänk avatar animations wired in (2026-12-24): all existing 5.000 s animations in theme/mascot/avatar (waking, working-waiting, making-something, milestone-level-up, idle-connecting, djank-wink; ffprobe-verified inventory in docs/DJANK-ANIMATION.md + shared/djank-animation/avatar-animations.json manifest) now play meaningfully — assistant greeting/busy/connecting/thought/success (plasmoid 0.2.0, Loader-isolated QtMultimedia, bounded/visibility-gated/reduced-motion still fallback, config toggle + path), Booth entry animations + transient `djank-assistant state` progress (protocol additive), editor load/preview/save/validation states, deploy + tools-install progress/success, splash waking cameo (deploy copies the one asset into installed look-and-feel), mascot helper PlayAvatar D-Bus corner cameo; deploy installs transparent variants to the bundle avatar dir + status/rollback/uninstall coverage, packaging includes them, qt6-multimedia(-ffmpeg) joins core/runtime tiers. Binaries not duplicated. Runtime on Plasma 6.8 unverified pending Queen/Castle checklist

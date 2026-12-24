@@ -1,9 +1,35 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Package and install all Koollook Plasma applets, theme, and STT.
+# Package and install Koollook Plasma applets and theme.
+# Excluded for now (not installed/upgraded by default):
+#   com.koollook.stt com.koollook.sttclip com.koollook.muhurta
+#   com.koollook.hora com.koollook.audioviz
+# Opt back in with --include-excluded or KOOLLOOK_INCLUDE_EXCLUDED=1
+# (that also re-enables the STT helper/tray steps).
 # KOOLLOOK_NO_RELOAD=1 skips the plasmashell reload at the end
 # (update.sh --no-restart sets it).
 set -euo pipefail
+
+EXCLUDED_PLASMOIDS=(com.koollook.stt com.koollook.sttclip com.koollook.muhurta com.koollook.hora com.koollook.audioviz)
+INCLUDE_EXCLUDED="${KOOLLOOK_INCLUDE_EXCLUDED:-0}"
+for arg in "$@"; do
+  case "$arg" in
+    --include-excluded) INCLUDE_EXCLUDED=1 ;;
+    *) echo "Error: unknown option: $arg (only --include-excluded)" >&2; exit 2 ;;
+  esac
+done
+export KOOLLOOK_INCLUDE_EXCLUDED="$INCLUDE_EXCLUDED"
+is_excluded() {
+  [ "$INCLUDE_EXCLUDED" = 1 ] && return 1
+  local id
+  for id in "${EXCLUDED_PLASMOIDS[@]}"; do
+    [ "$1" = "$id" ] && return 0
+  done
+  return 1
+}
+if [ "$INCLUDE_EXCLUDED" != 1 ]; then
+  echo "Skipping excluded plasmoids (opt in: --include-excluded): ${EXCLUDED_PLASMOIDS[*]}"
+fi
 
 # Widgets install into the desktop user's ~/.local, never root's.
 if [ "$(id -u)" -eq 0 ]; then
@@ -27,6 +53,12 @@ ROOT="$(cd "$ROOT" && pwd)"
 bash "$ROOT/scripts/check-downgrade.sh"
 bash "$ROOT/scripts/package.sh"
 for f in "$ROOT/dist"/com.koollook.*.plasmoid; do
+  base="$(basename "$f")"
+  id="${base%-*.plasmoid}"
+  if is_excluded "$id"; then
+    echo "skipped (excluded): $id"
+    continue
+  fi
   kpackagetool6 -t Plasma/Applet -u "$f" 2>/dev/null || kpackagetool6 -t Plasma/Applet -i "$f"
 done
 bash "$ROOT/theme/install.sh"
@@ -36,6 +68,7 @@ konsole_dir="${XDG_DATA_HOME:-$HOME/.local/share}/konsole"
 mkdir -p "$konsole_dir"
 cp -a "$ROOT"/theme/konsole/*.colorscheme "$konsole_dir/"
 echo "Konsole schemes installed to $konsole_dir"
+if [ "$INCLUDE_EXCLUDED" = 1 ]; then
 bash "$ROOT/accessibility/koollook-stt/install.sh"
 
 python3 - <<'PY'
@@ -70,13 +103,16 @@ if changed:
     p.write_text("".join(out))
     print("system tray: enabled", plugin)
 PY
+fi
 
-echo "Koollook widgets, theme, and STT updated locally."
+echo "Koollook widgets and theme updated locally."
 # DJänk animation (window effect + assistant) is opt-in and never
 # enabled by the suite installer. Deploy/enable explicitly:
 echo "DJänk animation (opt-in): bash scripts/djank-animation-deploy.sh install --assistant"
 echo "Animation tools:          bash scripts/install-animation-tools.sh --check"
-echo "STT tray: com.koollook.stt (middle-click toggle)."
+if [ "$INCLUDE_EXCLUDED" = 1 ]; then
+  echo "STT tray: com.koollook.stt (middle-click toggle)."
+fi
 
 reload_plasmashell() {
   local uid xrd
