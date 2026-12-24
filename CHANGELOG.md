@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Color coherence all widgets (2026-12-24, Rait): one role system everywhere — elephant yellow #e7bf7e dark-theme white substitute (foreground/icons/titles), griffin-teal #00d3b8 selection/hover/accent only, tooltip darker yellow #cfa14e. TimeBoard (Hora/Muhurta) off-white foreground -> elephant; Planisphere scrubber/labels/tabloid white -> elephant with teal hover handle; shared KoollookColors griffinTeal/tooltipYellow/selection/hover tokens, card tint elephant; LiquidGlass default tint elephant. Calendar/Weather/Planisphere 0.7.11, Wavebar/Hora/Muhurta/STT Clip 0.7.10; STT/Digital Clock/DJänk Assistant already theme/elephant-coherent, unchanged. Contract test tests/test_color_coherence.py (allowlist: light-mode solid/glass backgrounds, semantic category/astronomy/weather/action colors, artwork)
+
 - Calendar/Weather/Planisphere 0.7.10 (2026-12-24, Rait): white text -> elephant yellow #e7bf7e (shared KoollookColors dark/glass foreground, solid foreground, button/countdown glyphs, calendar EventCard default; selection/hover stays griffin-teal); Weather full representation wall-scales icons+text with widget size (vertical-monitor bottom half, compact panel unchanged); Planisphere clock elephant yellow + Show clock config toggle EN+ET (showClock, default on), sky labels elephant
 
 - Digital Clock 1.1.28: clock text defaults elephant yellow #e7bf7e (dark-theme white substitute, not teal), configurable clock/mask colors (mask follows clock unless own color set, empty = theme foreground) and configurable gradient overlay (toggle off by default, griffin-teal color/angle/opacity) on KoollooK config page, EN+ET, additive kcfg keys, contract tests

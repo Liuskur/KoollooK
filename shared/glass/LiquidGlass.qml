@@ -36,7 +36,7 @@ Item {
     property real refractThickness: 35
     property real refractIOR: 1.7
     property real refractScale: 65
-    property color tint: "#ffffff"
+    property color tint: "#e7bf7e" // elephant yellow; frame binds glassTint
     property real tintAlpha: 0.10
     property real chromaStrength: 0.30
 

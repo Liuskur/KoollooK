@@ -40,7 +40,7 @@ QtObject {
     readonly property bool hideChrome: isClear
 
     readonly property color glassTint: {
-        if (isKoollook) return "#00d3b8"
+        if (isKoollook) return griffinTeal
         if (isChameleon) return Kirigami.Theme.highlightColor
         if (isLight) return "#ffffff"
         return "#000000"
@@ -57,11 +57,15 @@ QtObject {
     readonly property color solidForeground: isLight ? "#1A1B1E" : elephantYellow
 
     readonly property color accentRed: isLight ? "#D70015" : "#FF3B30"
-    readonly property color koollookAccent: "#00d3b8"
+    readonly property color griffinTeal: "#00d3b8"
+    readonly property color koollookAccent: griffinTeal // selection/hover/accent only
     readonly property color koollookGold: "#e7bf7e"
     // Elephant yellow is the dark-theme white substitute (Rait):
     // foreground text/icons that would be white on dark are elephant.
     readonly property color elephantYellow: koollookGold
+    readonly property color tooltipYellow: "#cfa14e" // darker yellow, tooltip text
+    readonly property color selectionColor: griffinTeal
+    readonly property color hoverColor: Qt.rgba(griffinTeal.r, griffinTeal.g, griffinTeal.b, 0.22)
 
     property var foregroundDarkOverride: null
 
@@ -98,7 +102,7 @@ QtObject {
         ? !foregroundDarkOverride
         : isLight
 
-    readonly property color cardBackground:        isLight ? "#000000" : "#ffffff"
+    readonly property color cardBackground:        isLight ? "#000000" : elephantYellow
     readonly property real  cardBackgroundOpacity: isLight ? 0.08 : 0.10
     readonly property real  cardHoverOpacity:      isLight ? 0.14 : 0.17
     readonly property real  cardPressOpacity:      isLight ? 0.20 : 0.22

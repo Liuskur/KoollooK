@@ -800,8 +800,8 @@ PlasmoidItem {
                     anchors.right: parent.right
                     height: 3
                     radius: 1.5
-                    color: Qt.rgba(1, 1, 1, scrubBar.hovered ? 0.22 : 0.10)
-                    border.color: Qt.rgba(1, 1, 1, scrubBar.hovered ? 0.18 : 0.06)
+                    color: Qt.rgba(0.906, 0.749, 0.494, scrubBar.hovered ? 0.22 : 0.10) // elephant
+                    border.color: Qt.rgba(0.906, 0.749, 0.494, scrubBar.hovered ? 0.18 : 0.06)
                     border.width: 1
                 }
 
@@ -811,7 +811,7 @@ PlasmoidItem {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: 8
-                    color: Qt.rgba(1, 1, 1, 0.20)
+                    color: Qt.rgba(0.906, 0.749, 0.494, 0.20)
                 }
 
                 // Handle (position only — not draggable)
@@ -825,8 +825,8 @@ PlasmoidItem {
                         var t = Math.max(0, Math.min(1, (scrubBar.hours + 72) / 144))
                         return t * Math.max(0, scrubBar.width - width)
                     }
-                    color: Qt.rgba(1, 1, 1, scrubBar.hovered ? 0.45 : 0.28)
-                    border.color: Qt.rgba(1, 1, 1, 0.35)
+                    color: scrubBar.hovered ? Qt.rgba(0, 0.827, 0.722, 0.45) : Qt.rgba(0.906, 0.749, 0.494, 0.28) // hover teal
+                    border.color: Qt.rgba(0.906, 0.749, 0.494, 0.35)
                     border.width: 1
                     opacity: scrubBar.hovered ? 0.95 : 0.55
                 }
@@ -919,7 +919,7 @@ PlasmoidItem {
                     anchors.bottomMargin: 1
                     visible: scrubBar.hovered && scrubBar.hours !== 0
                     text: (scrubBar.hours > 0 ? "+" : "") + scrubBar.hours + " h"
-                    color: Qt.rgba(1, 1, 1, 0.55)
+                    color: Qt.rgba(0.906, 0.749, 0.494, 0.55)
                     font.pixelSize: 10
                     font.bold: true
                 }
@@ -1022,7 +1022,7 @@ PlasmoidItem {
                                 radius: Math.min(14, width * 0.12)
                                 color: Qt.rgba(root.tabloidTint.r, root.tabloidTint.g,
                                                root.tabloidTint.b, root.tabloidTintAlpha)
-                                border.color: night ? "#44a0ff88" : "#55ffffff"
+                                border.color: night ? "#44a0ff88" : "#55e7bf7e"
                                 border.width: 1
                             }
 
@@ -1038,7 +1038,7 @@ PlasmoidItem {
                                     elide: Text.ElideRight
                                     text: root.bodyLabel(body.name || "")
                                     textFormat: Text.PlainText
-                                    color: night ? "#c8d0d8" : "#f2ffffff"
+                                    color: night ? "#cfe7bf7e" : "#f2e7bf7e"
                                     font.pixelSize: Math.max(10, Math.min(15, infoPanel.tabloidCardW * 0.26))
                                     font.bold: true
                                 }
@@ -1209,7 +1209,7 @@ PlasmoidItem {
                     mode: cfg.mode,
                     size: Math.max(1, cfgSize * root.planetScale),
                     color: cfg.color  || "#e7bf7e",
-                    halo:  cfg.halo   || "#33ffffff",
+                    halo:  cfg.halo   || "#33e7bf7e",
                     image: cfg.image  || (cfg.images ? cfg.images[0] : ""),
                     images: cfg.images || null,
                     imageIndex: name === "Moon"    ? moonImageIndex

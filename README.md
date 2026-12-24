@@ -6,16 +6,16 @@ Plasma 6 widgets, theme, local accessibility STT, and DJänk animation (window e
 
 | Widget | Plugin ID | Version |
 |--------|-----------|---------|
-| Koollook Planisphere | `com.koollook.planisphere` | 0.7.10 |
-| Koollook Calendar | `com.koollook.calendar` | 0.7.10 |
-| Koollook Weather | `com.koollook.weather` | 0.7.10 |
-| Koollook Muhurta | `com.koollook.muhurta` | 0.7.9 |
-| Koollook Hora | `com.koollook.hora` | 0.7.9 |
-| Koollook STT Clip | `com.koollook.sttclip` | 0.7.9 |
+| Koollook Planisphere | `com.koollook.planisphere` | 0.7.11 |
+| Koollook Calendar | `com.koollook.calendar` | 0.7.11 |
+| Koollook Weather | `com.koollook.weather` | 0.7.11 |
+| Koollook Muhurta | `com.koollook.muhurta` | 0.7.10 |
+| Koollook Hora | `com.koollook.hora` | 0.7.10 |
+| Koollook STT Clip | `com.koollook.sttclip` | 0.7.10 |
 | Koollook STT | `com.koollook.stt` | 0.7.9 |
-| Koollook Wavebar | `com.koollook.audioviz` | 0.7.9 |
+| Koollook Wavebar | `com.koollook.audioviz` | 0.7.10 |
 
-| Digital Clock (KoollooK) | `com.koollook.digitalclock` | 1.1.27 |
+| Digital Clock (KoollooK) | `com.koollook.digitalclock` | 1.1.28 |
 | DJänk Assistant (KoollooK) | `com.koollook.djankassistant` | 0.2.0 |
 `shared/glass` is QML module `org.koollook.glass`. `shared/location` is `org.koollook.location`.
 `shared/appearance/ConfigAppearance.qml` is the common Appearance page.

@@ -13,7 +13,7 @@ Item {
     property real longitude: 24.75353
     property string locationName: ""
     property bool compact: false
-    property color foreground: "#f4f1e8"
+    property color foreground: "#e7bf7e" // elephant yellow, dark-theme white substitute
     property color accent: "#00d3b8"
     property color gold: "#e7bf7e"
     property color muted: "#8a9088"
