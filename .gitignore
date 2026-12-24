@@ -11,3 +11,9 @@ plasmoids/*/contents/ui/config/ConfigAppearance.qml
 **/icons-flat-backup/
 theme/window-decoration/kdecoration-kde2/build/
 plasmoids/*/contents/locale/*/LC_MESSAGES/*.mo
+
+# DJänk animation build output (regenerable)
+shared/djank-animation/build/
+shared/djank-animation/editor/build/
+shared/djank-animation/mascot/build/
+__pycache__/

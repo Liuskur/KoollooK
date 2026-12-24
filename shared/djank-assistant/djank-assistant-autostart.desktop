@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Rait Liiv
+# Autostart template for the opt-in DJänk assistant service.
+# NOT installed by the plasmoid. A deploy step (elsewhere) copies this
+# to ~/.config/autostart/djank-assistant-autostart.desktop only when
+# the user opted in. Prefer D-Bus activation or the systemd user unit
+# where available; autostart is the fallback for sessions without
+# either. X-KDE-autostart-phase=2 starts it after the desktop shell.
+[Desktop Entry]
+Type=Application
+Name=DJänk Assistant Helper
+Name[et]=DJänki assistendi abiline
+Comment=Opt-in local inbox and Booth-event service for the DJänk assistant plasmoid
+Comment[et]=DJänki assistendi vidina valikuline kohalik postkasti- ja Boothi sündmuste teenus
+Exec=djank-assistant serve
+Icon=face-smile
+Terminal=false
+Categories=Utility;
+X-KDE-autostart-phase=2
+X-GNOME-Autostart-enabled=true

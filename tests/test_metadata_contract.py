@@ -21,6 +21,7 @@ KNOWN_IDS = {
     "com.koollook.digitalclock", "com.koollook.hora",
     "com.koollook.muhurta", "com.koollook.planisphere",
     "com.koollook.stt", "com.koollook.sttclip", "com.koollook.weather",
+    "com.koollook.djankassistant",
 }
 REQUIRED_FIELDS = (
     "Id", "Name", "Name[et]", "Description", "Description[et]",

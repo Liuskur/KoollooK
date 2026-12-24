@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Rait Liiv
+# D-Bus activation template for the DJänk mascot helper.
+# Install to ~/.local/share/dbus-1/services/ (user) or
+# /usr/share/dbus-1/services/ (system package). For a user-local
+# install the deploy script rewrites Exec to ~/.local/bin/... ;
+# SystemdService makes activation go through the user unit so
+# lifecycle/logging are systemd-shaped. Activation alone is not
+# consent to autostart anything else: this only starts the mascot
+# helper when something calls org.koollook.DjankMascot, and the
+# helper itself never steals focus or handles input.
+[D-BUS Service]
+Name=org.koollook.DjankMascot
+Exec=/usr/bin/koollook-djank-mascot
+SystemdService=koollook-djank-mascot.service

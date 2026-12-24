@@ -72,6 +72,10 @@ if changed:
 PY
 
 echo "Koollook widgets, theme, and STT updated locally."
+# DJänk animation (window effect + assistant) is opt-in and never
+# enabled by the suite installer. Deploy/enable explicitly:
+echo "DJänk animation (opt-in): bash scripts/djank-animation-deploy.sh install --assistant"
+echo "Animation tools:          bash scripts/install-animation-tools.sh --check"
 echo "STT tray: com.koollook.stt (middle-click toggle)."
 
 reload_plasmashell() {

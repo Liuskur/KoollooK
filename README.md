@@ -1,27 +1,46 @@
 # Koollook
 
-Plasma 6 widgets, theme, and local accessibility STT. Former Celestial Sky (Glass) repository.
+Plasma 6 widgets, theme, local accessibility STT, and DJänk animation (window effects + assistant). Former Celestial Sky (Glass) repository.
 
 ## Widgets
 
 | Widget | Plugin ID | Version |
 |--------|-----------|---------|
-| Koollook Planisphere | `com.koollook.planisphere` | 0.7.6 |
-| Koollook Calendar | `com.koollook.calendar` | 0.7.6 |
-| Koollook Weather | `com.koollook.weather` | 0.7.6 |
-| Koollook Muhurta | `com.koollook.muhurta` | 0.7.6 |
-| Koollook Hora | `com.koollook.hora` | 0.7.6 |
-| Koollook STT Clip | `com.koollook.sttclip` | 0.7.6 |
-| Koollook STT | `com.koollook.stt` | 0.7.6 |
-| Koollook Wavebar | `com.koollook.audioviz` | 0.7.6 |
+| Koollook Planisphere | `com.koollook.planisphere` | 0.7.9 |
+| Koollook Calendar | `com.koollook.calendar` | 0.7.9 |
+| Koollook Weather | `com.koollook.weather` | 0.7.9 |
+| Koollook Muhurta | `com.koollook.muhurta` | 0.7.9 |
+| Koollook Hora | `com.koollook.hora` | 0.7.9 |
+| Koollook STT Clip | `com.koollook.sttclip` | 0.7.9 |
+| Koollook STT | `com.koollook.stt` | 0.7.9 |
+| Koollook Wavebar | `com.koollook.audioviz` | 0.7.9 |
 
-| Digital Clock (KoollooK) | `com.koollook.digitalclock` | 1.1.21 |
+| Digital Clock (KoollooK) | `com.koollook.digitalclock` | 1.1.23 |
+| DJänk Assistant (KoollooK) | `com.koollook.djankassistant` | 0.1.0 |
 `shared/glass` is QML module `org.koollook.glass`. `shared/location` is `org.koollook.location`.
 `shared/appearance/ConfigAppearance.qml` is the common Appearance page.
 `shared/timekeeping/koollook-time.js` is the Muhurta/Hora engine (browser + QML).
 
 `shared/plasma` is QML module `org.koollook.plasma` (PlasmaAdapter, Plasma 6.8 interface notes). `shared/clock` + `shared/mask` are the digital clock calendar popup and KoollooK mask label.
 `scripts/sync-shared.sh` vendors those files into each plasmoid so Store packages stay self-contained.
+
+## DJänk animation
+
+DJänk pops in from a screen edge with no neighbouring output, grabs
+windows by the titlebar and drags them off on minimize/close,
+delivers notifications/Booth events in a speech bubble, and shares
+rotating thoughts. Opt-in, tool-editable (Glaxnimate/Inkscape/Krita
++ KoollooK timeline editor), one deploy script:
+
+```bash
+bash scripts/install-animation-tools.sh --core
+bash scripts/djank-animation-deploy.sh edit minimize-drag
+bash scripts/djank-animation-deploy.sh install --assistant
+```
+
+Full picture: `docs/DJANK-ANIMATION.md`; tool survey:
+`docs/ANIMATION-TOOLS.md`. Runtime on Plasma 6.8 unverified until
+the Queen/Castle checklist in that doc is run.
 
 ## Weather
 
@@ -52,6 +71,8 @@ Full notes: `plasmoids/com.koollook.digitalclock/README.md`.
   testing, script hygiene, store discipline, metadata, panel/desktop
   duality, provenance, future native-engine template.
 - `docs/RELEASING.md` — per-unit KDE Store release procedure.
+- `docs/DJANK-ANIMATION.md` — DJänk window effects/assistant, KDE integration map, editing + deploy.
+- `docs/ANIMATION-TOOLS.md` — animation tools survey (CachyOS/AUR) + installer tiers.
 - `TESTERS.md` — tester pack and runtime load test.
 
 ## Package

@@ -1,0 +1,43 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Rait Liiv -->
+<!-- D-Bus interface of the DJänk mascot layer-shell helper.
+     Service:   org.koollook.DjankMascot
+     Object:    /org/koollook/DjankMascot
+     Interface: org.koollook.DjankMascot
+     The companion KWin script calls Play via callDBus with exactly
+     this argument order/types; src/main.cpp implements it with a
+     handwritten QDBusAbstractAdaptor (no qdbusxml2cpp). -->
+<node name="/org/koollook/DjankMascot">
+  <interface name="org.koollook.DjankMascot">
+    <!-- Play one mascot timeline.
+         transition: "close" | "minimize" (drag out) |
+                     "open" | "restore" (drag in)
+         edge:       "bottom" | "left" | "right" | "top"
+                     (a screen edge with no adjacent output)
+         grabX/grabY: titlebar grab point, output-local logical px
+                     (global coordinates also work when the point
+                     lies inside an output; see src/main.cpp)
+         entranceMs: edge -> grab point (sync slack: the window
+                     does not move during this phase)
+         grabMs:     grab pause/squash on the titlebar
+         dragMs:     drag off (or in from) the edge, together
+         sunglasses: pick the *-sunglasses.svg pose variants -->
+    <method name="Play">
+      <arg name="transition" type="s" direction="in"/>
+      <arg name="edge" type="s" direction="in"/>
+      <arg name="grabX" type="i" direction="in"/>
+      <arg name="grabY" type="i" direction="in"/>
+      <arg name="entranceMs" type="i" direction="in"/>
+      <arg name="grabMs" type="i" direction="in"/>
+      <arg name="dragMs" type="i" direction="in"/>
+      <arg name="sunglasses" type="b" direction="in"/>
+    </method>
+    <!-- Health check for the KWin script / deploy tooling: true
+         while the helper is alive and its QML scene is loaded. -->
+    <method name="Ping">
+      <arg name="result" type="b" direction="out"/>
+    </method>
+    <!-- Abort any running timeline and hide the mascot immediately. -->
+    <method name="Stop"/>
+  </interface>
+</node>

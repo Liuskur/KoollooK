@@ -39,7 +39,9 @@ class ReleasePackagesTest(unittest.TestCase):
         for slug in ("koollook-plasma-style", "koollook-plasma-style-eesti",
                      "koollook-plasma-style-liwi", "koollook-look-and-feel",
                      "koollook-window-decoration", "koollook-icons",
-                     "koollook-color-", "koollook-wallpaper-"):
+                     "koollook-color-", "koollook-wallpaper-",
+                     "koollook-djank-effect", "koollook-djank-animation",
+                     "com.koollook.djankassistant"):
             self.assertIn(slug, s)
         self.assertIn('KOOLLOOK_SUITE:-0', s)
         self.assertIn("SHA256SUMS", s)

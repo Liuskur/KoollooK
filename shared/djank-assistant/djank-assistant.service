@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Rait Liiv
+# systemd user unit template for the opt-in DJänk assistant service.
+# NOT installed or enabled by the plasmoid. A deploy step (elsewhere)
+# copies this to ~/.config/systemd/user/djank-assistant.service and
+# the user enables it explicitly:
+#   systemctl --user enable --now djank-assistant.service
+# Prefer D-Bus activation (org.koollook.DjankAssistant.service) when
+# possible: it starts on first use instead of at every login.
+[Unit]
+Description=DJänk assistant helper (opt-in local inbox / Booth events)
+Documentation=https://github.com/Liuskur/KoollooK
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/env python3 %h/.local/share/koollook/djank-assistant/djank-assistant.py serve
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

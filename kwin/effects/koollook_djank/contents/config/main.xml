@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Rait Liiv -->
+<!-- Config schema shared verbatim by the koollook_djank effect and
+     the koollook_djank_helper script: both read their own config
+     group, so the KoollooK settings must write both groups. Entry
+     names are a frozen contract, never rename. TimelineJson,
+     OutputLayoutJson and HelperAlive are internal channels written
+     by the mascot assistant, not user settings. -->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="EnableMinimize" type="Bool">
+            <label>Animate minimize</label>
+            <label xml:lang="et">Animeeri minimeerimine</label>
+            <default>true</default>
+        </entry>
+        <entry name="EnableClose" type="Bool">
+            <label>Animate close</label>
+            <label xml:lang="et">Animeeri sulgemine</label>
+            <default>true</default>
+        </entry>
+        <entry name="EnableOpen" type="Bool">
+            <label>Animate open (experimental)</label>
+            <label xml:lang="et">Animeeri avamine (katseline)</label>
+            <default>false</default>
+        </entry>
+        <entry name="EnableRestore" type="Bool">
+            <label>Animate restore</label>
+            <label xml:lang="et">Animeeri taastamine</label>
+            <default>true</default>
+        </entry>
+        <entry name="EdgePreference" type="String">
+            <label>Edge preference (comma-separated)</label>
+            <label xml:lang="et">Servade eelistus (komadega eraldatud)</label>
+            <default>bottom,left,right,top</default>
+        </entry>
+        <entry name="SpeedFactor" type="Double">
+            <label>Speed factor</label>
+            <label xml:lang="et">Kiiruse tegur</label>
+            <min>0.1</min>
+            <max>4.0</max>
+            <default>1.0</default>
+        </entry>
+        <entry name="Sunglasses" type="Bool">
+            <label>DJänk wears sunglasses</label>
+            <label xml:lang="et">DJänk kannab päikeseprille</label>
+            <default>true</default>
+        </entry>
+        <entry name="CooldownMs" type="Int">
+            <label>Cooldown between animations (ms)</label>
+            <label xml:lang="et">Paus animatsioonide vahel (ms)</label>
+            <min>0</min>
+            <max>3600000</max>
+            <default>4000</default>
+        </entry>
+        <entry name="Probability" type="Double">
+            <label>Probability (0-1)</label>
+            <label xml:lang="et">Tõenäosus (0-1)</label>
+            <min>0</min>
+            <max>1</max>
+            <default>1.0</default>
+        </entry>
+        <entry name="ReducedMotion" type="String">
+            <label>Reduced motion</label>
+            <label xml:lang="et">Vähendatud liikumine</label>
+            <choices>
+                <choice name="follow-system"><label>follow-system</label></choice>
+                <choice name="always"><label>always</label></choice>
+                <choice name="never"><label>never</label></choice>
+            </choices>
+            <default>follow-system</default>
+        </entry>
+        <entry name="RequireMascot" type="Bool">
+            <label>Skip animation when mascot helper is not running</label>
+            <label xml:lang="et">Jäta animatsioon vahele, kui maskoti abiline ei tööta</label>
+            <default>false</default>
+        </entry>
+        <entry name="MascotSizePx" type="Int">
+            <label>Mascot size (px)</label>
+            <label xml:lang="et">Maskoti suurus (px)</label>
+            <min>16</min>
+            <max>1024</max>
+            <default>160</default>
+        </entry>
+        <entry name="EntranceMs" type="Int">
+            <label>Entrance duration (ms)</label>
+            <label xml:lang="et">Sissetuleku kestus (ms)</label>
+            <min>0</min>
+            <max>3000</max>
+            <default>350</default>
+        </entry>
+        <entry name="GrabMs" type="Int">
+            <label>Grab duration (ms)</label>
+            <label xml:lang="et">Haaramise kestus (ms)</label>
+            <min>0</min>
+            <max>3000</max>
+            <default>120</default>
+        </entry>
+        <entry name="DragMs" type="Int">
+            <label>Drag duration (ms)</label>
+            <label xml:lang="et">Lohistamise kestus (ms)</label>
+            <min>0</min>
+            <max>3000</max>
+            <default>550</default>
+        </entry>
+        <entry name="TimelineJson" type="String">
+            <label>Timeline JSON (internal)</label>
+            <label xml:lang="et">Ajatelje JSON (sisemine)</label>
+            <default></default>
+        </entry>
+        <entry name="OutputLayoutJson" type="String">
+            <label>Output layout JSON (internal)</label>
+            <label xml:lang="et">Ekraanide paigutuse JSON (sisemine)</label>
+            <default></default>
+        </entry>
+        <entry name="HelperAlive" type="Bool">
+            <label>Mascot helper alive (internal)</label>
+            <label xml:lang="et">Maskoti abiline töötab (sisemine)</label>
+            <default>false</default>
+        </entry>
+    </group>
+</kcfg>

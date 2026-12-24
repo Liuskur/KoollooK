@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Rait Liiv
+# systemd user unit template for the DJänk mascot helper.
+# OPT-IN ONLY: nothing enables this automatically. The deploy script
+# (elsewhere) installs it and the user enables it explicitly:
+#   systemctl --user enable --now koollook-djank-mascot.service
+# For a user-local install, ExecStart must point at
+# %h/.local/bin/koollook-djank-mascot (deploy script rewrites it).
+# Pre-running is required for sync: spawning on close-click would add
+# hundreds of ms and break the entrance-as-slack model.
+[Unit]
+Description=DJänk mascot layer-shell helper (KoollooK)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.koollook.DjankMascot
+ExecStart=/usr/bin/koollook-djank-mascot
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

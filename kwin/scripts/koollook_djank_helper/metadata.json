@@ -1,0 +1,27 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "",
+                "Name": "Rait Liiv"
+            }
+        ],
+        "BugReportUrl": "https://github.com/Liuskur/KoollooK/issues",
+        "Category": "Window Management",
+        "Copyright": "© 2026 Rait Liiv",
+        "Description": "Companion script for the DJänk window drag effect: computes the free screen edge, mirrors the animation decision and triggers the mascot.",
+        "Description[et]": "DJänk akna lohistamise efekti abiskript: arvutab vaba ekraaniserva, peegeldab animatsiooni otsust ja käivitab maskoti.",
+        "EnabledByDefault": false,
+        "Icon": "window-minimize",
+        "Id": "koollook_djank_helper",
+        "License": "MIT",
+        "Name": "DJänk Helper",
+        "Name[et]": "DJänk abiskript",
+        "Version": "0.1.0",
+        "Website": "https://github.com/Liuskur/KoollooK"
+    },
+    "X-KDE-ConfigModule": "kcm_kwin4_genericscripted",
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

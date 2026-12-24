@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Rait Liiv
+# D-Bus activation template for the opt-in DJänk assistant service.
+# NOT installed by the plasmoid. A deploy step (elsewhere) copies this
+# to ~/.local/share/dbus-1/services/org.koollook.DjankAssistant.service
+# after replacing /home/USER with the real home directory (D-Bus
+# service files do not expand %h or ~). Activation then starts the
+# helper on first use; nothing runs before that, and this service
+# never claims the org.freedesktop.Notifications name.
+[D-BUS Service]
+Name=org.koollook.DjankAssistant
+Exec=/usr/bin/env python3 /home/USER/.local/share/koollook/djank-assistant/djank-assistant.py serve

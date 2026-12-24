@@ -708,3 +708,43 @@ signed-in browser route like the existing workflow, as its own
 change with its first run watched. Until both exist, the contract
 tests and palette/contrast checkers are the gate, and release notes
 must not claim lint or CodeQL coverage we do not have.
+
+
+## 14. DJänk animation: split architecture, mirrored decisions
+
+**Problem.** A mascot window-transition animation needs four things
+no single scripted KDE mechanism provides together: transforming
+the real window, drawing a sprite, enumerating outputs (free-edge
+choice), and calling D-Bus. JS effects transform but cannot draw,
+call D-Bus or list outputs; QML `SceneEffect` draws but takes over
+the whole screen scene; KWin scripts see outputs and call D-Bus but
+must not move real geometry; C++ effects do all of it but are
+exact-KWin-version-locked and system-installed.
+
+**Approach.** Split by capability, mirror the decision
+deterministically: JS effect (window) + KWin script (edge/trigger)
++ layer-shell helper (mascot) + plasmoid/assistant service
+(thoughts/delivery). Effect and script share a byte-identical pure
+logic block (edge selection, hash probability, cooldown, timeline
+phases) with parity tests, because they have no direct channel;
+the output layout reaches the effect as config JSON via the
+assistant service. Entrance phase doubles as sync slack. Close/
+minimize are notifications, not vetoes — cap timelines, respect
+reduced motion (`AnimationDurationFactor=0`) and
+`skipsCloseAnimation`, grab roles with `force=false`. Notifications:
+never replace or silently mirror the daemon (no public presenter
+API); own service + forward to stock. Editing is tool-based
+(Glaxnimate/Inkscape/Krita + own choreography editor); raw JSON/QML
+is the storage, not the primary editing surface. Full design,
+integration map and Queen checklist: `docs/DJANK-ANIMATION.md`.
+
+**Anti-pattern avoided.** Fullscreen scene takeover for an everyday
+transition; probability rolls that desync mascot and window;
+daemon replacement breaking history/DND; hand-edited JSON as the
+only way to tweak an animation.
+
+**Status.** Implemented 2026-12-24 with unit/static/contract tests
+(edge layouts, decision parity, schema negatives, deploy dry-run/
+rollback fixtures, QML checker). Runtime on Plasma 6.8 unverified
+pending the Queen/Castle checklist; C++ effect is documented
+phase 2.

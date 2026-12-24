@@ -1,0 +1,63 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Rait Liiv -->
+<!-- D-Bus introspection XML for the opt-in DJänk assistant service.
+     This is DJänk's own contract; it is NOT org.freedesktop.Notifications
+     and installing it never replaces or mirrors the system daemon.
+     Protocol version 1; see PROTOCOL.md for versioning rules. -->
+<node name="/org/koollook/DjankAssistant">
+  <interface name="org.koollook.DjankAssistant">
+    <!-- Add a notification to the local inbox. Returns the entry id,
+         or "" when do-not-disturb suppressed it (critical urgency
+         bypasses DND). urgency: "low" | "normal" | "critical".
+         actionUrl is only ever opened on an explicit user click and
+         only for http://, https://, or mailto: links. -->
+    <method name="Notify">
+      <arg name="title" type="s" direction="in"/>
+      <arg name="body" type="s" direction="in"/>
+      <arg name="app" type="s" direction="in"/>
+      <arg name="urgency" type="s" direction="in"/>
+      <arg name="actionUrl" type="s" direction="in"/>
+      <arg name="id" type="s" direction="out"/>
+    </method>
+    <!-- Record a DJ Booth event. type is one of: track-started, beat,
+         clipping, recording, stream-live, error. json is a JSON
+         object string (schema in PROTOCOL.md). Returns the inbox
+         entry id, or "" for transient events (beat) and DND-suppressed
+         events. -->
+    <method name="BoothEvent">
+      <arg name="type" type="s" direction="in"/>
+      <arg name="json" type="s" direction="in"/>
+      <arg name="id" type="s" direction="out"/>
+    </method>
+    <!-- A random rotating thought (English; the plasmoid localizes
+         its own bundled copy). -->
+    <method name="Thought">
+      <arg name="text" type="s" direction="out"/>
+    </method>
+    <!-- Remove one inbox entry by id. Returns true if it existed. -->
+    <method name="Dismiss">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="dismissed" type="b" direction="out"/>
+    </method>
+    <!-- Mirror the output layout (JSON list of {name,x,y,width,height})
+         from the companion KWin script into kwinrc
+         [Effect-koollook_djank] OutputLayoutJson, so the JS effect
+         (which cannot enumerate outputs or call D-Bus) computes the
+         same free edge as the script. Returns true if written. -->
+    <method name="SetOutputLayout">
+      <arg name="layoutJson" type="s" direction="in"/>
+      <arg name="written" type="b" direction="out"/>
+    </method>
+    <!-- Returns the protocol version as a string ("1"). -->
+    <method name="Ping">
+      <arg name="version" type="s" direction="out"/>
+    </method>
+    <!-- Emitted after an entry is stored (id != "") and for transient
+         Booth events (id == "", kind == "booth"). kind is
+         "notification" or "booth". Listeners must not steal focus. -->
+    <signal name="Delivered">
+      <arg name="id" type="s"/>
+      <arg name="kind" type="s"/>
+    </signal>
+  </interface>
+</node>

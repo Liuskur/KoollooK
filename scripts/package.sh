@@ -80,6 +80,7 @@ package_one com.koollook.audioviz
 package_one com.koollook.muhurta
 package_one com.koollook.hora
 package_one com.koollook.digitalclock
+package_one com.koollook.djankassistant
 
 # --- Separate release package per installable unit (KDE Store shape) ---
 for c in "$ROOT"/theme/color-schemes/*.colors; do
@@ -108,6 +109,18 @@ pack_unit koollook-look-and-feel-light theme/look-and-feel/org.koollook.light.de
 pack_zst "$DIST/koollook-sddm-${SUITE_VER}.tar.zst" theme/sddm
 pack_zst "$DIST/koollook-plymouth-${SUITE_VER}.tar.zst" theme/plymouth
 pack_zst "$DIST/koollook-accessibility-${SUITE_VER}.tar.zst" accessibility
+# DJänk animation units: KWin effect + companion script (KDE Store
+# shape, kpackagetool6 --type KWin/Effect resp. KWin/Script), the
+# editable animation bundle + assistant payload, and the tools
+# installer manifest. Enabling is opt-in via
+# scripts/djank-animation-deploy.sh; packaging never enables anything.
+pack_unit koollook-djank-effect kwin/effects/koollook_djank
+pack_unit koollook-djank-helper-script kwin/scripts/koollook_djank_helper
+pack_zst "$DIST/koollook-djank-animation-${SUITE_VER}.tar.zst" \
+  shared/djank-animation shared/djank-assistant shared/animation-tools \
+  scripts/djank-animation-deploy.sh scripts/djank_animation.py \
+  scripts/generate-djank-poses.py scripts/install-animation-tools.sh \
+  docs/ANIMATION-TOOLS.md docs/DJANK-ANIMATION.md
 
 for d in "$ROOT"/theme/wallpapers/*; do
   [[ -d "$d" ]] || continue

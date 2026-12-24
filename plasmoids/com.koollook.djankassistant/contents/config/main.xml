@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Rait Liiv -->
+<!-- kcfg entries are never renamed, removed, or repurposed: stored
+     settings are keyed by entry name (docs/TECHNICAL-APPROACHES.md §1).
+     Add new entries; leave old ones readable. New defaults must
+     reproduce previous behaviour. -->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <!-- Master switch. Adding the widget is the opt-in; turning
+             this off leaves a dimmed mascot that can re-enable itself
+             from its popup. -->
+        <entry name="enabled" type="Bool"><default>true</default></entry>
+        <entry name="showThoughts" type="Bool"><default>true</default></entry>
+        <entry name="thoughtIntervalMin" type="Int"><default>15</default></entry><!--minutes between rotating thoughts, clamped 1-240 on read-->
+        <entry name="sunglasses" type="Bool"><default>true</default></entry>
+        <!-- Reduced motion: no idle bob. The bob duration also derives
+             from Kirigami.Units.longDuration, so a system animation
+             duration factor of 0 disables it even when this is off. -->
+        <entry name="reducedMotion" type="Bool"><default>false</default></entry>
+        <!-- Notification delivery is opt-in and OFF by default. When
+             on, the widget only displays entries that the separate
+             djank-assistant helper wrote to its local inbox file; it
+             never replaces, mirrors, or intercepts the system
+             notification daemon (org.freedesktop.Notifications). -->
+        <entry name="notificationDelivery" type="Bool"><default>false</default></entry>
+        <!-- DJ Booth events (track started, clipping, ...) delivered
+             through the same local inbox. On by default because they
+             only arrive if Booth/the helper is explicitly wired up. -->
+        <entry name="boothEvents" type="Bool"><default>true</default></entry>
+        <!-- Preferred screen corner, used only as a bubble alignment
+             hint (tail side / layout order). Plasma owns actual
+             placement of panel and desktop widgets.
+             One of: top-left, top-right, bottom-left, bottom-right. -->
+        <entry name="corner" type="String"><default>bottom-right</default></entry>
+        <entry name="snoozeMinutes" type="Int"><default>30</default></entry><!--clamped 1-1440 on read-->
+        <!-- Empty = standard helper locations are tried
+             (~/.local/bin/djank-assistant, then the shared copy under
+             ~/.local/share/koollook/djank-assistant/). -->
+        <entry name="helperPath" type="String"><default></default></entry>
+    </group>
+</kcfg>

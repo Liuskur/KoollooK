@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "thoughts": [
+    {
+      "id": "carrot-break",
+      "en": "Carrot break soon?",
+      "et": "Kas varsti porgandipaus?",
+      "tags": [
+        "idle",
+        "carrot"
+      ]
+    },
+    {
+      "id": "nice-window",
+      "en": "That window looks tidy now.",
+      "et": "See aken näeb nüüd korralik välja.",
+      "tags": [
+        "window"
+      ]
+    },
+    {
+      "id": "music-on",
+      "en": "Headphones on, worries off.",
+      "et": "Kõrvaklapid pähe, mured maha.",
+      "tags": [
+        "music"
+      ]
+    },
+    {
+      "id": "svg-note",
+      "en": "Every pose is an SVG I can redraw.",
+      "et": "Iga asend on SVG [Scalable Vector Graphics], mille saan ümber joonistada.",
+      "tags": [
+        "art",
+        "svg"
+      ]
+    },
+    {
+      "id": "edge-check",
+      "en": "Which edge is free today?",
+      "et": "Milline ekraani serv on täna vaba?",
+      "tags": [
+        "edge"
+      ]
+    },
+    {
+      "id": "drag-it",
+      "en": "Grab, drag, gone. Easy.",
+      "et": "Haara, lohista, läinud. Lihtne.",
+      "tags": [
+        "window",
+        "drag"
+      ]
+    },
+    {
+      "id": "thought-bubble",
+      "en": "A small thought is brewing.",
+      "et": "Üks väike mõte on valmimas.",
+      "tags": [
+        "think"
+      ]
+    },
+    {
+      "id": "notification",
+      "en": "A notification? I shall deliver it.",
+      "et": "Teavitus? Ma toimetan selle kohale.",
+      "tags": [
+        "notification"
+      ]
+    },
+    {
+      "id": "sunglasses",
+      "en": "Sunglasses make everything cooler.",
+      "et": "Päikeseprillidega on kõik lahedam.",
+      "tags": [
+        "sunglasses"
+      ]
+    },
+    {
+      "id": "sleepy",
+      "en": "Five more minutes of sleep...",
+      "et": "Veel viis minutit und...",
+      "tags": [
+        "sleep"
+      ]
+    },
+    {
+      "id": "wave-hello",
+      "en": "Hello from the screen edge!",
+      "et": "Tere ekraani servalt!",
+      "tags": [
+        "wave",
+        "edge"
+      ]
+    },
+    {
+      "id": "lottie-note",
+      "en": "Lottie shapes only, Qt stays happy.",
+      "et": "Ainult Lottie kujundid, Qt jääb rahule.",
+      "tags": [
+        "lottie",
+        "qt"
+      ]
+    }
+  ]
+}

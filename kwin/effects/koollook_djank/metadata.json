@@ -1,0 +1,28 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "",
+                "Name": "Rait Liiv"
+            }
+        ],
+        "BugReportUrl": "https://github.com/Liuskur/KoollooK/issues",
+        "Category": "Appearance",
+        "Copyright": "© 2026 Rait Liiv",
+        "Description": "DJänk pops in from a free screen edge, grabs the titlebar and drags the window off screen on minimize/close (and back in on restore/open).",
+        "Description[et]": "DJänk hüppab vabast ekraaniservast sisse, haarab tiitliribast ja lohistab akna minimeerimisel/sulgemisel ekraanilt välja (ning taastamisel/avamisel tagasi sisse).",
+        "EnabledByDefault": false,
+        "Icon": "window-minimize",
+        "Id": "koollook_djank",
+        "License": "MIT",
+        "Name": "DJänk Window Drag",
+        "Name[et]": "DJänk akna lohistamine",
+        "Version": "0.1.0",
+        "Website": "https://github.com/Liuskur/KoollooK"
+    },
+    "X-KDE-ConfigModule": "kcm_kwin4_genericscripted",
+    "X-KDE-Ordering": 60,
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

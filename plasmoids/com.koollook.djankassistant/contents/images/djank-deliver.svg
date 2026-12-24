@@ -1,0 +1,31 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Rait Liiv -->
+<!-- DJänk delivering placeholder (unread inbox entries). Same head
+     geometry as djank-idle.svg so the sunglasses overlay in main.qml
+     aligns identically; adds a raised paw, envelope, and motion arcs. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>DJänk delivering a message</title>
+  <!-- motion arcs -->
+  <path d="M8 44 Q2 64 8 84 M18 38 Q10 64 18 90" fill="none" stroke="#0072ce" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- ears -->
+  <ellipse cx="46" cy="26" rx="11" ry="24" fill="#f4f4f6" stroke="#2b2b33" stroke-width="3" transform="rotate(-8 46 26)"/>
+  <ellipse cx="82" cy="26" rx="11" ry="24" fill="#f4f4f6" stroke="#2b2b33" stroke-width="3" transform="rotate(8 82 26)"/>
+  <ellipse cx="46" cy="28" rx="5" ry="16" fill="#f2a7bb" transform="rotate(-8 46 28)"/>
+  <ellipse cx="82" cy="28" rx="5" ry="16" fill="#f2a7bb" transform="rotate(8 82 28)"/>
+  <!-- head -->
+  <circle cx="64" cy="72" r="38" fill="#f4f4f6" stroke="#2b2b33" stroke-width="3"/>
+  <!-- eyes, looking toward the envelope -->
+  <circle cx="50" cy="62" r="4.5" fill="#2b2b33"/>
+  <circle cx="82" cy="62" r="4.5" fill="#2b2b33"/>
+  <!-- nose and open smile -->
+  <path d="M59 76 Q64 72 69 76 Q64 81 59 76 Z" fill="#e56b8c"/>
+  <path d="M55 84 Q64 93 73 84" fill="none" stroke="#2b2b33" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- whiskers -->
+  <path d="M30 74 L14 70 M31 80 L16 82" stroke="#2b2b33" stroke-width="2" stroke-linecap="round"/>
+  <!-- raised paw holding an envelope -->
+  <ellipse cx="102" cy="88" rx="9" ry="13" fill="#f4f4f6" stroke="#2b2b33" stroke-width="2.5" transform="rotate(-24 102 88)"/>
+  <g transform="rotate(-10 100 106)">
+    <rect x="82" y="96" width="36" height="24" rx="3" fill="#ffffff" stroke="#2b2b33" stroke-width="2.5"/>
+    <path d="M82 98 L100 112 L118 98" fill="none" stroke="#0072ce" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+</svg>

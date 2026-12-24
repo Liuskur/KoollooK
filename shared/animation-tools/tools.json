@@ -1,0 +1,411 @@
+{
+  "description": "Single-source manifest of verified DJänk animation tools for CachyOS. Package names verified 2026-12-24 in docs/ANIMATION-TOOLS.md; only verified names belong here. Source order: a pacman repo package is preferred most; AUR is very much accepted and is opted for when a tool is AUR-only or clearly better/newer there, including in core when it is the best fit. Avoid-verdict tools are excluded entirely.",
+  "spdx": "MIT",
+  "tools": [
+    {
+      "groups": [
+        "core",
+        "vector",
+        "all"
+      ],
+      "licence": "GPL-3.0-or-later",
+      "origin": "repo",
+      "package": "glaxnimate",
+      "purpose": "Main Lottie authoring: vector keyframe animation, animated SVG",
+      "tool": "Glaxnimate",
+      "verified": true
+    },
+    {
+      "groups": [
+        "core",
+        "vector",
+        "all"
+      ],
+      "licence": "GPL/LGPL",
+      "origin": "repo",
+      "package": "inkscape",
+      "purpose": "Primary vector source: clean SVG mascot parts, CLI export",
+      "tool": "Inkscape",
+      "verified": true
+    },
+    {
+      "groups": [
+        "core",
+        "raster",
+        "all"
+      ],
+      "licence": "GPL3",
+      "origin": "repo",
+      "package": "krita",
+      "purpose": "Raster painting, frame-by-frame animation, key poses",
+      "tool": "Krita",
+      "verified": true
+    },
+    {
+      "groups": [
+        "core",
+        "runtime",
+        "all"
+      ],
+      "licence": "GPL-3.0-only/LGPL-3.0-only",
+      "origin": "repo",
+      "package": "qt6-lottie",
+      "purpose": "QML Lottie playback (LottieAnimation, lottietoqml)",
+      "tool": "Qt Lottie",
+      "verified": true
+    },
+    {
+      "groups": [
+        "core",
+        "runtime",
+        "all"
+      ],
+      "licence": "LGPL-3.0/GPL-3.0",
+      "origin": "repo",
+      "package": "qt6-declarative",
+      "purpose": "Qt Quick/QML runtime rig, states, shader effects",
+      "tool": "Qt Declarative",
+      "verified": true
+    },
+    {
+      "groups": [
+        "core",
+        "video",
+        "helpers",
+        "all"
+      ],
+      "licence": "GPL-3.0-only",
+      "origin": "repo",
+      "package": "ffmpeg",
+      "purpose": "Deterministic export: frames to WebM/MP4/GIF/APNG/WebP, audio mux",
+      "tool": "FFmpeg",
+      "verified": true
+    },
+    {
+      "groups": [
+        "core",
+        "vector",
+        "helpers",
+        "all"
+      ],
+      "licence": "LGPL-2.1-or-later",
+      "origin": "repo",
+      "package": "librsvg",
+      "purpose": "rsvg-convert: SVG to PNG at exact sizes in build scripts",
+      "tool": "librsvg",
+      "verified": true
+    },
+    {
+      "groups": [
+        "core",
+        "vector",
+        "helpers",
+        "all"
+      ],
+      "licence": "GPL-2.0-or-later",
+      "origin": "repo",
+      "package": "potrace",
+      "purpose": "Bitmap to SVG tracing for hand-drawn DJänk cleanup",
+      "tool": "potrace",
+      "verified": true
+    },
+    {
+      "groups": [
+        "core",
+        "video",
+        "helpers",
+        "all"
+      ],
+      "licence": "AGPL-3.0-or-later",
+      "origin": "repo",
+      "package": "gifski",
+      "purpose": "High-quality GIF export from frames",
+      "tool": "gifski",
+      "verified": true
+    },
+    {
+      "groups": [
+        "core",
+        "helpers",
+        "all"
+      ],
+      "licence": "BSD-3-Clause",
+      "origin": "repo",
+      "package": "libwebp",
+      "purpose": "Animated WebP export (cwebp/img2webp) for web loops",
+      "tool": "libwebp",
+      "verified": true
+    },
+    {
+      "groups": [
+        "core",
+        "raster",
+        "helpers",
+        "all"
+      ],
+      "licence": "ImageMagick",
+      "origin": "repo",
+      "package": "imagemagick",
+      "purpose": "Scripted asset prep: atlas montage, trim, resize, convert",
+      "tool": "ImageMagick",
+      "verified": true
+    },
+    {
+      "groups": [
+        "3d",
+        "all"
+      ],
+      "licence": "GPL-2.0-or-later",
+      "origin": "repo",
+      "package": "blender",
+      "purpose": "Grease Pencil 2D, cut-out rigging with bones/IK, compositing",
+      "tool": "Blender + Grease Pencil",
+      "verified": true
+    },
+    {
+      "groups": [
+        "vector",
+        "all"
+      ],
+      "licence": "GPL-2.0-or-later",
+      "origin": "repo",
+      "package": "synfigstudio",
+      "purpose": "Vector tweening and bones, cut-out animation",
+      "tool": "Synfig Studio",
+      "verified": true
+    },
+    {
+      "groups": [
+        "raster",
+        "all"
+      ],
+      "licence": "BSD-3-Clause",
+      "origin": "repo",
+      "package": "opentoonz",
+      "purpose": "Studio frame-by-frame and cut-out animation, effects",
+      "tool": "OpenToonz",
+      "verified": true
+    },
+    {
+      "groups": [
+        "raster",
+        "all"
+      ],
+      "licence": "GPL-2.0-only",
+      "origin": "repo",
+      "package": "pencil2d",
+      "purpose": "Simple hand-drawn frame-by-frame, onion skin, animatics",
+      "tool": "Pencil2D",
+      "verified": true
+    },
+    {
+      "groups": [
+        "video",
+        "all"
+      ],
+      "licence": "GPL-2.0-or-later",
+      "origin": "repo",
+      "package": "kdenlive",
+      "purpose": "Video editing for promo/Booth videos, Glaxnimate via MLT",
+      "tool": "Kdenlive",
+      "verified": true
+    },
+    {
+      "groups": [
+        "3d",
+        "runtime",
+        "all"
+      ],
+      "licence": "MIT",
+      "origin": "repo",
+      "package": "godot",
+      "purpose": "Cut-out rig sandbox (Skeleton2D/Bone2D); export assets out",
+      "tool": "Godot",
+      "verified": true
+    },
+    {
+      "groups": [
+        "runtime",
+        "all"
+      ],
+      "licence": "MIT/LGPL-2.1-or-later",
+      "origin": "repo",
+      "package": "pipewire",
+      "purpose": "Audio capture for audio-reactive animation",
+      "tool": "PipeWire",
+      "verified": true
+    },
+    {
+      "groups": [
+        "runtime",
+        "all"
+      ],
+      "licence": "MIT/LGPL-2.1-or-later",
+      "origin": "repo",
+      "package": "libpipewire",
+      "purpose": "PipeWire client library for Booth/helper C++",
+      "tool": "libpipewire",
+      "verified": true
+    },
+    {
+      "groups": [
+        "video",
+        "all"
+      ],
+      "licence": "GPL-2.0-only",
+      "origin": "repo",
+      "package": "obs-studio",
+      "purpose": "Record Booth/KWin demos, PipeWire screen capture",
+      "tool": "OBS Studio",
+      "verified": true
+    },
+    {
+      "groups": [
+        "raster",
+        "all"
+      ],
+      "licence": "GPL-3.0-or-later",
+      "origin": "repo",
+      "package": "gimp",
+      "purpose": "Raster cleanup and sprite touch-up, batch/plugin niches",
+      "tool": "GIMP",
+      "verified": true
+    },
+    {
+      "groups": [
+        "raster",
+        "all"
+      ],
+      "licence": "BSD-3-Clause",
+      "origin": "aur",
+      "package": "tahoma2d",
+      "purpose": "2D and stop-motion animation (OpenToonz fork)",
+      "tool": "Tahoma2D",
+      "verified": true
+    },
+    {
+      "groups": [
+        "raster",
+        "all"
+      ],
+      "licence": "MIT",
+      "origin": "aur",
+      "package": "pixelorama-bin",
+      "purpose": "Free 2D sprite editor for pixel-art work",
+      "tool": "Pixelorama",
+      "verified": true
+    },
+    {
+      "groups": [
+        "runtime",
+        "all"
+      ],
+      "licence": "MIT",
+      "origin": "aur",
+      "package": "thorvg",
+      "purpose": "SVG+Lottie vector engine, fallback Lottie renderer",
+      "tool": "ThorVG",
+      "verified": true
+    },
+    {
+      "groups": [
+        "helpers",
+        "all"
+      ],
+      "licence": "Apache-2.0",
+      "origin": "aur",
+      "package": "gdx-texture-packer-gui",
+      "purpose": "Sprite atlas packing GUI/CLI (libGDX)",
+      "tool": "gdx-texture-packer-gui",
+      "verified": true
+    },
+    {
+      "groups": [
+        "video",
+        "helpers",
+        "all"
+      ],
+      "licence": "GPL-2.0-or-later",
+      "origin": "aur",
+      "package": "obs-pipewire-audio-capture",
+      "purpose": "PipeWire audio sources in OBS for Booth/demo capture (AUR-only best fit)",
+      "tool": "OBS PipeWire audio capture",
+      "verified": true
+    },
+    {
+      "groups": [
+        "runtime",
+        "all"
+      ],
+      "licence": "custom (AUR field)",
+      "origin": "aur",
+      "package": "rlottie",
+      "purpose": "Fallback Lottie renderer; Qt Lottie/ThorVG preferred",
+      "tool": "rlottie",
+      "verified": true
+    },
+    {
+      "groups": [
+        "raster",
+        "all"
+      ],
+      "licence": "GPL-2.0-only",
+      "origin": "aur",
+      "package": "libresprite-git",
+      "purpose": "Pixel sprite animation (GPL Aseprite fork); only verified variant",
+      "tool": "LibreSprite",
+      "verified": true
+    },
+    {
+      "groups": [
+        "helpers",
+        "all"
+      ],
+      "licence": "LGPL",
+      "origin": "aur",
+      "package": "apngasm",
+      "purpose": "APNG assembly; FFmpeg usually enough",
+      "tool": "apngasm",
+      "verified": true
+    },
+    {
+      "groups": [
+        "video",
+        "helpers",
+        "all"
+      ],
+      "licence": "GPL-3.0-only",
+      "origin": "repo",
+      "package": "gpu-screen-recorder",
+      "purpose": "Low-overhead screen recording for demos (repo Extra)",
+      "tool": "GPU Screen Recorder",
+      "verified": true
+    },
+    {
+      "groups": [
+        "helpers",
+        "runtime",
+        "all"
+      ],
+      "licence": "not captured",
+      "origin": "aur",
+      "package": "python-glaxnimate",
+      "purpose": "Python bindings for Glaxnimate; scripted Lottie generation",
+      "tool": "python-glaxnimate",
+      "verified": true
+    },
+    {
+      "groups": [
+        "helpers",
+        "runtime",
+        "all"
+      ],
+      "licence": "MIT",
+      "origin": "repo",
+      "package": "cava",
+      "purpose": "Audio visualizer reference for audio-reactive mascot work",
+      "tool": "cava",
+      "verified": true
+    }
+  ]
+}

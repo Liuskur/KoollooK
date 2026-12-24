@@ -1,0 +1,80 @@
+{
+  "id": "peek",
+  "version": 1,
+  "durationMs": 2400,
+  "edgePreference": "bottom",
+  "loop": true,
+  "tracks": [
+    {
+      "target": "mascot",
+      "keyframes": [
+        {
+          "t": 0,
+          "pose": "peek",
+          "anchor": "screen-edge",
+          "dx": 0,
+          "dy": 70,
+          "scale": 1,
+          "opacity": 0,
+          "rotation": 0,
+          "easing": "ease-out"
+        },
+        {
+          "t": 0.2,
+          "pose": "peek",
+          "anchor": "screen-edge",
+          "dx": 0,
+          "dy": 16,
+          "scale": 1,
+          "opacity": 1,
+          "rotation": 0,
+          "easing": "ease-in-out"
+        },
+        {
+          "t": 0.45,
+          "pose": "peek",
+          "anchor": "screen-edge",
+          "dx": 36,
+          "dy": 16,
+          "scale": 1,
+          "opacity": 1,
+          "rotation": 3,
+          "easing": "ease-in-out"
+        },
+        {
+          "t": 0.7,
+          "pose": "peek",
+          "anchor": "screen-edge",
+          "dx": -24,
+          "dy": 16,
+          "scale": 1,
+          "opacity": 1,
+          "rotation": -3,
+          "easing": "ease-in-out"
+        },
+        {
+          "t": 0.88,
+          "pose": "peek",
+          "anchor": "screen-edge",
+          "dx": 0,
+          "dy": 16,
+          "scale": 1,
+          "opacity": 1,
+          "rotation": 0,
+          "easing": "ease-in"
+        },
+        {
+          "t": 1,
+          "pose": "peek",
+          "anchor": "screen-edge",
+          "dx": 0,
+          "dy": 70,
+          "scale": 1,
+          "opacity": 0,
+          "rotation": 0,
+          "easing": "linear"
+        }
+      ]
+    }
+  ]
+}

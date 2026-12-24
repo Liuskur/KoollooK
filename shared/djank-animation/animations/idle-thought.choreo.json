@@ -1,0 +1,69 @@
+{
+  "id": "idle-thought",
+  "version": 1,
+  "durationMs": 3600,
+  "edgePreference": "auto",
+  "loop": true,
+  "tracks": [
+    {
+      "target": "mascot",
+      "keyframes": [
+        {
+          "t": 0,
+          "pose": "think",
+          "anchor": "helper-corner",
+          "dx": 0,
+          "dy": 0,
+          "scale": 1.0,
+          "opacity": 1,
+          "rotation": 0,
+          "easing": "ease-in-out"
+        },
+        {
+          "t": 0.25,
+          "pose": "think",
+          "anchor": "helper-corner",
+          "dx": 0,
+          "dy": -6,
+          "scale": 1.02,
+          "opacity": 1,
+          "rotation": -2,
+          "easing": "ease-in-out"
+        },
+        {
+          "t": 0.5,
+          "pose": "idle",
+          "anchor": "helper-corner",
+          "dx": 0,
+          "dy": 0,
+          "scale": 1.0,
+          "opacity": 1,
+          "rotation": 0,
+          "easing": "ease-in-out"
+        },
+        {
+          "t": 0.75,
+          "pose": "think",
+          "anchor": "helper-corner",
+          "dx": 0,
+          "dy": -6,
+          "scale": 1.02,
+          "opacity": 1,
+          "rotation": 2,
+          "easing": "ease-in-out"
+        },
+        {
+          "t": 1,
+          "pose": "think",
+          "anchor": "helper-corner",
+          "dx": 0,
+          "dy": 0,
+          "scale": 1.0,
+          "opacity": 1,
+          "rotation": 0,
+          "easing": "linear"
+        }
+      ]
+    }
+  ]
+}

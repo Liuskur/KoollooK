@@ -1,0 +1,139 @@
+# Estonian translation for com.koollook.djankassistant.
+# Copyright (c) 2026 Rait Liiv
+# This file is distributed under the same licence as the
+# com.koollook.djankassistant package (MIT).
+msgid ""
+msgstr ""
+"Project-Id-Version: com.koollook.djankassistant 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24\n"
+"PO-Revision-Date: 2026-12-24\n"
+"Last-Translator: Rait Liiv\n"
+"Language-Team: Estonian\n"
+"Language: et\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "%1 min"
+msgstr "%1 min"
+
+msgid "Appearance:"
+msgstr "Välimus:"
+
+msgid "Automatic (standard locations)"
+msgstr "Automaatne (tavalised asukohad)"
+
+msgid "Bottom left"
+msgstr "All vasakul"
+
+msgid "Bottom right"
+msgstr "All paremal"
+
+msgid "Click to talk to DJänk"
+msgstr "Klõpsa, et DJänkiga rääkida"
+
+msgid "DJänk Assistant"
+msgstr "DJänki assistent"
+
+msgid "DJänk is disabled"
+msgstr "DJänk on välja lülitatud"
+
+msgid "DJänk is snoozing"
+msgstr "DJänk tukub"
+
+msgid "DJänk is snoozing. Thoughts and popups are paused; unread messages still wait here."
+msgstr "DJänk tukub. Mõtted ja hüpikaknad on pausil; lugemata sõnumid ootavad siin ikkagi."
+
+msgid "DJänk:"
+msgstr "DJänk:"
+
+msgid "Deliver helper notifications in the speech bubble"
+msgstr "Toimeta abilise teavitused kõnemulli"
+
+msgid "Delivery:"
+msgstr "Toimetamine:"
+
+msgid "Dismiss"
+msgstr "Eemalda"
+
+msgid "Dismiss DJänk"
+msgstr "Peida DJänk"
+
+msgid "Dismiss all"
+msgstr "Eemalda kõik"
+
+msgid "Enable DJänk"
+msgstr "Lülita DJänk sisse"
+
+msgid "Enabled"
+msgstr "Sisse lülitatud"
+
+msgid "General"
+msgstr "Üldine"
+
+msgid "Helper program:"
+msgstr "Abiprogramm:"
+
+msgid "New thought"
+msgstr "Uus mõte"
+
+msgid "New thought every:"
+msgstr "Uus mõte iga:"
+
+msgid "No unread messages."
+msgstr "Lugemata sõnumeid pole."
+
+msgid "Notification delivery is off. DJänk only shows Booth events and thoughts. Turn delivery on in Configure if you want helper notifications here."
+msgstr "Teavituste toimetamine on välja lülitatud. DJänk näitab ainult Boothi sündmusi ja mõtteid. Lülita toimetamine seadetes sisse, kui soovid abilise teavitusi siia."
+
+msgid "Notification delivery is opt-in and off by default. DJänk never replaces or mirrors the system notification daemon; when delivery is on, it only displays entries the separate djank-assistant helper wrote to its local inbox file. Without the helper, DJänk still shows thoughts and Booth events that arrive the same way."
+msgstr "Teavituste toimetamine on valikuline ja vaikimisi välja lülitatud. DJänk ei asenda ega peegelda kunagi süsteemi teavitusdeemonit; kui toimetamine on sisse lülitatud, näitab ta ainult kirjeid, mille eraldi djank-assistant abiline kirjutas oma kohalikku postkastifaili. Ilma abiliseta näitab DJänk ikkagi mõtteid ja samal viisil saabuvaid Boothi sündmusi."
+
+msgid "Open"
+msgstr "Ava"
+
+msgid "Preferred corner:"
+msgstr "Eelistatud nurk:"
+
+msgid "Reduced motion (no idle bobbing)"
+msgstr "Vähendatud liikumine (ilma õõtsumiseta)"
+
+msgid "Show DJ Booth events"
+msgstr "Näita DJ Boothi sündmusi"
+
+msgid "Show rotating thoughts"
+msgstr "Näita vaheldusvaid mõtteid"
+
+msgid "Snooze DJänk"
+msgstr "Lükka DJänk edasi"
+
+msgid "Snooze for:"
+msgstr "Tuku kestus:"
+
+msgid "Summon DJänk"
+msgstr "Kutsu DJänk"
+
+msgid "Sunglasses"
+msgstr "Päikeseprillid"
+
+msgid "The helper path is only used to dismiss entries permanently. Leave it empty unless djank-assistant is installed somewhere unusual."
+msgstr "Abilise teed kasutatakse ainult kirjete püsivaks eemaldamiseks. Jäta see tühjaks, välja arvatud juhul, kui djank-assistant on paigaldatud ebatavalisse kohta."
+
+msgid "Thoughts:"
+msgstr "Mõtted:"
+
+msgid "Top left"
+msgstr "Üleval vasakul"
+
+msgid "Top right"
+msgstr "Üleval paremal"
+
+msgid "Unread messages: %1"
+msgstr "Lugemata sõnumeid: %1"
+
+msgid "Wake DJänk"
+msgstr "Ärata DJänk"
+
+msgid "via %1"
+msgstr "kaudu %1"
