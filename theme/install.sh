@@ -132,30 +132,33 @@ if [[ "$APPLY_LAYOUT" == 1 ]] && command -v lookandfeeltool >/dev/null; then
 fi
 
 DECO="$ROOT/theme/window-decoration/kdecoration-kde2"
-if command -v cmake >/dev/null && [[ -f "$DECO/CMakeLists.txt" ]]; then
-  # Build recovery: always configure in a fresh build directory
-  # (never reuse a half-configured one), and retry once from
-  # scratch if configure/build/install fails, so a failed run
-  # cannot poison the next one. Build dirs are removed either way.
-  kde2_ok=0
-  for attempt in 1 2; do
-    KDE2_BUILD="$(mktemp -d)"
-    if cmake -B "$KDE2_BUILD" -S "$DECO" \
-        -DCMAKE_INSTALL_PREFIX="${HOME}/.local" \
-        -DCMAKE_BUILD_TYPE=Release >/tmp/koollook-kde2-cmake.log 2>&1 \
-      && cmake --build "$KDE2_BUILD" -j"$(nproc)" >/tmp/koollook-kde2-build.log 2>&1 \
-      && cmake --install "$KDE2_BUILD" >/tmp/koollook-kde2-install.log 2>&1; then
-      kde2_ok=1
-    fi
-    rm -rf -- "$KDE2_BUILD"
-    [[ "$kde2_ok" -eq 1 ]] && break
-    echo "KDE 2 decoration build attempt $attempt failed; retrying from a clean build directory" >&2
+# KDE 2 decoration is optional and was fine as a quiet best-effort
+# build (Rait, 2026-12-24: revert the retry/failure reporting added
+# in the second review batch). Only attempt it when its build deps
+# (ECM + KDecoration3 cmake configs) are actually installed;
+# otherwise skip cleanly with one line, no failed attempts.
+kde2_deps=0
+for cfg in /usr/share/ECM/cmake/ECMConfig.cmake /usr/lib/cmake/ECM/ECMConfig.cmake /usr/lib64/cmake/ECM/ECMConfig.cmake; do
+  [[ -f "$cfg" ]] && kde2_deps=1
+done
+if [[ "$kde2_deps" == 1 ]]; then
+  kde2_deps=0
+  for cfg in /usr/lib/cmake/KDecoration3/KDecoration3Config.cmake /usr/lib64/cmake/KDecoration3/KDecoration3Config.cmake /usr/share/cmake/KDecoration3/KDecoration3Config.cmake; do
+    [[ -f "$cfg" ]] && kde2_deps=1
   done
-  if [[ "$kde2_ok" -eq 1 ]]; then
-    echo "Koollook KDE 2 decoration installed to ~/.local"
-  else
-    echo "KDE 2 decoration build skipped (see /tmp/koollook-kde2-*.log)"
-  fi
+fi
+if command -v cmake >/dev/null && [[ -f "$DECO/CMakeLists.txt" && "$kde2_deps" == 1 ]]; then
+  KDE2_BUILD="$(mktemp -d)"
+  cmake -B "$KDE2_BUILD" -S "$DECO" \
+    -DCMAKE_INSTALL_PREFIX="${HOME}/.local" \
+    -DCMAKE_BUILD_TYPE=Release >/tmp/koollook-kde2-cmake.log 2>&1 \
+    && cmake --build "$KDE2_BUILD" -j"$(nproc)" >/tmp/koollook-kde2-build.log 2>&1 \
+    && cmake --install "$KDE2_BUILD" >/tmp/koollook-kde2-install.log 2>&1 \
+    && echo "Koollook KDE 2 decoration installed to ~/.local" \
+    || echo "KDE 2 decoration build skipped (see /tmp/koollook-kde2-*.log)"
+  rm -rf -- "$KDE2_BUILD"
+elif [[ -f "$DECO/CMakeLists.txt" ]]; then
+  echo "KDE 2 decoration skipped (build deps ECM/KDecoration3 not installed)"
 fi
 
 echo "KoollooK theme installed and applied (dark; griffin-teal accent #00d3b8)."

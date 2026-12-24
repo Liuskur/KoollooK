@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- KDE 2 decoration install reverted to quiet best-effort (2026-12-24, Rait): retry/failure reporting from the second review batch removed; build only attempted when ECM + KDecoration3 cmake configs are installed, otherwise one clean skip line. Dotted main decoration + Aurorae pkexec unchanged
+
 - Built-in accent is griffin-teal (2026-12-24, Rait): dark KoollooK accent #e7bf7e elephant-bone -> #00d3b8 griffin-teal everywhere it is the built-in accent — palette.json (`griffinTeal` token, dark accent/selection/complementary/WM-active, light complementary foreground), Koollook/KoollookLight color schemes, dark look-and-feel defaults, installer-applied AccentColor; light keeps dark-teal #00a0a8 accent for contrast on light surfaces; palette contrast checker + contract tests
 
 - DJänk animation minimize/maximize fix (2026-12-24, Queen): effect Translation FPx2 now {value1,value2} (array [x,y] silently invalid, minimize drag never moved), minimize/restore via effect-context windowMinimized/windowUnminimized signals (minimizedChanged alone never fired), geometry change (maximize/unmaximize) instantly cancels DJänk transform + resets translation/opacity so maximize always wins, animate failure ungrabs for stock fallback, dual-signal dedupe; contract tests
