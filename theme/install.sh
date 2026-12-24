@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Install KoollooK theme (Porgand's native theme suite; also standalone):
 # color schemes, Plasma style, window decorations, look-and-feel, KWin effects.
-# Flags: KOOLLOOK_APPLY=0 files only; KOOLLOOK_SYSTEM_AURORAE=1 also overwrite
-# system Aurorae engine QML (all themes affected); APPLY_LAYOUT=1 apply LNF layout.
-# System pieces (SDDM + Plymouth) install via one batched pkexec prompt;
+# Flags: KOOLLOOK_APPLY=0 files only; APPLY_LAYOUT=1 apply LNF layout.
+# System pieces (SDDM + Plymouth + Aurorae engine + Aurorae engine QML for dotted stipple
+# on main Koollook and KoollookDotted) install via one batched pkexec prompt;
 # opt out with --no-system or KOOLLOOK_SYSTEM=0. Dismissing the prompt
 # skips them gracefully; the user-local install still succeeds.
 set -euo pipefail
@@ -11,7 +11,6 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 HOME_SHARE="${XDG_DATA_HOME:-$HOME/.local/share}"
 APPLY_LAYOUT="${APPLY_LAYOUT:-0}"
 APPLY="${KOOLLOOK_APPLY:-1}"
-SYSTEM_AURORAE="${KOOLLOOK_SYSTEM_AURORAE:-0}"
 SYSTEM="${KOOLLOOK_SYSTEM:-1}"
 for arg in "$@"; do
   case "$arg" in
@@ -44,21 +43,6 @@ rm -rf "$HOME_SHARE/aurorae/themes/KoollookDotted"
 cp -a "$ROOT/theme/window-decoration/KoollookDotted" "$HOME_SHARE/aurorae/themes/KoollookDotted"
 mkdir -p "$HOME_SHARE/kwin/aurorae"
 cp -a "$ROOT/theme/kwin-aurorae/"*.qml "$HOME_SHARE/kwin/aurorae/"
-SYS_AURORAE="/usr/share/kwin/aurorae"
-if [[ "$SYSTEM_AURORAE" == 1 ]]; then
-  echo "WARNING: overwriting system Aurorae engine QML in $SYS_AURORAE (affects ALL Aurorae themes; backups: *.bak-koollook, restore by copying them back)"
-  for f in aurorae.qml AuroraeButtonGroup.qml AppMenuButton.qml; do
-    if [[ -f "$SYS_AURORAE/$f" && ! -f "$SYS_AURORAE/$f.bak-koollook" ]]; then
-      cp -a "$SYS_AURORAE/$f" "$SYS_AURORAE/$f.bak-koollook"
-    fi
-    cp -a "$ROOT/theme/kwin-aurorae/$f" "$SYS_AURORAE/$f"
-  done
-  echo "System Aurorae engine QML replaced."
-else
-  echo "Note: dotted stipple in Aurorae themes needs the KoollooK Aurorae engine QML;"
-  echo "      re-run with KOOLLOOK_SYSTEM_AURORAE=1 (sudo) to install it system-wide."
-  echo "      The QML dotted decoration (org.koollook.dotted) works without it."
-fi
 mkdir -p "$HOME_SHARE/kwin/decorations"
 rm -rf "$HOME_SHARE/kwin/decorations/org.koollook.dotted"
 cp -a "$ROOT/theme/window-decoration/org.koollook.dotted" "$HOME_SHARE/kwin/decorations/org.koollook.dotted"
@@ -178,7 +162,7 @@ echo "KoollooK theme installed and applied (dark; elephant-bone accent #e7bf7e).
 echo "Window decorations: Koollook (default), Koollook Dotted (Aurorae + QML), KDE 2 (if built)."
 echo "Global themes: Koollook (dark) and Koollook Light. Colors: Dark, Light, Aqua, Eesti, Liwi."
 echo "Griffin is the Porgand default icon (launcher: start-here-kde)."
-# System pieces: SDDM + Plymouth, one batched pkexec elevation.
+# System pieces: SDDM + Plymouth + Aurorae engine, one batched pkexec elevation.
 if [[ "$SYSTEM" == 1 ]]; then
   # install-system.sh exit codes: 0 full, 3 partial (themes installed,
   # initramfs rebuild still needed), 1 hard failure. pkexec itself
@@ -187,8 +171,8 @@ if [[ "$SYSTEM" == 1 ]]; then
   # and never call a partial install "skipped".
   report_system_result() { # report_system_result <rc> <via>
     case "$1" in
-      0) echo "SDDM + Plymouth KoollooK themes installed system-wide." ;;
-      3) echo "System pieces partially installed: SDDM + Plymouth themes" >&2
+      0) echo "SDDM + Plymouth + Aurorae engine KoollooK themes installed system-wide." ;;
+      3) echo "System pieces partially installed: SDDM + Plymouth + Aurorae engine themes" >&2
          echo "are in place; rebuild initramfs manually (see above) for" >&2
          echo "the boot splash to change. User install unaffected." >&2 ;;
       126) echo "System pieces skipped (admin prompt dismissed). Re-run theme/install.sh to retry, or --no-system to silence." ;;
@@ -207,8 +191,8 @@ if [[ "$SYSTEM" == 1 ]]; then
     SHELL=/bin/bash pkexec bash "$ROOT/scripts/install-system.sh" "$ROOT" || sys_rc=$?
     report_system_result "$sys_rc" "pkexec"
   else
-    echo "pkexec not found; skipping SDDM/Plymouth system install (install polkit, or KOOLLOOK_SYSTEM=0)."
+    echo "pkexec not found; skipping SDDM/Plymouth/Aurorae system install (install polkit, or KOOLLOOK_SYSTEM=0)."
   fi
 else
-  echo "System pieces skipped (--no-system / KOOLLOOK_SYSTEM=0): SDDM + Plymouth not installed."
+  echo "System pieces skipped (--no-system / KOOLLOOK_SYSTEM=0): SDDM + Plymouth + Aurorae engine not installed."
 fi

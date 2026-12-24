@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Rait Liiv
-# System-wide KoollooK pieces: SDDM theme + Plymouth theme.
+# System-wide KoollooK pieces: SDDM + Plymouth themes + Aurorae engine QML.
 # Run as root only, via the installer's single batched pkexec prompt:
 #   pkexec bash scripts/install-system.sh <repo-root>
 # Idempotent; backs up sddm.conf / plymouthd.conf before first change
@@ -18,7 +18,7 @@ if [[ "$(id -u)" -ne 0 ]]; then
   echo "install-system.sh must run as root (via pkexec from theme/install.sh)" >&2
   exit 1
 fi
-[[ -d "$ROOT/theme/sddm/Koollook" && -d "$ROOT/theme/plymouth/koollook" ]] || {
+[[ -d "$ROOT/theme/sddm/Koollook" && -d "$ROOT/theme/plymouth/koollook" && -f "$ROOT/theme/kwin-aurorae/aurorae.qml" ]] || {
   echo "KoollooK theme sources not found under $ROOT/theme" >&2; exit 1; }
 
 STAMP="$(date +%Y%m%d%H%M%S)"
@@ -51,6 +51,21 @@ else:
 p.write_text(text)
 print("sddm.conf: [Theme] Current=Koollook")
 PY
+
+# --- Aurorae engine QML (dotted stipple on Koollook + KoollookDotted) ---
+# System-wide: affects all Aurorae themes. Originals backed up once as
+# *.bak-koollook (never overwritten, so restore stays the stock file).
+SYS_AURORAE="${KOOLLOOK_SYS_AURORAE:-/usr/share/kwin/aurorae}"
+echo "Installing KoollooK Aurorae engine QML -> $SYS_AURORAE"
+mkdir -p "$SYS_AURORAE"
+for f in aurorae.qml AuroraeButtonGroup.qml AppMenuButton.qml; do
+  if [[ -f "$SYS_AURORAE/$f" && ! -f "$SYS_AURORAE/$f.bak-koollook" ]]; then
+    cp -a "$SYS_AURORAE/$f" "$SYS_AURORAE/$f.bak-koollook"
+    echo "backup: $SYS_AURORAE/$f.bak-koollook"
+  fi
+  cp -a "$ROOT/theme/kwin-aurorae/$f" "$SYS_AURORAE/$f"
+done
+echo "Aurorae engine QML installed (dotted stipple: Koollook + KoollookDotted)."
 
 # --- Plymouth ---
 echo "Installing Plymouth theme koollook -> /usr/share/plymouth/themes/koollook"

@@ -50,11 +50,12 @@ Or download `koollook-theme-<version>.tar.zst`, extract, and run
 
 Notes:
 
-- The Aurorae dotted stipple needs the KoollooK Aurorae engine QML
-  installed system-wide (affects all Aurorae themes). That is opt-in:
-  `sudo KOOLLOOK_SYSTEM_AURORAE=1 bash theme/install.sh` (backups are
-  kept as `*.bak-koollook`). The QML dotted decoration
-  (`org.koollook.dotted`) needs no system change.
+- Dotted stipple is on the main `Koollook` decoration as well as
+  `KoollookDotted`; both need the KoollooK Aurorae engine QML
+  installed system-wide (affects all Aurorae themes). The installer
+  does it in the same batched pkexec prompt as SDDM/Plymouth
+  (`--no-system` opts out; originals backed up as `*.bak-koollook`).
+  The QML dotted decoration (`org.koollook.dotted`) needs no system change.
 - SDDM and Plymouth are system pieces, not installed user-locally;
   `install.sh` prints the exact manual commands.
 - Dependencies (not bundled): Breeze widget style + icon theme,

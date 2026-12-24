@@ -2,32 +2,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="66" height="88" viewBox="0 0 66 88">
   <defs>
     <style type="text/css" id="current-color-scheme">
-      .ColorScheme-Text { color:#ffffff; }
-      .ColorScheme-Background { color:#191919; }
+      .ColorScheme-Text { color:#e7bf7e; }
+      .ColorScheme-Background { color:#1d1d27; }
       .ColorScheme-Highlight { color:#e7bf7e; }
+      .ColorScheme-TooltipBackground { color:#353945; }
     </style>
   </defs>
   <rect id="decoration-center" class="ColorScheme-Background" fill="currentColor" x="8" y="22" width="50" height="50"/>
   <g id="decoration-top">
     <rect class="ColorScheme-Background" fill="currentColor" x="8" y="0" width="50" height="22"/>
-    <rect fill="#ffffff" opacity="0.14" x="8" y="0" width="50" height="1"/>
+    <rect fill="#ffffff" opacity="0.18" x="8" y="0" width="50" height="1"/>
     <rect fill="#000000" opacity="0.40" x="8" y="21" width="50" height="1"/>
   </g>
   <g id="decoration-topleft">
     <rect class="ColorScheme-Background" fill="currentColor" x="0" y="0" width="8" height="22"/>
-    <rect fill="#ffffff" opacity="0.14" x="0" y="0" width="8" height="1"/>
-    <rect fill="#ffffff" opacity="0.12" x="0" y="0" width="1" height="22"/>
+    <rect fill="#ffffff" opacity="0.18" x="0" y="0" width="8" height="1"/>
+    <rect fill="#ffffff" opacity="0.16" x="0" y="0" width="1" height="22"/>
     <rect fill="#000000" opacity="0.40" x="0" y="21" width="8" height="1"/>
   </g>
   <g id="decoration-topright">
     <rect class="ColorScheme-Background" fill="currentColor" x="58" y="0" width="8" height="22"/>
-    <rect fill="#ffffff" opacity="0.14" x="58" y="0" width="8" height="1"/>
-    <rect fill="#000000" opacity="0.35" x="65" y="0" width="1" height="22"/>
+    <rect fill="#ffffff" opacity="0.18" x="58" y="0" width="8" height="1"/>
+    <rect fill="#000000" opacity="0.40" x="65" y="0" width="1" height="22"/>
     <rect fill="#000000" opacity="0.40" x="58" y="21" width="8" height="1"/>
   </g>
   <g id="decoration-left">
     <rect class="ColorScheme-Background" fill="currentColor" x="0" y="22" width="8" height="50"/>
-    <rect fill="#ffffff" opacity="0.12" x="0" y="22" width="1" height="50"/>
+    <rect fill="#ffffff" opacity="0.16" x="0" y="22" width="1" height="50"/>
   </g>
   <g id="decoration-right">
     <rect class="ColorScheme-Background" fill="currentColor" x="58" y="22" width="8" height="50"/>
@@ -39,12 +40,12 @@
   </g>
   <g id="decoration-bottomleft">
     <rect class="ColorScheme-Background" fill="currentColor" x="0" y="72" width="8" height="16"/>
-    <rect fill="#ffffff" opacity="0.12" x="0" y="72" width="1" height="16"/>
+    <rect fill="#ffffff" opacity="0.16" x="0" y="72" width="1" height="16"/>
     <rect fill="#000000" opacity="0.40" x="0" y="87" width="8" height="1"/>
   </g>
   <g id="decoration-bottomright">
     <rect class="ColorScheme-Background" fill="currentColor" x="58" y="72" width="8" height="16"/>
-    <rect fill="#000000" opacity="0.35" x="65" y="72" width="1" height="16"/>
+    <rect fill="#000000" opacity="0.40" x="65" y="72" width="1" height="16"/>
     <rect fill="#000000" opacity="0.40" x="58" y="87" width="8" height="1"/>
   </g>
 </svg>

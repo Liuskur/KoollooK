@@ -72,7 +72,7 @@ Decoration {
     readonly property color dottedInk: tooltipColors.Kirigami.Theme.focusColor
     readonly property real barTop: decoration.client.maximized ? auroraeTheme.titleEdgeTopMaximized : (auroraeTheme.titleEdgeTop + root.padding.top)
     readonly property real barH: Math.max(auroraeTheme.titleHeight, auroraeTheme.buttonHeight * auroraeTheme.buttonSizeFactor)
-    readonly property bool dottedBar: String(auroraeTheme.decorationPath || "").indexOf("KoollookDotted") >= 0
+    readonly property bool dottedBar: /(^|\/)(Koollook|KoollookDotted)(\/|$)/.test(String(auroraeTheme.decorationPath || ""))
     component Stipple: Canvas {
         onPaint: {
             var ctx = getContext("2d")

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Dotted stipple on main window decoration (2026-12-24, Rait): Aurorae engine dottedBar now matches Koollook as well as KoollookDotted, main decoration.svg adopts dotted variant colors; Aurorae engine QML installed system-wide via same batched pkexec install-system.sh as SDDM/Plymouth (backups *.bak-koollook, --no-system opts out, no raw sudo/KOOLLOOK_SYSTEM_AURORAE note removed); decoration release packages ship engine QML; contract tests
+
 - System install initramfs fix (2026-12-24, Queen): scripts/install-system.sh detects initramfs tool properly (dracut when present/configured or mkinitcpio has no presets, mkinitcpio only with /etc/mkinitcpio.d presets, else update-initramfs; CachyOS dracut/Limine), Plymouth theme install no longer dies on `mkinitcpio -P` "No presets found"; rebuild unavailable/failed = partial success exit 3 with manual rebuild commands, installer distinguishes partial vs pkexec dismissed (126) vs hard failure; contract tests incl. tool-detection simulation
 
 - Griffin plain splash + system install (2026-12-24, Rait): dark splash uses theme/splash/griffin-splash-plain.webp where splash is used, not as wallpaper (single source; installer copies into installed look-and-feel, packaging injects into look-and-feel unit; applied wallpaper stays GriffinNight); SDDM + Plymouth install system-wide from theme/install.sh via one batched pkexec prompt with notice, graceful skip on dismiss, --no-system/KOOLLOOK_SYSTEM=0 opt-out, sddm.conf/Plymouth backups, idempotent scripts/install-system.sh; contract tests

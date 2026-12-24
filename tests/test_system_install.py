@@ -134,5 +134,35 @@ class TestInitramfsDetection(unittest.TestCase):
         self.assertNotIn("pkexec dismissed/failed", sh)
 
 
+class TestDottedMainDecoration(unittest.TestCase):
+    def test_engine_dotted_bar_main_and_dotted(self):
+        qml = read("theme/kwin-aurorae/aurorae.qml")
+        self.assertIn("(Koollook|KoollookDotted)", qml)
+        self.assertNotIn('indexOf("KoollookDotted")', qml)
+
+    def test_main_decoration_svg_matches_dotted(self):
+        self.assertEqual(
+            read("theme/window-decoration/Koollook/decoration.svg"),
+            read("theme/window-decoration/KoollookDotted/decoration.svg"))
+
+    def test_aurorae_engine_via_pkexec_system_script(self):
+        sh = read("scripts/install-system.sh")
+        self.assertIn("/usr/share/kwin/aurorae", sh)
+        self.assertIn("theme/kwin-aurorae/$f", sh)
+        self.assertIn(".bak-koollook", sh)
+        t = read("theme/install.sh")
+        self.assertNotIn("KOOLLOOK_SYSTEM_AURORAE", t)
+        self.assertNotIn("sudo", t)
+        self.assertEqual(t.count("pkexec bash"), 1)
+        self.assertIn("Aurorae engine", t)
+        self.assertIn("--no-system", t)
+
+    def test_package_ships_engine_in_decoration_units(self):
+        sh = read("scripts/package.sh")
+        self.assertIn('"$base" == "Koollook"', sh)
+        self.assertIn("theme/kwin-aurorae/", sh)
+        self.assertIn("kwin-aurorae", sh)
+
+
 if __name__ == "__main__":
     unittest.main()

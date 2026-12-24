@@ -46,6 +46,13 @@ pack_unit() {
   cp -a "$ROOT/LICENSE" "$tmp/$base/LICENSE"
   # Dark splash art lives once in theme/splash/; inject into the
   # look-and-feel package so the store unit is self-contained.
+  # Aurorae decorations need the KoollooK engine QML for dotted
+  # stipple (main Koollook + KoollookDotted); ship it in the unit.
+  if [[ "$base" == "Koollook" || "$base" == "KoollookDotted" ]]; then
+    mkdir -p "$tmp/$base/kwin-aurorae"
+    cp -a "$ROOT/theme/kwin-aurorae/"*.qml "$ROOT/theme/kwin-aurorae/"*.qml.license \
+      "$tmp/$base/kwin-aurorae/"
+  fi
   if [[ "$base" == "org.koollook.desktop" ]]; then
     mkdir -p "$tmp/$base/contents/splash/images"
     cp -a "$ROOT/theme/splash/griffin-splash-plain.webp" \
