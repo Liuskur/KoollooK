@@ -312,3 +312,9 @@ msgstr "Maski fondi suurus:"
 
 msgid "Configure..."
 msgstr "Seadista..."
+
+msgid "Add or Manage Widgets…"
+msgstr "Lisa või halda vidinaid…"
+
+msgid "Show Panel Configuration"
+msgstr "Näita paneeli seadistust"

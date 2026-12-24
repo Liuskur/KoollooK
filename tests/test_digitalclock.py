@@ -123,7 +123,31 @@ class DigitalClockTest(unittest.TestCase):
                     'i18n("Configure...")'):
             self.assertIn(fmt, MAIN)
         meta = json.loads((CLOCK / "metadata.json").read_text())
-        self.assertEqual(meta["KPlugin"]["Version"], "1.1.24")
+        self.assertEqual(meta["KPlugin"]["Version"], "1.1.25")
+
+    def test_panel_context_menu_entries(self):
+        # Panel entries kept like stock clock, separated from our
+        # items, bound to containment internal actions (shell
+        # wording/locale/locked state), no private APIs.
+        self.assertIn('containment.internalAction("add widgets")', MAIN)
+        self.assertIn('containment.internalAction("configure")', MAIN)
+        self.assertIn("onAboutToShow: root.refreshPanelActions()", MAIN)
+        self.assertIn('i18n("Add or Manage Widgets\u2026")', MAIN)
+        self.assertIn('i18n("Show Panel Configuration")', MAIN)
+        self.assertIn("root.addWidgetsAction.trigger()", MAIN)
+        self.assertIn("root.panelConfigAction.trigger()", MAIN)
+        self.assertIn("visible: addWidgetsItem.visible "
+                      "|| panelConfigItem.visible", MAIN)
+        # Separator + panel items come after Configure (our menu).
+        self.assertLess(MAIN.index('i18n("Configure...")'),
+                        MAIN.index('i18n("Add or Manage Widgets'))
+        self.assertLess(MAIN.index('i18n("Add or Manage Widgets'),
+                        MAIN.index('i18n("Show Panel Configuration")'))
+        po = (CLOCK / "contents/locale/et/LC_MESSAGES/"
+              "plasma_applet_com.koollook.digitalclock.po").read_text(
+                  encoding="utf-8")
+        self.assertIn("Lisa v\u00f5i halda vidinaid", po)
+        self.assertIn("paneeli seadistust", po)
 
 
 if __name__ == "__main__":

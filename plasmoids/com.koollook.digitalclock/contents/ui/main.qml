@@ -105,6 +105,37 @@ PlasmoidItem {
     }
     Plasmoid.contextualActions: [maskAction]
 
+    // Panel entries of the shell context menu, kept in our menu
+    // below a separator like the stock clock: they are the
+    // containment's own internal actions. "add widgets" is
+    // libplasma's Add or Manage Widgets action; the containment
+    // "configure" action is relabelled Show/Hide Panel
+    // Configuration by PanelView. Binding text/icon/enabled/
+    // visible to the QActions keeps shell wording, locale and
+    // locked-widgets state; triggering them is the official route
+    // (no private APIs). Refreshed when the menu opens, in case
+    // the containment was not set yet at creation.
+    property var addWidgetsAction: null
+    property var panelConfigAction: null
+    function refreshPanelActions() {
+        try {
+            var containment = Plasmoid.containment
+            addWidgetsAction = containment
+                ? containment.internalAction("add widgets") : null
+            panelConfigAction = containment
+                ? containment.internalAction("configure") : null
+        } catch (e) {
+            addWidgetsAction = null
+            panelConfigAction = null
+        }
+    }
+    Component.onCompleted: refreshPanelActions()
+    function panelActionText(action, fallback) {
+        // Shell action text may carry a mnemonic marker.
+        return action && action.text
+            ? action.text.replace(/&(?=\w)/g, "") : fallback
+    }
+
     compactRepresentation: MouseArea {
         id: compact
         // Follow Plasma desktop theme panel colors, not app style.
@@ -196,6 +227,7 @@ PlasmoidItem {
 
         QQC2.Menu {
             id: contextMenu
+            onAboutToShow: root.refreshPanelActions()
             Kirigami.Theme.colorSet: Kirigami.Theme.View
             Kirigami.Theme.inherit: false
             palette.window: Kirigami.Theme.backgroundColor
@@ -275,6 +307,35 @@ PlasmoidItem {
                     try { plasmoid.action("configure").trigger() }
                     catch (e) {}
                 }
+            }
+            QQC2.MenuSeparator {
+                visible: addWidgetsItem.visible || panelConfigItem.visible
+            }
+            QQC2.MenuItem {
+                id: addWidgetsItem
+                text: root.panelActionText(root.addWidgetsAction,
+                    i18n("Add or Manage Widgets…"))
+                icon.name: root.addWidgetsAction
+                    && root.addWidgetsAction.icon.name
+                    ? root.addWidgetsAction.icon.name : "list-add"
+                visible: !!root.addWidgetsAction
+                    && root.addWidgetsAction.visible
+                enabled: !!root.addWidgetsAction
+                    && root.addWidgetsAction.enabled
+                onTriggered: root.addWidgetsAction.trigger()
+            }
+            QQC2.MenuItem {
+                id: panelConfigItem
+                text: root.panelActionText(root.panelConfigAction,
+                    i18n("Show Panel Configuration"))
+                icon.name: root.panelConfigAction
+                    && root.panelConfigAction.icon.name
+                    ? root.panelConfigAction.icon.name : "configure"
+                visible: !!root.panelConfigAction
+                    && root.panelConfigAction.visible
+                enabled: !!root.panelConfigAction
+                    && root.panelConfigAction.enabled
+                onTriggered: root.panelConfigAction.trigger()
             }
         }
         MaskLabel {

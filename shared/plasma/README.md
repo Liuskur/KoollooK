@@ -21,6 +21,16 @@ receiving plasmoid at `contents/ui/org/koollook/plasma/` by
   it; keep key toggles as contextual actions too for shell-menu
   reachability. Stock clock submenu is private `ClipboardMenu` —
   do not depend on it in official plugins.
+- Panel context-menu entries in an own menu: bind to the
+  containment's internal actions — `Plasmoid.containment
+  .internalAction("add widgets")` (Add or Manage Widgets) and
+  `.internalAction("configure")` (PanelView relabels it Show/Hide
+  Panel Configuration). Bind text/icon/enabled/visible to the
+  QAction for shell wording, locale and locked state, trigger it
+  on activation, separate from widget items with a menu separator,
+  refresh the action lookup when the menu opens. Intercepting
+  right-click for an own QQC2.Menu otherwise loses these shell
+  items (Queen-verified need, 2026-12-24).
 - With `import QtQuick.Controls as QQC2`, attached objects must be
   qualified: `QQC2.ToolTip.text`, never bare `ToolTip.text`.
 - Hover text follows locale: `Intl.DateTimeFormat(Qt.locale().name)`

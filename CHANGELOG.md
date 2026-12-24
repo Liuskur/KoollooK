@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Digital Clock 1.1.25: context menu keeps panel entries like stock clock — separator, then Add or Manage Widgets and Show Panel Configuration bound to containment internal actions ("add widgets" / "configure", shell wording/locale/locked state), EN+ET fallback strings, contract tests
+
 - Install/update excludes stt, sttclip, muhurta, hora, audioviz by default (2026-12-24, Rait): scripts/install.sh skips the five plasmoids and the STT helper/tray steps, update.sh and the release-bundle `--all` likewise, downgrade guard ignores them; opt in with `--include-excluded` or `KOOLLOOK_INCLUDE_EXCLUDED=1`. Packaging/release pieces unchanged
 
 - Digital Clock 1.1.24: fix `module "org.koollook.plasma" is not installed` on Queen Plasma 6.8.4 — vendored PlasmaAdapter now imported by relative path `import "org/koollook/plasma"` (contents/ui is not on the QML import path; same pattern as glass/location widgets), contract test for vendored module packaging
