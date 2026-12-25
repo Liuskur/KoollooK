@@ -741,26 +741,6 @@ PlasmoidItem {
                             } else {
                                 paintBody(1)
                             }
-                            if (o2.name === "Moon") {
-                                // Earthshine floor: never a fully black
-                                // moon. Additive lift inside the disc keeps
-                                // phase texture visible at new moon.
-                                ctx.save()
-                                ctx.beginPath()
-                                ctx.arc(ox2, oy2, sz2 * 0.96, 0, Math.PI * 2)
-                                ctx.clip()
-                                ctx.globalCompositeOperation = "lighter"
-                                ctx.fillStyle = "rgba(38,42,52,0.9)"
-                                ctx.fillRect(ox2 - sz2, oy2 - sz2, sz2 * 2, sz2 * 2)
-                                ctx.restore()
-                                ctx.save()
-                                ctx.beginPath()
-                                ctx.arc(ox2, oy2, sz2 * 0.96, 0, Math.PI * 2)
-                                ctx.strokeStyle = "rgba(231,191,126,0.28)"
-                                ctx.lineWidth = 1
-                                ctx.stroke()
-                                ctx.restore()
-                            }
 
                             // Sun: red/dark at rise & set ↔ bright/yellow at zenith
                             if (o2.name === "Sun") {
@@ -801,20 +781,6 @@ PlasmoidItem {
                                 ctx.restore()
                             }
 
-                            // Soft horizon tint for Moon
-                            if (o2.name === "Moon") {
-                                var horizonDist = (hy - oy2) / R
-                                var tint = Math.max(0, 1 - horizonDist * 4)
-                                if (tint > 0.05) {
-                                    ctx.save()
-                                    ctx.beginPath()
-                                    ctx.arc(ox2, oy2, sz2 * 0.92, 0, Math.PI * 2)
-                                    ctx.clip()
-                                    ctx.fillStyle = "rgba(200,40,10," + (tint * 0.35) + ")"
-                                    ctx.fillRect(ox2 - sz2, oy2 - sz2, sz2 * 2, sz2 * 2)
-                                    ctx.restore()
-                                }
-                            }
                         } else {
                             var g2 = ctx.createRadialGradient(ox2, oy2, 0, ox2, oy2, sz2 * 3.5)
                             g2.addColorStop(0, o2.halo || "rgba(255,255,255,0.15)")

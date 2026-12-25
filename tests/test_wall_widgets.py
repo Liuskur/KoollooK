@@ -103,10 +103,10 @@ class WallWidgetsTest(unittest.TestCase):
 
     def test_planisphere_body_artifacts(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
-        # Moon earthshine floor: never fully black.
-        self.assertIn('o2.name === "Moon"', m)
-        self.assertIn('"lighter"', m)
-        self.assertIn("rgba(38,42,52,0.9)", m)
+        # Moon rendered as the image is: no earthshine lift, rim, or tint.
+        self.assertNotIn("Earthshine", m)
+        self.assertNotIn("rgba(38,42,52,0.9)", m)
+        self.assertNotIn("Soft horizon tint for Moon", m)
         # Saturn transparent disc hole filled by base disc.
         self.assertIn('o2.name === "Saturn"', m)
         self.assertIn("satGrad", m)
