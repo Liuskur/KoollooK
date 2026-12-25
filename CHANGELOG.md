@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Planisphere 0.7.13: track transparency actually reaches 100% invisible — outer sky arc (Sun lane) follows Sun transparency instead of fixed 0.20 alpha, lanes skip stroking at alpha 0, repaint on alpha binding change (not only kcfg signals, cached-schema safe), config spinboxes bound to cfg values. Alpha: 100%→0, 0%→1, default 87%→0.13
+
 - Planisphere 0.7.12 (2026-12-25, Rait): planet/Sun/Moon track line transparency % configurable separately (0 opaque … 100 invisible, default 87 = previous 0.13 alpha), EN+ET config spinboxes, additive kcfg keys, bodies/labels unaffected
 
 - Color coherence all widgets (2026-12-24, Rait): one role system everywhere — elephant yellow #e7bf7e dark-theme white substitute (foreground/icons/titles), griffin-teal #00d3b8 selection/hover/accent only, tooltip darker yellow #cfa14e. TimeBoard (Hora/Muhurta) off-white foreground -> elephant; Planisphere scrubber/labels/tabloid white -> elephant with teal hover handle; shared KoollookColors griffinTeal/tooltipYellow/selection/hover tokens, card tint elephant; LiquidGlass default tint elephant. Calendar/Weather/Planisphere 0.7.11, Wavebar/Hora/Muhurta/STT Clip 0.7.10; STT/Digital Clock/DJänk Assistant already theme/elephant-coherent, unchanged. Contract test tests/test_color_coherence.py (allowlist: light-mode solid/glass backgrounds, semantic category/astronomy/weather/action colors, artwork)

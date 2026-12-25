@@ -38,9 +38,21 @@ PlasmoidItem {
     readonly property bool showSkyLabels: Plasmoid.configuration.showSkyLabels === true
     // Track line transparency % (0 opaque … 100 invisible); default
     // 87 = the previous fixed 0.13 alpha. Bodies/labels unaffected.
-    readonly property real planetTrackAlpha: 1 - _clampConfig(Plasmoid.configuration.planetTrackTransparencyPct, 0, 100, 87) / 100
-    readonly property real sunTrackAlpha: 1 - _clampConfig(Plasmoid.configuration.sunTrackTransparencyPct, 0, 100, 87) / 100
-    readonly property real moonTrackAlpha: 1 - _clampConfig(Plasmoid.configuration.moonTrackTransparencyPct, 0, 100, 87) / 100
+    function trackAlphaFor(transparencyPct) {
+        // 100% transparent -> alpha 0 (invisible), 0% -> alpha 1,
+        // default 87% -> alpha 0.13.
+        return 1 - _clampConfig(transparencyPct, 0, 100, 87) / 100
+    }
+    readonly property real planetTrackAlpha: trackAlphaFor(Plasmoid.configuration.planetTrackTransparencyPct)
+    readonly property real sunTrackAlpha: trackAlphaFor(Plasmoid.configuration.sunTrackTransparencyPct)
+    readonly property real moonTrackAlpha: trackAlphaFor(Plasmoid.configuration.moonTrackTransparencyPct)
+    // Repaint on the alpha bindings themselves, not only on kcfg
+    // change signals: a widget updated while plasmashell runs may
+    // not have the new keys' signals in its cached schema, but the
+    // binding still updates when configuration is written.
+    onPlanetTrackAlphaChanged: skyPaintTick++
+    onSunTrackAlphaChanged: skyPaintTick++
+    onMoonTrackAlphaChanged: skyPaintTick++
     function trackAlpha(name) {
         return name === "Sun" ? sunTrackAlpha
             : name === "Moon" ? moonTrackAlpha : planetTrackAlpha
@@ -507,12 +519,19 @@ PlasmoidItem {
                     ctx.lineWidth = 1
                     ctx.stroke()
 
-                    // Outer sky arc — bottom on horizon; peak under widget top for sun disk
-                    ctx.beginPath()
-                    ctx.arc(cx, hy, R, Math.PI, 0, false)
-                    ctx.strokeStyle = "rgba(255,255,255,0.20)"
-                    ctx.lineWidth = 1.5
-                    ctx.stroke()
+                    // Outer sky arc — bottom on horizon; peak under widget
+                    // top for sun disk. This arc IS the Sun lane, so it
+                    // follows Sun track transparency (0.20 at the 87%
+                    // default, 0 at 100%): a fixed alpha here left a
+                    // visible Sun line even at 100% transparency.
+                    var outerArcAlpha = Math.min(1, 0.20 * root.sunTrackAlpha / 0.13)
+                    if (outerArcAlpha > 0.001) {
+                        ctx.beginPath()
+                        ctx.arc(cx, hy, R, Math.PI, 0, false)
+                        ctx.strokeStyle = "rgba(255,255,255," + outerArcAlpha + ")"
+                        ctx.lineWidth = 1.5
+                        ctx.stroke()
+                    }
 
                     // Arc lanes: Sun at max height, planets lower, Moon between them
                     var bodies = Array.isArray(root.objects) ? root.objects.slice() : []
@@ -546,11 +565,14 @@ PlasmoidItem {
                         var altRad = pathAlt * Math.PI / 180
                         var acy = hy + R * Math.cos(altRad)
 
-                        ctx.beginPath()
-                        ctx.arc(cx, acy, R, Math.PI, 0, false)
-                        ctx.strokeStyle = "rgba(200,215,235," + root.trackAlpha(o.name) + ")"
-                        ctx.lineWidth = 1
-                        ctx.stroke()
+                        var laneAlpha = root.trackAlpha(o.name)
+                        if (laneAlpha > 0.001) {
+                            ctx.beginPath()
+                            ctx.arc(cx, acy, R, Math.PI, 0, false)
+                            ctx.strokeStyle = "rgba(200,215,235," + laneAlpha + ")"
+                            ctx.lineWidth = 1
+                            ctx.stroke()
+                        }
 
                         // Night cycle: body fully off the sky (no horizon stick / ghost dots).
                         // A NaN frac must not slip through the range check

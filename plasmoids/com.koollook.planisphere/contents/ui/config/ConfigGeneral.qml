@@ -156,6 +156,7 @@ Item {
                 from: 0
                 to: 100
                 stepSize: 1
+                value: root.cfg_planetTrackTransparencyPct
                 onValueChanged: if (root._ready) root.cfg_planetTrackTransparencyPct = value
             }
 
@@ -165,6 +166,7 @@ Item {
                 from: 0
                 to: 100
                 stepSize: 1
+                value: root.cfg_sunTrackTransparencyPct
                 onValueChanged: if (root._ready) root.cfg_sunTrackTransparencyPct = value
             }
 
@@ -174,6 +176,7 @@ Item {
                 from: 0
                 to: 100
                 stepSize: 1
+                value: root.cfg_moonTrackTransparencyPct
                 onValueChanged: if (root._ready) root.cfg_moonTrackTransparencyPct = value
             }
 
@@ -202,9 +205,6 @@ Item {
     Component.onCompleted: {
         planetScaleSpin.value = Math.round(cfg_planetScale * 10)
         bgOpacitySpin.value = Math.round(cfg_bgOpacity * 100)
-        planetTrackSpin.value = cfg_planetTrackTransparencyPct
-        sunTrackSpin.value = cfg_sunTrackTransparencyPct
-        moonTrackSpin.value = cfg_moonTrackTransparencyPct
         _ready = true
     }
 }

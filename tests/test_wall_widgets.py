@@ -58,6 +58,34 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn("Päikese rajajoone läbipaistvus", po)
         self.assertIn("Kuu rajajoone läbipaistvus", po)
 
+    def test_planisphere_track_transparency_alpha_endpoints(self):
+        # Deterministic alpha mapping: 100% transparent -> 0,
+        # 0% -> 1, default 87% -> 0.13.
+        def alpha(pct):
+            return 1 - max(0, min(100, pct)) / 100
+        self.assertEqual(alpha(100), 0)
+        self.assertEqual(alpha(0), 1)
+        self.assertAlmostEqual(alpha(87), 0.13)
+        m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
+        self.assertIn("function trackAlphaFor(transparencyPct)", m)
+        self.assertIn("return 1 - _clampConfig(transparencyPct, 0, 100, 87) / 100", m)
+        # Lanes and the outer (Sun-lane) arc skip stroking at alpha 0;
+        # no fixed-alpha outer arc may remain.
+        self.assertIn("if (laneAlpha > 0.001)", m)
+        self.assertIn("var outerArcAlpha = Math.min(1, 0.20 * root.sunTrackAlpha / 0.13)", m)
+        self.assertIn("if (outerArcAlpha > 0.001)", m)
+        self.assertNotIn('strokeStyle = "rgba(255,255,255,0.20)"', m)
+        # Repaint on alpha binding change, not only kcfg signals.
+        for handler in ("onPlanetTrackAlphaChanged: skyPaintTick++",
+                        "onSunTrackAlphaChanged: skyPaintTick++",
+                        "onMoonTrackAlphaChanged: skyPaintTick++"):
+            self.assertIn(handler, m)
+        cfg = read("plasmoids/com.koollook.planisphere/contents/ui/config/ConfigGeneral.qml")
+        for key in ("cfg_planetTrackTransparencyPct",
+                    "cfg_sunTrackTransparencyPct",
+                    "cfg_moonTrackTransparencyPct"):
+            self.assertIn("value: root." + key, cfg)
+
 
 if __name__ == "__main__":
     unittest.main()
