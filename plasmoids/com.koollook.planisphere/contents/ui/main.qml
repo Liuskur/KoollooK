@@ -692,11 +692,12 @@ PlasmoidItem {
                             if (o2.name === "Saturn") {
                                 // Saturn PNG variants are skewed (disc squashed
                                 // to an ellipse + black spot artifact), so Saturn
-                                // is drawn procedurally at artwork detail:
-                                // wavy latitudinal bands, turbulent streaks,
-                                // oval storms, ring shadow, limb darkening,
-                                // and 17 ring bands with Cassini/Encke gaps.
-                                // Circular undistorted disc; ring openness
+                                // is drawn procedurally to match the photoreal
+                                // planet artwork: soft-blended spherical latitude
+                                // bands, fine turbulent grain, oval storms, polar
+                                // hexagon hint, curved ring shadow, terminator,
+                                // and 56 textured ring bands with Cassini/Encke
+                                // gaps. Circular undistorted disc; ring openness
                                 // follows the tilt variant. PNG not painted.
                                 var satTilt = [0.42, 0.34, 0.26, 0.18, 0.10][Math.max(0, Math.min(4, Math.round(o2.imageIndex || 0)))]
                                 var satDiscR = sz2 * 0.48
@@ -704,62 +705,60 @@ PlasmoidItem {
                                 var satRingRy = satRingRx * satTilt
                                 var satRot = -0.32
                                 // Deterministic speckle source: same texture every repaint.
-                                var seed = 1234567
+                                var seed = 987654321
                                 function rnd() {
                                     seed = (seed * 1103515245 + 12345) % 2147483648
                                     return seed / 2147483648
                                 }
-                                function ringBand(front, frac, widthFrac, rgb, alpha) {
+                                function mixc(a, b, t) {
+                                    return [Math.round(a[0] + (b[0] - a[0]) * t),
+                                            Math.round(a[1] + (b[1] - a[1]) * t),
+                                            Math.round(a[2] + (b[2] - a[2]) * t)]
+                                }
+                                function rgba(c, a) {
+                                    return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"
+                                }
+                                // Ring brightness profile across C/B/Cassini/A/Encke.
+                                function ringProfile(f) {
+                                    if (f < 0.63) return 0.30 + (f - 0.56) / 0.07 * 0.28
+                                    if (f < 0.80) return 0.72 + Math.sin((f - 0.63) / 0.17 * Math.PI) * 0.28
+                                    if (f < 0.845) return 0.16
+                                    if (f < 0.935) return 0.62 + Math.sin((f - 0.845) / 0.09 * Math.PI) * 0.16
+                                    if (f < 0.952) return 0.22
+                                    return 0.58 - (f - 0.952) / 0.048 * 0.30
+                                }
+                                function ringBand(front, frac) {
                                     var brx = satRingRx * frac
                                     var bry = satRingRy * frac
+                                    var bright = ringProfile(frac)
+                                    var base = mixc([146, 124, 92], [248, 236, 204], bright)
                                     ctx.save()
                                     ctx.translate(ox2, oy2)
                                     ctx.rotate(satRot)
+                                    // Along-ring shading + fine radial texture jitter.
                                     var g = ctx.createLinearGradient(-brx, 0, brx, 0)
-                                    g.addColorStop(0, "rgba(" + rgb + "," + (alpha * 0.55) + ")")
-                                    g.addColorStop(0.28, "rgba(" + rgb + "," + alpha + ")")
-                                    g.addColorStop(0.62, "rgba(" + rgb + "," + (alpha * 0.88) + ")")
-                                    g.addColorStop(1, "rgba(" + rgb + "," + (alpha * 0.42) + ")")
+                                    for (var gi = 0; gi <= 16; gi++) {
+                                        var gt = gi / 16
+                                        var shade = 0.52 + 0.48 * Math.sin(gt * Math.PI * 0.92 + 0.25)
+                                        var jit = 0.90 + 0.10 * Math.sin(frac * 913 + gi * 37.7)
+                                        g.addColorStop(gt, rgba(base, Math.min(1, bright * shade * jit + 0.08)))
+                                    }
                                     ctx.beginPath()
-                                    for (var si = 0; si <= 64; si++) {
-                                        var ang = (front ? 0 : Math.PI) + si / 64 * Math.PI
+                                    for (var si = 0; si <= 72; si++) {
+                                        var ang = (front ? 0 : Math.PI) + si / 72 * Math.PI
                                         var px = Math.cos(ang) * brx
                                         var py = Math.sin(ang) * bry
                                         if (si === 0) ctx.moveTo(px, py)
                                         else ctx.lineTo(px, py)
                                     }
                                     ctx.strokeStyle = g
-                                    ctx.lineWidth = Math.max(0.6, sz2 * widthFrac)
+                                    ctx.lineWidth = Math.max(0.5, sz2 * 0.0095)
                                     ctx.stroke()
                                     ctx.restore()
                                 }
                                 function satRing(front) {
-                                    // C ring (faint inner), B ring (bright), Cassini division
-                                    // (dark gap), A ring, Encke gap near the outer edge.
-                                    var bands = [
-                                        [0.585, 0.018, "168,150,122", 0.48],
-                                        [0.610, 0.020, "190,170,140", 0.55],
-                                        [0.640, 0.022, "205,185,150", 0.62],
-                                        [0.672, 0.024, "222,202,166", 0.72],
-                                        [0.700, 0.026, "238,220,184", 0.92],
-                                        [0.728, 0.026, "246,231,198", 0.98],
-                                        [0.756, 0.026, "232,212,172", 0.95],
-                                        [0.782, 0.024, "214,190,148", 0.92],
-                                        [0.806, 0.022, "196,170,130", 0.88],
-                                        // Cassini division: near-black gap, only a whisper of dust
-                                        [0.832, 0.020, "70,58,44", 0.55],
-                                        [0.856, 0.022, "206,184,146", 0.85],
-                                        [0.880, 0.024, "222,202,164", 0.90],
-                                        [0.904, 0.022, "210,188,148", 0.86],
-                                        [0.926, 0.020, "192,168,128", 0.80],
-                                        // Encke gap
-                                        [0.946, 0.012, "84,70,52", 0.50],
-                                        [0.964, 0.018, "200,178,140", 0.78],
-                                        [0.984, 0.014, "226,206,170", 0.85]
-                                    ]
-                                    for (var bi = 0; bi < bands.length; bi++)
-                                        ringBand(front, bands[bi][0], bands[bi][1],
-                                                 bands[bi][2], bands[bi][3])
+                                    for (var bi = 0; bi < 56; bi++)
+                                        ringBand(front, 0.562 + bi / 55 * 0.434)
                                 }
                                 satRing(false)
                                 // Disc
@@ -770,69 +769,171 @@ PlasmoidItem {
                                 ctx.translate(ox2, oy2)
                                 ctx.rotate(satRot)
                                 var satR = satDiscR
-                                // Latitudinal bands, north pole to south pole, wavy boundaries.
-                                var latBands = [
-                                    [-1.00, "#8f8468"], [-0.86, "#a99a76"], [-0.74, "#c2b088"],
-                                    [-0.62, "#d9c69c"], [-0.52, "#e9d9b2"], [-0.43, "#dcc493"],
-                                    [-0.34, "#cdb07e"], [-0.26, "#e6d3a4"], [-0.17, "#f2e2ba"],
-                                    [-0.08, "#e8d2a0"], [0.01, "#f6e8c2"], [0.10, "#ecd8ac"],
-                                    [0.19, "#d9bf8c"], [0.28, "#c8ab76"], [0.37, "#e0c894"],
-                                    [0.47, "#d2b984"], [0.57, "#bfa272"], [0.68, "#ab9264"],
-                                    [0.80, "#97835c"], [0.92, "#7f7052"]
+                                // Base sphere tone under the bands.
+                                var baseGrad = ctx.createRadialGradient(
+                                    -satR * 0.42, -satR * 0.46, satR * 0.12,
+                                    satR * 0.10, satR * 0.14, satR * 1.30)
+                                baseGrad.addColorStop(0, "#f4e7c0")
+                                baseGrad.addColorStop(0.55, "#dec794")
+                                baseGrad.addColorStop(1, "#a98f60")
+                                ctx.fillStyle = baseGrad
+                                ctx.fillRect(-satR, -satR, satR * 2, satR * 2)
+                                // Latitude palette, north pole to south pole.
+                                var palStops = [
+                                    [-1.00, [122, 112, 84]], [-0.82, [150, 138, 102]],
+                                    [-0.66, [172, 148, 104]], [-0.52, [222, 200, 148]],
+                                    [-0.40, [190, 156, 100]], [-0.29, [232, 212, 160]],
+                                    [-0.18, [244, 228, 182]], [-0.07, [236, 214, 164]],
+                                    [0.04, [248, 236, 196]], [0.15, [234, 210, 156]],
+                                    [0.26, [196, 162, 106]], [0.38, [228, 204, 152]],
+                                    [0.50, [188, 156, 104]], [0.64, [182, 156, 110]],
+                                    [0.78, [158, 138, 98]], [0.90, [134, 118, 84]],
+                                    [1.01, [112, 98, 70]]
                                 ]
-                                for (var li = 0; li < latBands.length; li++) {
-                                    var y0 = latBands[li][0] * satR
-                                    var y1 = (li + 1 < latBands.length ? latBands[li + 1][0] : 1.02) * satR
-                                    var phase = li * 1.7
-                                    var amp = satR * 0.012
+                                function palAt(t) {
+                                    for (var pi = 1; pi < palStops.length; pi++) {
+                                        if (t <= palStops[pi][0]) {
+                                            var p0 = palStops[pi - 1], p1 = palStops[pi]
+                                            return mixc(p0[1], p1[1],
+                                                        (t - p0[0]) / Math.max(0.001, p1[0] - p0[0]))
+                                        }
+                                    }
+                                    return palStops[palStops.length - 1][1]
+                                }
+                                // 36 soft-blended bands, spherical foreshortening:
+                                // band centre y = sin(latitude), edges wavy.
+                                var nBands = 36
+                                for (var li = 0; li < nBands; li++) {
+                                    var lat0 = -Math.PI / 2 + li / nBands * Math.PI
+                                    var lat1 = -Math.PI / 2 + (li + 1) / nBands * Math.PI
+                                    var y0 = Math.sin(lat0) * satR
+                                    var y1 = Math.sin(lat1) * satR
+                                    var ym = (y0 + y1) / 2
+                                    var cTop = palAt(y0 / satR)
+                                    var cMid = palAt(ym / satR)
+                                    var cBot = palAt(y1 / satR)
+                                    var phase = li * 2.39
+                                    var amp = satR * 0.010 * Math.cos((lat0 + lat1) / 2)
+                                    var bg = ctx.createLinearGradient(0, y0 - amp * 2, 0, y1 + amp * 2)
+                                    bg.addColorStop(0, rgba(cTop, 0.92))
+                                    bg.addColorStop(0.5, rgba(cMid, 0.96))
+                                    bg.addColorStop(1, rgba(cBot, 0.92))
                                     ctx.beginPath()
-                                    for (var xi = 0; xi <= 40; xi++) {
-                                        var x = -satR + xi / 40 * satR * 2
-                                        var y = y0 + Math.sin(x / satR * 3.1 + phase) * amp
-                                                  + Math.sin(x / satR * 7.3 + phase * 2.3) * amp * 0.5
+                                    for (var xi = 0; xi <= 48; xi++) {
+                                        var x = -satR + xi / 48 * satR * 2
+                                        var y = y0 + Math.sin(x / satR * 2.7 + phase) * amp
+                                                  + Math.sin(x / satR * 6.9 + phase * 2.1) * amp * 0.55
+                                                  + Math.sin(x / satR * 15.3 + phase * 4.7) * amp * 0.25
                                         if (xi === 0) ctx.moveTo(x, y)
                                         else ctx.lineTo(x, y)
                                     }
-                                    ctx.lineTo(satR, y1 + amp * 2)
-                                    ctx.lineTo(-satR, y1 + amp * 2)
+                                    ctx.lineTo(satR, y1 + amp * 3)
+                                    ctx.lineTo(-satR, y1 + amp * 3)
                                     ctx.closePath()
-                                    ctx.fillStyle = latBands[li][1]
+                                    ctx.fillStyle = bg
                                     ctx.fill()
                                 }
-                                // Turbulent streaks along the bands (deterministic).
-                                for (var ti = 0; ti < 170; ti++) {
-                                    var tx = (rnd() * 2 - 1) * satR * 0.96
-                                    var ty = (rnd() * 2 - 1) * satR * 0.92
-                                    if (tx * tx + ty * ty > satR * satR * 0.94) continue
-                                    var tw = satR * (0.05 + rnd() * 0.16)
-                                    var th = Math.max(0.5, satR * (0.008 + rnd() * 0.02))
-                                    var light = rnd() > 0.45
+                                // Fine turbulent streaks following latitude,
+                                // fading toward the limb like the artwork.
+                                var nStreak = sz2 > 90 ? 650 : 340
+                                for (var ti = 0; ti < nStreak; ti++) {
+                                    var ty = (rnd() * 2 - 1) * satR * 0.97
+                                    var chord = Math.sqrt(Math.max(0, satR * satR - ty * ty))
+                                    var tx = (rnd() * 2 - 1) * chord * 0.97
+                                    var limbFade = 1 - (tx * tx) / Math.max(1, chord * chord)
+                                    var tw = satR * (0.02 + rnd() * rnd() * 0.20) * (0.35 + chord / satR)
+                                    var th = Math.max(0.4, satR * (0.004 + rnd() * 0.014))
+                                    var light = rnd() > 0.44
                                     ctx.save(); ctx.translate(tx, ty); ctx.scale(1, th / tw)
                                     ctx.beginPath(); ctx.arc(0, 0, tw, 0, Math.PI * 2)
-                                    ctx.fillStyle = light ? "rgba(255,246,220," + (0.04 + rnd() * 0.08) + ")"
-                                                          : "rgba(120,92,52," + (0.04 + rnd() * 0.08) + ")"
+                                    ctx.fillStyle = light
+                                        ? "rgba(255,248,226," + (0.032 + rnd() * 0.085) * limbFade + ")"
+                                        : "rgba(116,88,48," + (0.032 + rnd() * 0.085) * limbFade + ")"
                                     ctx.fill(); ctx.restore()
                                 }
-                                // A few brighter oval storms.
-                                var ovals = [[-0.42, -0.30, 0.13], [0.30, 0.16, 0.10], [0.55, -0.52, 0.08]]
+                                // Chevron wisps at belt boundaries.
+                                for (var wi = 0; wi < 90; wi++) {
+                                    var wy = (rnd() * 2 - 1) * satR * 0.88
+                                    var wchord = Math.sqrt(Math.max(0, satR * satR - wy * wy))
+                                    var wx = (rnd() * 2 - 1) * wchord * 0.9
+                                    var wl = satR * (0.05 + rnd() * 0.12)
+                                    ctx.beginPath()
+                                    ctx.moveTo(wx - wl, wy + wl * 0.10)
+                                    ctx.quadraticCurveTo(wx, wy - wl * 0.16, wx + wl, wy + wl * 0.06)
+                                    ctx.strokeStyle = "rgba(255,246,220," + (0.05 + rnd() * 0.09) + ")"
+                                    ctx.lineWidth = Math.max(0.4, satR * 0.008)
+                                    ctx.stroke()
+                                }
+                                // Oval storms with swirl rims.
+                                var ovals = [[-0.40, -0.34, 0.115], [0.28, 0.20, 0.09],
+                                             [0.54, -0.56, 0.07], [-0.18, 0.46, 0.06]]
                                 for (var oi = 0; oi < ovals.length; oi++) {
                                     ctx.save()
                                     ctx.translate(ovals[oi][0] * satR, ovals[oi][1] * satR)
-                                    ctx.scale(1, 0.38)
-                                    ctx.beginPath(); ctx.arc(0, 0, ovals[oi][2] * satR, 0, Math.PI * 2)
-                                    ctx.fillStyle = "rgba(252,240,210,0.35)"; ctx.fill()
-                                    ctx.beginPath(); ctx.arc(0, 0, ovals[oi][2] * satR * 0.55, 0, Math.PI * 2)
-                                    ctx.fillStyle = "rgba(255,250,232,0.35)"; ctx.fill()
+                                    ctx.scale(1, 0.36)
+                                    var orad = ovals[oi][2] * satR
+                                    var og = ctx.createRadialGradient(0, 0, orad * 0.1, 0, 0, orad)
+                                    og.addColorStop(0, "rgba(255,250,234,0.42)")
+                                    og.addColorStop(0.65, "rgba(250,238,206,0.22)")
+                                    og.addColorStop(1, "rgba(250,238,206,0)")
+                                    ctx.beginPath(); ctx.arc(0, 0, orad, 0, Math.PI * 2)
+                                    ctx.fillStyle = og; ctx.fill()
+                                    ctx.beginPath(); ctx.arc(0, 0, orad * 0.72, 0.3, Math.PI * 1.55)
+                                    ctx.strokeStyle = "rgba(140,110,64,0.20)"
+                                    ctx.lineWidth = Math.max(0.4, satR * 0.010)
+                                    ctx.stroke()
                                     ctx.restore()
                                 }
-                                // Ring shadow across the disc, just below the ring plane.
-                                var shadow = ctx.createLinearGradient(0, -satR * 0.02, 0, satR * 0.30)
-                                shadow.addColorStop(0, "rgba(46,34,18,0)")
-                                shadow.addColorStop(0.35, "rgba(46,34,18,0.34)")
-                                shadow.addColorStop(0.75, "rgba(46,34,18,0.20)")
-                                shadow.addColorStop(1, "rgba(46,34,18,0)")
+                                // North polar hexagon hint.
+                                ctx.save()
+                                ctx.translate(0, -satR * 0.80)
+                                ctx.scale(1, 0.30)
+                                ctx.beginPath()
+                                for (var hi = 0; hi <= 6; hi++) {
+                                    var hang = hi / 6 * Math.PI * 2 + 0.26
+                                    var hx = Math.cos(hang) * satR * 0.30
+                                    var hy2 = Math.sin(hang) * satR * 0.30
+                                    if (hi === 0) ctx.moveTo(hx, hy2)
+                                    else ctx.lineTo(hx, hy2)
+                                }
+                                ctx.strokeStyle = "rgba(96,84,58,0.13)"
+                                ctx.lineWidth = Math.max(0.5, satR * 0.016)
+                                ctx.stroke()
+                                ctx.restore()
+                                // Curved ring shadow across the disc.
+                                ctx.beginPath()
+                                for (var ci = 0; ci <= 48; ci++) {
+                                    var cx = -satR + ci / 48 * satR * 2
+                                    var cy = satR * 0.055
+                                             - Math.cos(cx / satR * Math.PI / 2) * satRingRy * 0.55
+                                    if (ci === 0) ctx.moveTo(cx, cy)
+                                    else ctx.lineTo(cx, cy)
+                                }
+                                for (var cj = 48; cj >= 0; cj--) {
+                                    var cx2 = -satR + cj / 48 * satR * 2
+                                    var cy2 = satR * 0.105
+                                              - Math.cos(cx2 / satR * Math.PI / 2) * satRingRy * 0.55
+                                    ctx.lineTo(cx2, cy2)
+                                }
+                                ctx.closePath()
+                                var shadow = ctx.createLinearGradient(0, -satR * 0.05, 0, satR * 0.32)
+                                shadow.addColorStop(0, "rgba(44,32,16,0.20)")
+                                shadow.addColorStop(0.55, "rgba(44,32,16,0.10)")
+                                shadow.addColorStop(1, "rgba(44,32,16,0)")
                                 ctx.fillStyle = shadow
-                                ctx.fillRect(-satR, -satR * 0.02, satR * 2, satR * 0.32)
+                                ctx.fill()
+                                // Photographic grain.
+                                var nGrain = sz2 > 90 ? 800 : 380
+                                for (var gri = 0; gri < nGrain; gri++) {
+                                    var gy = (rnd() * 2 - 1) * satR
+                                    var gchord = Math.sqrt(Math.max(0, satR * satR - gy * gy))
+                                    var gx = (rnd() * 2 - 1) * gchord
+                                    ctx.fillStyle = rnd() > 0.5
+                                        ? "rgba(255,250,235," + (0.03 + rnd() * 0.05) + ")"
+                                        : "rgba(70,52,28," + (0.03 + rnd() * 0.05) + ")"
+                                    var gs = Math.max(0.5, satR * 0.006 * (0.5 + rnd()))
+                                    ctx.fillRect(gx, gy, gs, gs)
+                                }
                                 ctx.restore()
                                 // Limb darkening + terminator, highlight upper-left like the
                                 // other planet artwork.
@@ -841,21 +942,35 @@ PlasmoidItem {
                                 ctx.arc(ox2, oy2, satDiscR, 0, Math.PI * 2)
                                 ctx.clip()
                                 var limb = ctx.createRadialGradient(
-                                    ox2 - satDiscR * 0.42, oy2 - satDiscR * 0.46, satDiscR * 0.15,
-                                    ox2 + satDiscR * 0.18, oy2 + satDiscR * 0.22, satDiscR * 1.28)
-                                limb.addColorStop(0, "rgba(255,252,238,0.20)")
-                                limb.addColorStop(0.38, "rgba(255,252,238,0)")
-                                limb.addColorStop(0.72, "rgba(52,38,18,0.10)")
-                                limb.addColorStop(0.92, "rgba(38,26,12,0.42)")
-                                limb.addColorStop(1, "rgba(24,16,8,0.66)")
+                                    ox2 - satDiscR * 0.44, oy2 - satDiscR * 0.48, satDiscR * 0.10,
+                                    ox2 + satDiscR * 0.16, oy2 + satDiscR * 0.20, satDiscR * 1.30)
+                                limb.addColorStop(0, "rgba(255,253,242,0.24)")
+                                limb.addColorStop(0.34, "rgba(255,253,242,0.02)")
+                                limb.addColorStop(0.66, "rgba(58,42,20,0.10)")
+                                limb.addColorStop(0.88, "rgba(40,28,14,0.38)")
+                                limb.addColorStop(1, "rgba(22,15,7,0.68)")
                                 ctx.fillStyle = limb
                                 ctx.fillRect(ox2 - satDiscR, oy2 - satDiscR, satDiscR * 2, satDiscR * 2)
+                                var term = ctx.createLinearGradient(
+                                    ox2 - satDiscR * 0.7, oy2 - satDiscR * 0.7,
+                                    ox2 + satDiscR, oy2 + satDiscR)
+                                term.addColorStop(0, "rgba(255,252,240,0.10)")
+                                term.addColorStop(0.55, "rgba(0,0,0,0)")
+                                term.addColorStop(1, "rgba(18,12,6,0.34)")
+                                ctx.fillStyle = term
+                                ctx.fillRect(ox2 - satDiscR, oy2 - satDiscR, satDiscR * 2, satDiscR * 2)
                                 ctx.restore()
-                                // Crisp dark rim so the disc edge reads against the sky.
+                                // Atmosphere rim: soft glow + bright upper-left arc.
                                 ctx.beginPath()
-                                ctx.arc(ox2, oy2, satDiscR - Math.max(0.4, sz2 * 0.006), 0, Math.PI * 2)
-                                ctx.strokeStyle = "rgba(58,42,22,0.45)"
-                                ctx.lineWidth = Math.max(0.6, sz2 * 0.012)
+                                ctx.arc(ox2, oy2, satDiscR + Math.max(0.5, sz2 * 0.008), 0, Math.PI * 2)
+                                ctx.strokeStyle = "rgba(240,222,178,0.16)"
+                                ctx.lineWidth = Math.max(1, sz2 * 0.022)
+                                ctx.stroke()
+                                ctx.beginPath()
+                                ctx.arc(ox2, oy2, satDiscR - Math.max(0.4, sz2 * 0.006),
+                                        Math.PI * 0.72, Math.PI * 1.62)
+                                ctx.strokeStyle = "rgba(255,248,226,0.38)"
+                                ctx.lineWidth = Math.max(0.6, sz2 * 0.010)
                                 ctx.stroke()
                                 satRing(true)
                             }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Planisphere 0.7.20 (2026-12-25, Rait): Saturn closer to photoreal planet artwork — 36 soft-blended spherical latitude bands (sin-latitude foreshortening, wavy multi-harmonic edges), fine latitude-following turbulent streaks + chevron wisps + photographic grain, oval storms with swirl rims, north polar hexagon hint, thin curved ring shadow, stronger terminator/atmosphere rim; rings 56 textured bands from a C/B/Cassini/A/Encke brightness profile with along-ring shading. Moon/Neptune untouched. Simulation-rendered large/widget/small, iterated 3 rounds, visually verified before push
+
 - Planisphere 0.7.19 (2026-12-25, Rait): Saturn procedural redrawn at artwork detail to sit with the other planet PNGs — 20 wavy latitudinal bands, deterministic turbulent streaks, oval storms, ring shadow on disc, limb darkening/terminator with upper-left highlight, crisp rim, 17 shaded ring bands (C/B/A rings, Cassini division, Encke gap), circular undistorted disc, tilt-variant ring openness; Neptune rod removed — soft wavy bands only (no straight streak) and the true-position leader/dot geometry helper no longer drawn (looked like a rod attached to nudged bodies); separation stays invisible. Simulation-rendered and visually verified large/small before push
 
 - Planisphere 0.7.18 (2026-12-25, Rait): moon no longer translucent during rise/set — full opacity always, fade removed entirely; dynamic red overlay horizon window narrowed (ends faster on moonrise, starts later on moonset); Saturn exchanged for a better one — skewed PNG variants (disc squashed into an ellipse, black spot artifact) no longer painted, clean procedural circular disc + parametric ring ellipses by tilt variant, undistorted, no transparent hole

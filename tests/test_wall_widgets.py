@@ -125,12 +125,14 @@ class WallWidgetsTest(unittest.TestCase):
         # ellipse + black spot) not painted; clean procedural
         # circular disc + parametric ring ellipses instead.
         self.assertIn('o2.name === "Saturn"', m)
-        # Artwork-detail procedural Saturn: latitudinal bands,
-        # turbulence, ring shadow, limb, Cassini/Encke gaps.
-        self.assertIn("var latBands = [", m)
-        self.assertIn("Cassini division", m)
-        self.assertIn("Encke gap", m)
-        self.assertIn("Ring shadow across the disc", m)
+        # Photoreal procedural Saturn: soft-blended spherical
+        # latitude bands, fine grain, curved ring shadow, limb,
+        # 56 textured ring bands with Cassini/Encke profile.
+        self.assertIn("var palStops = [", m)
+        self.assertIn("var nBands = 36", m)
+        self.assertIn("function ringProfile(f)", m)
+        self.assertIn("Photographic grain", m)
+        self.assertIn("Curved ring shadow across the disc", m)
         self.assertIn("Limb darkening", m)
         self.assertIn("function satRing(front)", m)
         # Saturn-local radius must not clobber the sky radius R.
