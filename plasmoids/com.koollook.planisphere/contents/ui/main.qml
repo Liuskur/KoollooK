@@ -691,42 +691,90 @@ PlasmoidItem {
                                 }
                                 ctx.restore()
                             }
-                            // Moonrise/moonset: gradually translucent near
-                            // the horizon (smooth alpha ramp by arc frac),
-                            // full opacity once well up. No black tint.
-                            var moonAlpha = 1
+                            // Moon: full opacity always, also during
+                            // rise/set (no translucency). Red overlay
+                            // only in a narrow horizon window: ends
+                            // fast on rise, starts late on set.
                             var moonLow = 0
                             if (o2.name === "Moon") {
                                 var mDayF = Math.max(0, Math.min(1, o2.frac))
                                 var mEdge = Math.min(mDayF, 1 - mDayF)
-                                var mFade = Math.max(0, Math.min(1, mEdge / 0.10))
-                                mFade = mFade * mFade * (3 - 2 * mFade) // smoothstep
-                                moonAlpha = 0.12 + 0.88 * mFade
                                 var mElev = Math.max(0, Math.min(1, (hy - oy2) / Math.max(1, R)))
-                                var mEdgeDay = Math.max(0, 1 - mEdge * 4)
+                                var mEdgeDay = Math.max(0, 1 - mEdge * 10)
                                 moonLow = Math.max(0, Math.min(1,
-                                    Math.max(1 - mElev * 1.35, mEdgeDay * 0.85)))
+                                    Math.max(1 - mElev * 4, mEdgeDay * 0.85)))
                             }
                             if (o2.name === "Saturn") {
-                                // Saturn PNGs have a transparent hole in
-                                // the disc (black on dark glass): paint a
-                                // cream disc base under the artwork, sized
-                                // to the tilt variant, so the hole is filled.
-                                var satRy = [0.49, 0.43, 0.37, 0.31, 0.25][Math.max(0, Math.min(4, Math.round(o2.imageIndex || 0)))]
-                                var satGrad = ctx.createRadialGradient(
-                                    ox2 - sz2 * 0.18, oy2 - sz2 * 0.18, sz2 * 0.05,
-                                    ox2, oy2, sz2 * 0.55)
-                                satGrad.addColorStop(0, "#f6e3ba")
-                                satGrad.addColorStop(0.7, "#e8cf9e")
-                                satGrad.addColorStop(1, "#c9a877")
+                                // Saturn PNG variants are skewed: the
+                                // disc itself is squashed into an
+                                // ellipse (plus a black spot artifact).
+                                // Draw a clean procedural Saturn instead:
+                                // circular disc, undistorted, rings as
+                                // parametric ellipses whose openness
+                                // follows the tilt variant. PNG not
+                                // painted, no transparent hole.
+                                var satTilt = [0.42, 0.34, 0.26, 0.18, 0.10][Math.max(0, Math.min(4, Math.round(o2.imageIndex || 0)))]
+                                var satDiscR = sz2 * 0.48
+                                var satRingRx = sz2 * 0.98
+                                var satRingRy = satRingRx * satTilt
+                                var satRot = -0.32
+                                function satRing(front) {
+                                    var bands = [
+                                        [0.98, 0.10, "rgba(214,192,154,0.95)"],
+                                        [0.88, 0.07, "rgba(188,164,124,0.95)"],
+                                        [0.80, 0.05, "rgba(232,214,178,0.95)"],
+                                        [0.72, 0.04, "rgba(164,140,104,0.90)"]
+                                    ]
+                                    for (var bi = 0; bi < bands.length; bi++) {
+                                        var brx = satRingRx * bands[bi][0]
+                                        var bry = satRingRy * bands[bi][0]
+                                        ctx.beginPath()
+                                        for (var si = 0; si <= 48; si++) {
+                                            var ang = (front ? 0 : Math.PI)
+                                                + si / 48 * Math.PI
+                                            var px = Math.cos(ang) * brx
+                                            var py = Math.sin(ang) * bry
+                                            var rx2 = px * Math.cos(satRot)
+                                                - py * Math.sin(satRot)
+                                            var ry2 = px * Math.sin(satRot)
+                                                + py * Math.cos(satRot)
+                                            if (si === 0)
+                                                ctx.moveTo(ox2 + rx2, oy2 + ry2)
+                                            else
+                                                ctx.lineTo(ox2 + rx2, oy2 + ry2)
+                                        }
+                                        ctx.strokeStyle = bands[bi][2]
+                                        ctx.lineWidth = Math.max(1, sz2 * bands[bi][1])
+                                        ctx.stroke()
+                                    }
+                                }
+                                satRing(false)
                                 ctx.save()
-                                ctx.translate(ox2, oy2)
-                                ctx.scale(1, satRy / 0.50)
                                 ctx.beginPath()
-                                ctx.arc(0, 0, sz2 * 0.50, 0, Math.PI * 2)
-                                ctx.fillStyle = satGrad
-                                ctx.fill()
+                                ctx.arc(ox2, oy2, satDiscR, 0, Math.PI * 2)
+                                ctx.clip()
+                                var saturnGrad = ctx.createRadialGradient(
+                                    ox2 - satDiscR * 0.45, oy2 - satDiscR * 0.5,
+                                    satDiscR * 0.1, ox2, oy2, satDiscR * 1.3)
+                                saturnGrad.addColorStop(0, "#f6e3ba")
+                                saturnGrad.addColorStop(0.55, "#e8cf9e")
+                                saturnGrad.addColorStop(1, "#b8935e")
+                                ctx.fillStyle = saturnGrad
+                                ctx.fillRect(ox2 - satDiscR, oy2 - satDiscR,
+                                             satDiscR * 2, satDiscR * 2)
+                                ctx.translate(ox2, oy2)
+                                ctx.rotate(satRot)
+                                ctx.fillStyle = "rgba(190,154,96,0.35)"
+                                ctx.fillRect(-satDiscR, -satDiscR * 0.34,
+                                             satDiscR * 2, satDiscR * 0.18)
+                                ctx.fillStyle = "rgba(255,244,214,0.30)"
+                                ctx.fillRect(-satDiscR, -satDiscR * 0.08,
+                                             satDiscR * 2, satDiscR * 0.14)
+                                ctx.fillStyle = "rgba(160,124,72,0.30)"
+                                ctx.fillRect(-satDiscR, satDiscR * 0.22,
+                                             satDiscR * 2, satDiscR * 0.20)
                                 ctx.restore()
+                                satRing(true)
                             }
                             if (o2.name === "Neptune") {
                                 // Neptune.png carries a bright diagonal
@@ -754,8 +802,10 @@ PlasmoidItem {
                                 ctx.fillStyle = "rgba(255,255,255,0.07)"
                                 ctx.fillRect(-nepR, nepR * 0.52, nepR * 2, nepR * 0.12)
                                 ctx.restore()
-                            } else {
-                                paintBody(o2.name === "Moon" ? moonAlpha : 1)
+                            } else if (o2.name !== "Saturn") {
+                                // Saturn drawn procedurally above; every
+                                // other body full opacity, Moon included.
+                                paintBody(1)
                             }
                             // Moon: dynamic red overlay near rise/set
                             // (kept, same reds as Sun) — black overlay
@@ -766,9 +816,9 @@ PlasmoidItem {
                                 ctx.arc(ox2, oy2, sz2 * 0.98, 0, Math.PI * 2)
                                 ctx.clip()
                                 ctx.globalCompositeOperation = "source-atop"
-                                ctx.fillStyle = "rgba(220,45,5," + (moonLow * 0.55 * moonAlpha) + ")"
+                                ctx.fillStyle = "rgba(220,45,5," + (moonLow * 0.55) + ")"
                                 ctx.fillRect(ox2 - sz2, oy2 - sz2, sz2 * 2, sz2 * 2)
-                                ctx.fillStyle = "rgba(255,100,20," + (moonLow * 0.22 * moonAlpha) + ")"
+                                ctx.fillStyle = "rgba(255,100,20," + (moonLow * 0.22) + ")"
                                 ctx.fillRect(ox2 - sz2, oy2 - sz2, sz2 * 2, sz2 * 2)
                                 ctx.restore()
                             }

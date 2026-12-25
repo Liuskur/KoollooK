@@ -113,13 +113,22 @@ class WallWidgetsTest(unittest.TestCase):
         # No black overlay layer; dynamic red kept exactly.
         self.assertNotIn("rgba(40,8,0,", m)
         self.assertIn('"rgba(220,45,5," + (low * 0.55)', m)
-        self.assertIn('"rgba(220,45,5," + (moonLow * 0.55 * moonAlpha)', m)
-        # Moonrise/moonset gradually translucent smoothstep ramp.
-        self.assertIn("moonAlpha = 0.12 + 0.88 * mFade", m)
-        self.assertIn("mFade * mFade * (3 - 2 * mFade)", m)
-        # Saturn transparent disc hole filled by base disc.
+        self.assertIn('"rgba(220,45,5," + (moonLow * 0.55)', m)
+        # Moon full opacity always: no rise/set translucency at all.
+        self.assertNotIn("moonAlpha", m)
+        self.assertIn("paintBody(1)", m)
+        # Red horizon window narrow: ends fast on rise, starts
+        # late on set (elev factor 4, arc-edge factor 10).
+        self.assertIn("Math.max(1 - mElev * 4, mEdgeDay * 0.85)", m)
+        self.assertIn("var mEdgeDay = Math.max(0, 1 - mEdge * 10)", m)
+        # Saturn exchanged: skewed PNG variants (disc squashed to
+        # ellipse + black spot) not painted; clean procedural
+        # circular disc + parametric ring ellipses instead.
         self.assertIn('o2.name === "Saturn"', m)
-        self.assertIn("satGrad", m)
+        self.assertIn("saturnGrad", m)
+        self.assertIn("function satRing(front)", m)
+        self.assertIn('o2.name !== "Saturn"', m)
+        self.assertNotIn("satRy", m)
         # Neptune streak artifact: procedural disc, PNG not painted.
         self.assertIn('o2.name === "Neptune"', m)
         self.assertIn("nepGrad", m)
