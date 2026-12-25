@@ -490,34 +490,46 @@ PlasmoidItem {
                     ctx.rect(0, 0, W, stripTop)
                     ctx.clip()
 
-                    // Horizon line (above tabloid strip by arcBottomMargin)
-                    ctx.beginPath()
-                    ctx.moveTo(cx - R - 8, hy)
-                    ctx.lineTo(cx + R + 8, hy)
-                    ctx.strokeStyle = "rgba(255,255,255,0.30)"
-                    ctx.lineWidth = 1.5
-                    ctx.stroke()
-
-                    ctx.beginPath()
-                    ctx.moveTo(cx - R, hy - 7)
-                    ctx.lineTo(cx - R, hy + 7)
-                    ctx.strokeStyle = "rgba(255,255,255,0.25)"
-                    ctx.lineWidth = 1.5
-                    ctx.stroke()
-                    ctx.beginPath()
-                    ctx.moveTo(cx + R, hy - 7)
-                    ctx.lineTo(cx + R, hy + 7)
-                    ctx.strokeStyle = "rgba(255,255,255,0.25)"
-                    ctx.lineWidth = 1.5
-                    ctx.stroke()
-
-                    // Zenith tick at outer-arc peak (sun center at noon)
-                    ctx.beginPath()
-                    ctx.moveTo(cx, sunPeakY - 6)
-                    ctx.lineTo(cx, sunPeakY + 6)
-                    ctx.strokeStyle = "rgba(255,255,255,0.22)"
-                    ctx.lineWidth = 1
-                    ctx.stroke()
+                    // Horizon line + end/zenith ticks frame the Sun arc,
+                    // so they follow Sun track transparency like the
+                    // outer arc (fixed alphas at the 87% default, 0 at
+                    // 100%): fixed alpha here left the horizontal line
+                    // below the arc visible even at 100% transparency.
+                    var horizonAlpha = Math.min(1, 0.30 * root.sunTrackAlpha / 0.13)
+                    var horizonTickAlpha = Math.min(1, 0.25 * root.sunTrackAlpha / 0.13)
+                    var zenithTickAlpha = Math.min(1, 0.22 * root.sunTrackAlpha / 0.13)
+                    if (horizonAlpha > 0.001) {
+                        // Horizon line (above tabloid strip by arcBottomMargin)
+                        ctx.beginPath()
+                        ctx.moveTo(cx - R - 8, hy)
+                        ctx.lineTo(cx + R + 8, hy)
+                        ctx.strokeStyle = "rgba(255,255,255," + horizonAlpha + ")"
+                        ctx.lineWidth = 1.5
+                        ctx.stroke()
+                    }
+                    if (horizonTickAlpha > 0.001) {
+                        ctx.beginPath()
+                        ctx.moveTo(cx - R, hy - 7)
+                        ctx.lineTo(cx - R, hy + 7)
+                        ctx.strokeStyle = "rgba(255,255,255," + horizonTickAlpha + ")"
+                        ctx.lineWidth = 1.5
+                        ctx.stroke()
+                        ctx.beginPath()
+                        ctx.moveTo(cx + R, hy - 7)
+                        ctx.lineTo(cx + R, hy + 7)
+                        ctx.strokeStyle = "rgba(255,255,255," + horizonTickAlpha + ")"
+                        ctx.lineWidth = 1.5
+                        ctx.stroke()
+                    }
+                    if (zenithTickAlpha > 0.001) {
+                        // Zenith tick at outer-arc peak (sun center at noon)
+                        ctx.beginPath()
+                        ctx.moveTo(cx, sunPeakY - 6)
+                        ctx.lineTo(cx, sunPeakY + 6)
+                        ctx.strokeStyle = "rgba(255,255,255," + zenithTickAlpha + ")"
+                        ctx.lineWidth = 1
+                        ctx.stroke()
+                    }
 
                     // Outer sky arc — bottom on horizon; peak under widget
                     // top for sun disk. This arc IS the Sun lane, so it

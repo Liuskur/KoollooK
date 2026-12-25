@@ -6,7 +6,7 @@ Plasma 6 widgets, theme, local accessibility STT, and DJänk animation (window e
 
 | Widget | Plugin ID | Version |
 |--------|-----------|---------|
-| Koollook Planisphere | `com.koollook.planisphere` | 0.7.13 |
+| Koollook Planisphere | `com.koollook.planisphere` | 0.7.14 |
 | Koollook Calendar | `com.koollook.calendar` | 0.7.11 |
 | Koollook Weather | `com.koollook.weather` | 0.7.11 |
 | Koollook Muhurta | `com.koollook.muhurta` | 0.7.10 |

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Planisphere 0.7.14: horizon line below the arc (plus end/zenith ticks) follows Sun track transparency instead of fixed alpha — 100% hides it, default 87% look unchanged
 - Planisphere 0.7.13: track transparency actually reaches 100% invisible — outer sky arc (Sun lane) follows Sun transparency instead of fixed 0.20 alpha, lanes skip stroking at alpha 0, repaint on alpha binding change (not only kcfg signals, cached-schema safe), config spinboxes bound to cfg values. Alpha: 100%→0, 0%→1, default 87%→0.13
 
 - Planisphere 0.7.12 (2026-12-25, Rait): planet/Sun/Moon track line transparency % configurable separately (0 opaque … 100 invisible, default 87 = previous 0.13 alpha), EN+ET config spinboxes, additive kcfg keys, bodies/labels unaffected

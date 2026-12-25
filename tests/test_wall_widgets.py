@@ -74,6 +74,9 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn("if (laneAlpha > 0.001)", m)
         self.assertIn("var outerArcAlpha = Math.min(1, 0.20 * root.sunTrackAlpha / 0.13)", m)
         self.assertIn("if (outerArcAlpha > 0.001)", m)
+        self.assertIn("var horizonAlpha = Math.min(1, 0.30 * root.sunTrackAlpha / 0.13)", m)
+        self.assertIn("if (horizonAlpha > 0.001)", m)
+        self.assertNotIn('"rgba(255,255,255,0.30)"', m)
         self.assertNotIn('strokeStyle = "rgba(255,255,255,0.20)"', m)
         # Repaint on alpha binding change, not only kcfg signals.
         for handler in ("onPlanetTrackAlphaChanged: skyPaintTick++",
