@@ -107,6 +107,16 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertNotIn("Earthshine", m)
         self.assertNotIn("rgba(38,42,52,0.9)", m)
         self.assertNotIn("Soft horizon tint for Moon", m)
+        # Phase map: 0=new (Moon0 dark), 180=full (Moon4 bright);
+        # new/full must not be swapped again.
+        self.assertIn("var phaseMap = [0, 3, 2, 1, 4, 7, 6, 5]", m)
+        # No black overlay layer; dynamic red kept exactly.
+        self.assertNotIn("rgba(40,8,0,", m)
+        self.assertIn('"rgba(220,45,5," + (low * 0.55)', m)
+        self.assertIn('"rgba(220,45,5," + (moonLow * 0.55 * moonAlpha)', m)
+        # Moonrise/moonset gradually translucent smoothstep ramp.
+        self.assertIn("moonAlpha = 0.12 + 0.88 * mFade", m)
+        self.assertIn("mFade * mFade * (3 - 2 * mFade)", m)
         # Saturn transparent disc hole filled by base disc.
         self.assertIn('o2.name === "Saturn"', m)
         self.assertIn("satGrad", m)

@@ -691,6 +691,22 @@ PlasmoidItem {
                                 }
                                 ctx.restore()
                             }
+                            // Moonrise/moonset: gradually translucent near
+                            // the horizon (smooth alpha ramp by arc frac),
+                            // full opacity once well up. No black tint.
+                            var moonAlpha = 1
+                            var moonLow = 0
+                            if (o2.name === "Moon") {
+                                var mDayF = Math.max(0, Math.min(1, o2.frac))
+                                var mEdge = Math.min(mDayF, 1 - mDayF)
+                                var mFade = Math.max(0, Math.min(1, mEdge / 0.10))
+                                mFade = mFade * mFade * (3 - 2 * mFade) // smoothstep
+                                moonAlpha = 0.12 + 0.88 * mFade
+                                var mElev = Math.max(0, Math.min(1, (hy - oy2) / Math.max(1, R)))
+                                var mEdgeDay = Math.max(0, 1 - mEdge * 4)
+                                moonLow = Math.max(0, Math.min(1,
+                                    Math.max(1 - mElev * 1.35, mEdgeDay * 0.85)))
+                            }
                             if (o2.name === "Saturn") {
                                 // Saturn PNGs have a transparent hole in
                                 // the disc (black on dark glass): paint a
@@ -739,7 +755,22 @@ PlasmoidItem {
                                 ctx.fillRect(-nepR, nepR * 0.52, nepR * 2, nepR * 0.12)
                                 ctx.restore()
                             } else {
-                                paintBody(1)
+                                paintBody(o2.name === "Moon" ? moonAlpha : 1)
+                            }
+                            // Moon: dynamic red overlay near rise/set
+                            // (kept, same reds as Sun) — black overlay
+                            // layer removed entirely.
+                            if (o2.name === "Moon" && moonLow > 0.04) {
+                                ctx.save()
+                                ctx.beginPath()
+                                ctx.arc(ox2, oy2, sz2 * 0.98, 0, Math.PI * 2)
+                                ctx.clip()
+                                ctx.globalCompositeOperation = "source-atop"
+                                ctx.fillStyle = "rgba(220,45,5," + (moonLow * 0.55 * moonAlpha) + ")"
+                                ctx.fillRect(ox2 - sz2, oy2 - sz2, sz2 * 2, sz2 * 2)
+                                ctx.fillStyle = "rgba(255,100,20," + (moonLow * 0.22 * moonAlpha) + ")"
+                                ctx.fillRect(ox2 - sz2, oy2 - sz2, sz2 * 2, sz2 * 2)
+                                ctx.restore()
                             }
 
                             // Sun: red/dark at rise & set ↔ bright/yellow at zenith
@@ -757,10 +788,10 @@ PlasmoidItem {
                                 ctx.clip()
 
                                 if (low > 0.04) {
-                                    // Darken + deep red/orange near horizon
+                                    // Deep red/orange near horizon (dynamic
+                                    // red overlay kept exactly; black
+                                    // overlay layer removed)
                                     ctx.globalCompositeOperation = "source-atop"
-                                    ctx.fillStyle = "rgba(40,8,0," + (low * 0.42) + ")"
-                                    ctx.fillRect(ox2 - sz2, oy2 - sz2, sz2 * 2, sz2 * 2)
                                     ctx.fillStyle = "rgba(220,45,5," + (low * 0.55) + ")"
                                     ctx.fillRect(ox2 - sz2, oy2 - sz2, sz2 * 2, sz2 * 2)
                                     ctx.fillStyle = "rgba(255,100,20," + (low * 0.22) + ")"
@@ -1246,7 +1277,11 @@ PlasmoidItem {
                 var moonImageIndex = 0
                 if (name === "Moon") {
                     var phase = Astronomy.MoonPhase(date)
-                    var phaseMap = [4, 3, 2, 1, 0, 7, 6, 5]
+                    // MoonPhase: 0=new, 180=full. Moon0 is the dark new-moon
+                    // artwork, Moon4 the bright full moon (pixel-checked);
+                    // the old map swapped new/full, so a full moon drew
+                    // the black new-moon disc ("dark tint over it").
+                    var phaseMap = [0, 3, 2, 1, 4, 7, 6, 5]
                     if (isFinite(phase)) {
                         var phaseIdx = Math.floor(phase / 45) % 8
                         moonImageIndex = phaseMap[(phaseIdx + 8) % 8]

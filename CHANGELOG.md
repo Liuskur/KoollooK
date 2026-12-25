@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Planisphere 0.7.17 (2026-12-25, Rait): moon dark tint root-caused — phase map swapped new/full (Moon0 dark new-moon artwork drawn at full moon; pixel-checked Moon0 mean RGB ~22 vs Moon4 full ~123), map fixed [0,3,2,1,4,7,6,5]; black overlay layer removed from dynamic red rise/set effect, red/orange kept exactly and applied to Moon too; moonrise/moonset gradually translucent (smoothstep alpha ramp by arc frac, full opacity well up), no black tint
+
 - Planisphere 0.7.16 (2026-12-25, Rait): moon tint removed — earthshine lift, elephant rim, and horizon tint gone, moon image rendered as-is
 
 - Planisphere 0.7.15 / Weather 0.7.12 / Calendar 0.7.12 (2026-12-25, Rait): Moon never fully black (earthshine lift + elephant rim), Saturn transparent disc hole filled with cream disc base, Neptune bright streak artifact replaced by clean procedural disc; one Celestial bodies track transparency setting (Taevakehade jälje läbipaistvus, default 87%, legacy per-body keys migrated/synced) instead of three; planet names/size labels renamed Celestial bodies (Taevakehad); canvas fill function + config removed entirely; celestial positions/clock computed arithmetically for the full current minute, timer aligned to minute boundary; glass/plasma Appearance settings always visible (no style-based hiding) in planisphere/weather/calendar; Weather wallScale now scales by inner box after frame padding and daily/hourly rows shrink to fit (no content under bottom edge)
