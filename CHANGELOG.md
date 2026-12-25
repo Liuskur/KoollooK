@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Planisphere 0.7.19 (2026-12-25, Rait): Saturn procedural redrawn at artwork detail to sit with the other planet PNGs — 20 wavy latitudinal bands, deterministic turbulent streaks, oval storms, ring shadow on disc, limb darkening/terminator with upper-left highlight, crisp rim, 17 shaded ring bands (C/B/A rings, Cassini division, Encke gap), circular undistorted disc, tilt-variant ring openness; Neptune rod removed — soft wavy bands only (no straight streak) and the true-position leader/dot geometry helper no longer drawn (looked like a rod attached to nudged bodies); separation stays invisible. Simulation-rendered and visually verified large/small before push
+
 - Planisphere 0.7.18 (2026-12-25, Rait): moon no longer translucent during rise/set — full opacity always, fade removed entirely; dynamic red overlay horizon window narrowed (ends faster on moonrise, starts later on moonset); Saturn exchanged for a better one — skewed PNG variants (disc squashed into an ellipse, black spot artifact) no longer painted, clean procedural circular disc + parametric ring ellipses by tilt variant, undistorted, no transparent hole
 
 - Planisphere 0.7.17 (2026-12-25, Rait): moon dark tint root-caused — phase map swapped new/full (Moon0 dark new-moon artwork drawn at full moon; pixel-checked Moon0 mean RGB ~22 vs Moon4 full ~123), map fixed [0,3,2,1,4,7,6,5]; black overlay layer removed from dynamic red rise/set effect, red/orange kept exactly and applied to Moon too; moonrise/moonset gradually translucent (smoothstep alpha ramp by arc frac, full opacity well up), no black tint

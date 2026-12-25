@@ -125,13 +125,27 @@ class WallWidgetsTest(unittest.TestCase):
         # ellipse + black spot) not painted; clean procedural
         # circular disc + parametric ring ellipses instead.
         self.assertIn('o2.name === "Saturn"', m)
-        self.assertIn("saturnGrad", m)
+        # Artwork-detail procedural Saturn: latitudinal bands,
+        # turbulence, ring shadow, limb, Cassini/Encke gaps.
+        self.assertIn("var latBands = [", m)
+        self.assertIn("Cassini division", m)
+        self.assertIn("Encke gap", m)
+        self.assertIn("Ring shadow across the disc", m)
+        self.assertIn("Limb darkening", m)
         self.assertIn("function satRing(front)", m)
+        # Saturn-local radius must not clobber the sky radius R.
+        self.assertIn("var satR = satDiscR", m)
         self.assertIn('o2.name !== "Saturn"', m)
         self.assertNotIn("satRy", m)
         # Neptune streak artifact: procedural disc, PNG not painted.
         self.assertIn('o2.name === "Neptune"', m)
         self.assertIn("nepGrad", m)
+        # No rod/streak on Neptune: soft wavy bands only, and
+        # no true-position leader/dot geometry helper drawn.
+        self.assertIn("var nepBands = [", m)
+        self.assertNotIn("fillRect(-nepR, -nepR * 0.42", m)
+        self.assertNotIn("True-position dot + leader", m)
+        self.assertNotIn("ld.tx", m)
 
     def test_glass_settings_always_visible(self):
         a = read("shared/appearance/ConfigAppearance.qml")
