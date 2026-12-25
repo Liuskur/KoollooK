@@ -135,6 +135,11 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn("Curved ring shadow across the disc", m)
         self.assertIn("Limb darkening", m)
         self.assertIn("function satRing(front)", m)
+        # heic2312a reference look, procedural only; darker rings.
+        self.assertIn("heic2312a", m)
+        self.assertIn("Ring spokes (heic2312a)", m)
+        self.assertIn("mixc([104, 94, 78], [194, 184, 162], bright)", m)
+        self.assertIn("var satRot = -0.14", m)
         # Saturn-local radius must not clobber the sky radius R.
         self.assertIn("var satR = satDiscR", m)
         self.assertIn('o2.name !== "Saturn"', m)
