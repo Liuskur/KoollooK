@@ -29,14 +29,11 @@ msgstr "Rakendatud!"
 msgid "Automatic (location, else Plasma language)"
 msgstr "Automaatne (asukoht, muidu Plasma keel)"
 
-msgid "Automatic planet names use the country at this location (KDE locale data). Plasma language follows Regional Settings. Search sets latitude and longitude. Glass settings are on the Appearance tab."
-msgstr "Automaatsed planeedinimed kasutavad selle asukoha riiki (KDE lokaadiandmed). Plasma keel järgib piirkondlikke seadeid. Otsing määrab laius- ja pikkuskraadi. Klaasiseaded on vahekaardil Välimus."
+msgid "Automatic celestial body names use the country at this location (KDE locale data). Plasma language follows Regional Settings. Search sets latitude and longitude. Glass settings are on the Appearance tab."
+msgstr "Automaatsed taevakehade nimed kasutavad selle asukoha riiki (KDE lokaadiandmed). Plasma keel järgib piirkondlikke seadeid. Otsing määrab laius- ja pikkuskraadi. Klaasiseaded on vahekaardil Välimus."
 
 msgid "Blur radius (px):"
 msgstr "Hägustuse raadius (px):"
-
-msgid "Canvas fill (%):"
-msgstr "Lõuendi täide (%):"
 
 msgid "Chameleon"
 msgstr "Kameeleon"
@@ -107,11 +104,11 @@ msgstr "Kleebi stiil"
 msgid "Periods start at local sunrise. Glass settings are on the Appearance tab."
 msgstr "Perioodid algavad kohaliku päikesetõusuga. Klaasiseaded on vahekaardil Välimus."
 
-msgid "Planet names:"
-msgstr "Planeetide nimed:"
+msgid "Celestial bodies names:"
+msgstr "Taevakehade nimed:"
 
-msgid "Planet size (×10):"
-msgstr "Planeetide suurus (×10):"
+msgid "Celestial bodies size (×10):"
+msgstr "Taevakehade suurus (×10):"
 
 msgid "Planisphere"
 msgstr "Planisfäär"
@@ -159,8 +156,8 @@ msgstr "Tooni läbipaistmatus (%):"
 msgid "Sky labels:"
 msgstr "Taevasildid:"
 
-msgid "Show planet name labels in the sky"
-msgstr "Näita taevas planeetide nimesilte"
+msgid "Show celestial body name labels in the sky"
+msgstr "Näita taevas taevakehade nimesilte"
 
 msgid "Koollook Planisphere"
 msgstr "Koollook Planisfäär"
@@ -174,11 +171,8 @@ msgstr "Kell:"
 msgid "Show clock"
 msgstr "Näita kella"
 
-msgid "Planet track transparency (%):"
-msgstr "Planeetide rajajoone läbipaistvus (%):"
-
-msgid "Sun track transparency (%):"
-msgstr "Päikese rajajoone läbipaistvus (%):"
+msgid "Celestial bodies track transparency (%):"
+msgstr "Taevakehade jälje läbipaistvus (%):"
 
 msgid "Moon track transparency (%):"
 msgstr "Kuu rajajoone läbipaistvus (%):"

@@ -25,7 +25,7 @@ PlasmoidItem {
     }
     // ── Location / sky (same lat/lon keys as Weather widget) ──────────
     // Config is user-editable: clamp on read (ranges match the config
-    // page: planetScale 0.5…3.0, bgOpacity 0…1) and fall back to the
+    // page: planetScale 0.5…3.0) and fall back to the
     // defaults for NaN, so no NaN can reach the astronomy or the canvas.
     function _clampConfig(value, lo, hi, fallback) {
         var n = Number(value)
@@ -34,28 +34,44 @@ PlasmoidItem {
     readonly property real userLat: _clampConfig(Plasmoid.configuration.latitude, -90, 90, 59.43696)
     readonly property real userLon: _clampConfig(Plasmoid.configuration.longitude, -180, 180, 24.75353)
     readonly property real planetScale: _clampConfig(Plasmoid.configuration.planetScale, 0.5, 3.0, 1.8)
-    readonly property real bgOpacity: _clampConfig(Plasmoid.configuration.bgOpacity, 0, 1, 0)
     readonly property bool showSkyLabels: Plasmoid.configuration.showSkyLabels === true
-    // Track line transparency % (0 opaque … 100 invisible); default
-    // 87 = the previous fixed 0.13 alpha. Bodies/labels unaffected.
+    // Celestial bodies track transparency % (0 opaque … 100
+    // invisible), one setting for every track line; default 87 =
+    // the previous fixed 0.13 alpha. Bodies/labels unaffected.
+    // Migration: the pre-0.7.15 per-body keys stay in the schema;
+    // until the single key is written (config page syncs all of
+    // them), a non-default old planet value is honoured.
     function trackAlphaFor(transparencyPct) {
         // 100% transparent -> alpha 0 (invisible), 0% -> alpha 1,
         // default 87% -> alpha 0.13.
         return 1 - _clampConfig(transparencyPct, 0, 100, 87) / 100
     }
-    readonly property real planetTrackAlpha: trackAlphaFor(Plasmoid.configuration.planetTrackTransparencyPct)
-    readonly property real sunTrackAlpha: trackAlphaFor(Plasmoid.configuration.sunTrackTransparencyPct)
-    readonly property real moonTrackAlpha: trackAlphaFor(Plasmoid.configuration.moonTrackTransparencyPct)
-    // Repaint on the alpha bindings themselves, not only on kcfg
-    // change signals: a widget updated while plasmashell runs may
-    // not have the new keys' signals in its cached schema, but the
-    // binding still updates when configuration is written.
-    onPlanetTrackAlphaChanged: skyPaintTick++
-    onSunTrackAlphaChanged: skyPaintTick++
-    onMoonTrackAlphaChanged: skyPaintTick++
+    readonly property real trackTransparencyPct: {
+        var single = Number(Plasmoid.configuration.celestialTrackTransparencyPct)
+        if (isFinite(single) && single !== 87)
+            return _clampConfig(single, 0, 100, 87)
+        var legacy = Number(Plasmoid.configuration.planetTrackTransparencyPct)
+        return _clampConfig(isFinite(legacy) ? legacy : single, 0, 100, 87)
+    }
+    readonly property real celestialTrackAlpha: trackAlphaFor(trackTransparencyPct)
+    // Repaint on the alpha binding itself, not only on kcfg change
+    // signals: a widget updated while plasmashell runs may not have
+    // the new key's signal in its cached schema, but the binding
+    // still updates when configuration is written.
+    onCelestialTrackAlphaChanged: skyPaintTick++
     function trackAlpha(name) {
-        return name === "Sun" ? sunTrackAlpha
-            : name === "Moon" ? moonTrackAlpha : planetTrackAlpha
+        return celestialTrackAlpha
+    }
+
+    // Full-minute state: positions/clock are computed arithmetically
+    // for the current whole minute (seconds truncated), refreshed
+    // by a timer aligned to the next minute boundary.
+    function currentMinuteMs() {
+        var t = Date.now() + root.timeOffsetHours * 3600000
+        return Math.floor(t / 60000) * 60000
+    }
+    function msToNextMinute() {
+        return 60000 - (Date.now() % 60000) + 50
     }
 
     readonly property string planetNameLang: {
@@ -87,14 +103,7 @@ PlasmoidItem {
         function onLongitudeChanged() { root.refreshSky() }
         function onPlanetScaleChanged() { root.refreshSky() }
         function onShowSkyLabelsChanged() { root.skyPaintTick++ }
-        function onPlanetTrackTransparencyPctChanged() { root.skyPaintTick++ }
-        function onSunTrackTransparencyPctChanged() { root.skyPaintTick++ }
-        function onMoonTrackTransparencyPctChanged() { root.skyPaintTick++ }
-        function onBgOpacityChanged() {
-            // skyCanvas lives inside fullRepresentation and is not in
-            // scope here; the canvas repaints on skyPaintTick changes.
-            root.skyPaintTick++
-        }
+        function onCelestialTrackTransparencyPctChanged() { root.skyPaintTick++ }
     }
 
     property var iconConfig: ({
@@ -424,10 +433,15 @@ PlasmoidItem {
                 }
 
                 Timer {
-                    interval: 60000
+                    id: minuteTimer
+                    interval: root.msToNextMinute()
                     running: skyCanvas.visible
-                    repeat: true
-                    onTriggered: root.refreshSky()
+                    repeat: false
+                    onTriggered: {
+                        root.refreshSky()
+                        interval = root.msToNextMinute()
+                        restart()
+                    }
                 }
 
                 Connections {
@@ -442,17 +456,6 @@ PlasmoidItem {
                     var W = width
                     var H = height
                     ctx.clearRect(0, 0, W, H)
-
-                    // Optional fill — default 0 = fully transparent glass
-                    if (root.bgOpacity > 0.001) {
-                        ctx.fillStyle = "rgba(17,24,39," + root.bgOpacity + ")"
-                        ctx.beginPath()
-                        if (typeof ctx.roundRect === "function")
-                            ctx.roundRect(0, 0, W, H, 10)
-                        else
-                            ctx.rect(0, 0, W, H)
-                        ctx.fill()
-                    }
 
                     if (!isFinite(W) || !isFinite(H) || W < 40 || H < 40) return
 
@@ -491,13 +494,13 @@ PlasmoidItem {
                     ctx.clip()
 
                     // Horizon line + end/zenith ticks frame the Sun arc,
-                    // so they follow Sun track transparency like the
+                    // so they follow celestial track transparency like the
                     // outer arc (fixed alphas at the 87% default, 0 at
                     // 100%): fixed alpha here left the horizontal line
                     // below the arc visible even at 100% transparency.
-                    var horizonAlpha = Math.min(1, 0.30 * root.sunTrackAlpha / 0.13)
-                    var horizonTickAlpha = Math.min(1, 0.25 * root.sunTrackAlpha / 0.13)
-                    var zenithTickAlpha = Math.min(1, 0.22 * root.sunTrackAlpha / 0.13)
+                    var horizonAlpha = Math.min(1, 0.30 * root.celestialTrackAlpha / 0.13)
+                    var horizonTickAlpha = Math.min(1, 0.25 * root.celestialTrackAlpha / 0.13)
+                    var zenithTickAlpha = Math.min(1, 0.22 * root.celestialTrackAlpha / 0.13)
                     if (horizonAlpha > 0.001) {
                         // Horizon line (above tabloid strip by arcBottomMargin)
                         ctx.beginPath()
@@ -533,10 +536,10 @@ PlasmoidItem {
 
                     // Outer sky arc — bottom on horizon; peak under widget
                     // top for sun disk. This arc IS the Sun lane, so it
-                    // follows Sun track transparency (0.20 at the 87%
+                    // follows celestial track transparency (0.20 at the 87%
                     // default, 0 at 100%): a fixed alpha here left a
                     // visible Sun line even at 100% transparency.
-                    var outerArcAlpha = Math.min(1, 0.20 * root.sunTrackAlpha / 0.13)
+                    var outerArcAlpha = Math.min(1, 0.20 * root.celestialTrackAlpha / 0.13)
                     if (outerArcAlpha > 0.001) {
                         ctx.beginPath()
                         ctx.arc(cx, hy, R, Math.PI, 0, false)
@@ -688,7 +691,76 @@ PlasmoidItem {
                                 }
                                 ctx.restore()
                             }
-                            paintBody(1)
+                            if (o2.name === "Saturn") {
+                                // Saturn PNGs have a transparent hole in
+                                // the disc (black on dark glass): paint a
+                                // cream disc base under the artwork, sized
+                                // to the tilt variant, so the hole is filled.
+                                var satRy = [0.49, 0.43, 0.37, 0.31, 0.25][Math.max(0, Math.min(4, Math.round(o2.imageIndex || 0)))]
+                                var satGrad = ctx.createRadialGradient(
+                                    ox2 - sz2 * 0.18, oy2 - sz2 * 0.18, sz2 * 0.05,
+                                    ox2, oy2, sz2 * 0.55)
+                                satGrad.addColorStop(0, "#f6e3ba")
+                                satGrad.addColorStop(0.7, "#e8cf9e")
+                                satGrad.addColorStop(1, "#c9a877")
+                                ctx.save()
+                                ctx.translate(ox2, oy2)
+                                ctx.scale(1, satRy / 0.50)
+                                ctx.beginPath()
+                                ctx.arc(0, 0, sz2 * 0.50, 0, Math.PI * 2)
+                                ctx.fillStyle = satGrad
+                                ctx.fill()
+                                ctx.restore()
+                            }
+                            if (o2.name === "Neptune") {
+                                // Neptune.png carries a bright diagonal
+                                // streak artifact: draw a clean procedural
+                                // disc (gradient + subtle bands) instead.
+                                var nepR = sz2 * 0.703
+                                ctx.save()
+                                ctx.beginPath()
+                                ctx.arc(ox2, oy2, nepR, 0, Math.PI * 2)
+                                ctx.clip()
+                                var nepGrad = ctx.createRadialGradient(
+                                    ox2 - nepR * 0.45, oy2 - nepR * 0.5, nepR * 0.1,
+                                    ox2, oy2, nepR * 1.25)
+                                nepGrad.addColorStop(0, "#6db3e8")
+                                nepGrad.addColorStop(0.45, "#2e7cc4")
+                                nepGrad.addColorStop(1, "#123a63")
+                                ctx.fillStyle = nepGrad
+                                ctx.fillRect(ox2 - nepR, oy2 - nepR, nepR * 2, nepR * 2)
+                                ctx.translate(ox2, oy2)
+                                ctx.rotate(-0.12)
+                                ctx.fillStyle = "rgba(255,255,255,0.10)"
+                                ctx.fillRect(-nepR, -nepR * 0.42, nepR * 2, nepR * 0.16)
+                                ctx.fillStyle = "rgba(8,32,64,0.18)"
+                                ctx.fillRect(-nepR, nepR * 0.08, nepR * 2, nepR * 0.20)
+                                ctx.fillStyle = "rgba(255,255,255,0.07)"
+                                ctx.fillRect(-nepR, nepR * 0.52, nepR * 2, nepR * 0.12)
+                                ctx.restore()
+                            } else {
+                                paintBody(1)
+                            }
+                            if (o2.name === "Moon") {
+                                // Earthshine floor: never a fully black
+                                // moon. Additive lift inside the disc keeps
+                                // phase texture visible at new moon.
+                                ctx.save()
+                                ctx.beginPath()
+                                ctx.arc(ox2, oy2, sz2 * 0.96, 0, Math.PI * 2)
+                                ctx.clip()
+                                ctx.globalCompositeOperation = "lighter"
+                                ctx.fillStyle = "rgba(38,42,52,0.9)"
+                                ctx.fillRect(ox2 - sz2, oy2 - sz2, sz2 * 2, sz2 * 2)
+                                ctx.restore()
+                                ctx.save()
+                                ctx.beginPath()
+                                ctx.arc(ox2, oy2, sz2 * 0.96, 0, Math.PI * 2)
+                                ctx.strokeStyle = "rgba(231,191,126,0.28)"
+                                ctx.lineWidth = 1
+                                ctx.stroke()
+                                ctx.restore()
+                            }
 
                             // Sun: red/dark at rise & set ↔ bright/yellow at zenith
                             if (o2.name === "Sun") {
@@ -798,7 +870,7 @@ PlasmoidItem {
                 font.weight: Font.DemiBold
                 text: {
                     var _ = root.skyPaintTick  // rebind on every scrub tick
-                    var d = new Date(Date.now() + root.timeOffsetHours * 3600000)
+                    var d = new Date(root.currentMinuteMs())
                     var hh = d.getHours()
                     var mm = d.getMinutes()
                     return (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm
@@ -1117,7 +1189,7 @@ PlasmoidItem {
     // ── Astronomy ─────────────────────────────────────────────────────
 
     function computeObjects() {
-        var date = new Date(new Date().getTime() + root.timeOffsetHours * 3600000)
+        var date = new Date(root.currentMinuteMs())
         if (isNaN(date.getTime()))
             date = new Date()
         var observer

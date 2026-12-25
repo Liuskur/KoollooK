@@ -8,7 +8,7 @@ Latitude and longitude are this applet’s own config (not System Settings locat
 
 Astronomy uses those coordinates only. Changing Weather’s station does not move the sky.
 
-## Planet names
+## Celestial bodies names
 
 Internal body ids stay English (`Sun`, `Moon`, `Mercury`, …) so the astronomy engine is untouched.
 
@@ -18,7 +18,7 @@ Displayed names:
 2. **Plasma language** — `Qt.locale()` from System Settings → Regional Settings → Language. Independent of the map location.
 3. A specific language from the combo (Estonian, English, Finnish, …).
 
-Configure: **Planisphere → Planet names**. Changing the language only relabels the cards; rise/set times are not recomputed.
+Configure: **Planisphere → Celestial bodies names**. Changing the language only relabels the cards; rise/set times are not recomputed.
 
 ## What it does not share
 
@@ -31,5 +31,5 @@ Configure: **Planisphere → Planet names**. Changing the language only relabels
 
 Right-click → **Configure KoollooK Planisphere…**
 
-- **Planisphere:** location search, planet name language, planet size, canvas fill.
+- **Planisphere:** location search, celestial body name language, celestial bodies size, celestial bodies track transparency.
 - **Appearance:** shared KoollooK glass.

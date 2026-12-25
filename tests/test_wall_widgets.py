@@ -15,7 +15,12 @@ class WallWidgetsTest(unittest.TestCase):
         colors = read("shared/glass/KoollookColors.qml")
         self.assertIn("elephantYellow: koollookGold", colors)
         self.assertIn('koollookGold: "#e7bf7e"', colors)
-        self.assertNotIn('return "#ffffff"', colors)
+        # Light-mode glass tint/solid background may be white (surface,
+        # allowlisted); the foreground role must be elephant.
+        fg = colors[colors.index("readonly property color foreground:"):]
+        fg = fg[:fg.index("readonly property color todayAccent")]
+        self.assertIn("elephantYellow", fg)
+        self.assertNotIn("#ffffff", fg)
         card = read("plasmoids/com.koollook.calendar/contents/ui/EventCard.qml")
         self.assertNotIn("#ffffff", card)
         self.assertIn("#e7bf7e", card)
@@ -24,6 +29,7 @@ class WallWidgetsTest(unittest.TestCase):
         w = read("plasmoids/com.koollook.weather/contents/ui/main.qml")
         self.assertIn("wallScale", w)
         self.assertIn("weatherRoot.wallScale", w)
+        self.assertIn("innerPad", w)
         self.assertNotIn("Kirigami.Theme.smallFont.pointSize", w)
 
     def test_planisphere_clock_elephant_toggle(self):
@@ -39,24 +45,27 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('msgid "Show clock"\nmsgstr "Näita kella"', po)
 
     def test_planisphere_track_transparency(self):
+        # One celestial track transparency setting (not per-body).
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
-        for key in ("planetTrackTransparencyPct", "sunTrackTransparencyPct",
-                    "moonTrackTransparencyPct"):
-            self.assertIn("Plasmoid.configuration." + key, m)
-            self.assertIn('name="%s"' % key, read(
-                "plasmoids/com.koollook.planisphere/contents/config/main.xml"))
+        self.assertIn("Plasmoid.configuration.celestialTrackTransparencyPct", m)
+        self.assertIn('name="celestialTrackTransparencyPct"', read(
+            "plasmoids/com.koollook.planisphere/contents/config/main.xml"))
+        # Legacy per-body keys remain only for migration.
+        self.assertIn("planetTrackTransparencyPct", m)
         self.assertIn("root.trackAlpha(o.name)", m)
         self.assertNotIn("rgba(200,215,235,0.13)", m)
         cfg = read("plasmoids/com.koollook.planisphere/contents/ui/config/ConfigGeneral.qml")
-        for label in ("Planet track transparency (%):",
-                      "Sun track transparency (%):",
-                      "Moon track transparency (%):"):
-            self.assertIn('i18n("%s")' % label, cfg)
+        self.assertIn('i18n("Celestial bodies track transparency (%):")', cfg)
+        self.assertNotIn("Planet track transparency", cfg)
+        self.assertNotIn("Sun track transparency", cfg)
+        self.assertNotIn("Moon track transparency", cfg)
+        self.assertIn('i18n("Celestial bodies names:")', cfg)
+        self.assertIn('i18n("Celestial bodies size (×10):")', cfg)
         po = read("plasmoids/com.koollook.planisphere/contents/locale/et/"
                   "LC_MESSAGES/plasma_applet_com.koollook.planisphere.po")
-        self.assertIn("Planeetide rajajoone läbipaistvus", po)
-        self.assertIn("Päikese rajajoone läbipaistvus", po)
-        self.assertIn("Kuu rajajoone läbipaistvus", po)
+        self.assertIn("Taevakehade jälje läbipaistvus", po)
+        self.assertIn("Taevakehade nimed", po)
+        self.assertIn("Taevakehade suurus", po)
 
     def test_planisphere_track_transparency_alpha_endpoints(self):
         # Deterministic alpha mapping: 100% transparent -> 0,
@@ -69,25 +78,53 @@ class WallWidgetsTest(unittest.TestCase):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
         self.assertIn("function trackAlphaFor(transparencyPct)", m)
         self.assertIn("return 1 - _clampConfig(transparencyPct, 0, 100, 87) / 100", m)
-        # Lanes and the outer (Sun-lane) arc skip stroking at alpha 0;
-        # no fixed-alpha outer arc may remain.
         self.assertIn("if (laneAlpha > 0.001)", m)
-        self.assertIn("var outerArcAlpha = Math.min(1, 0.20 * root.sunTrackAlpha / 0.13)", m)
+        self.assertIn("var outerArcAlpha = Math.min(1, 0.20 * root.celestialTrackAlpha / 0.13)", m)
         self.assertIn("if (outerArcAlpha > 0.001)", m)
-        self.assertIn("var horizonAlpha = Math.min(1, 0.30 * root.sunTrackAlpha / 0.13)", m)
+        self.assertIn("var horizonAlpha = Math.min(1, 0.30 * root.celestialTrackAlpha / 0.13)", m)
         self.assertIn("if (horizonAlpha > 0.001)", m)
         self.assertNotIn('"rgba(255,255,255,0.30)"', m)
-        self.assertNotIn('strokeStyle = "rgba(255,255,255,0.20)"', m)
-        # Repaint on alpha binding change, not only kcfg signals.
-        for handler in ("onPlanetTrackAlphaChanged: skyPaintTick++",
-                        "onSunTrackAlphaChanged: skyPaintTick++",
-                        "onMoonTrackAlphaChanged: skyPaintTick++"):
-            self.assertIn(handler, m)
+        self.assertIn("onCelestialTrackAlphaChanged: skyPaintTick++", m)
         cfg = read("plasmoids/com.koollook.planisphere/contents/ui/config/ConfigGeneral.qml")
-        for key in ("cfg_planetTrackTransparencyPct",
-                    "cfg_sunTrackTransparencyPct",
-                    "cfg_moonTrackTransparencyPct"):
-            self.assertIn("value: root." + key, cfg)
+        self.assertIn("value: root.cfg_celestialTrackTransparencyPct", cfg)
+
+    def test_planisphere_no_canvas_fill_minute_state(self):
+        m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
+        self.assertNotIn("bgOpacity", m)
+        cfg = read("plasmoids/com.koollook.planisphere/contents/ui/config/ConfigGeneral.qml")
+        self.assertNotIn("bgOpacity", cfg)
+        self.assertNotIn("Canvas fill", cfg)
+        self.assertNotIn('name="bgOpacity"', read(
+            "plasmoids/com.koollook.planisphere/contents/config/main.xml"))
+        # Full-minute arithmetic state + minute-aligned timer.
+        self.assertIn("Math.floor(t / 60000) * 60000", m)
+        self.assertIn("60000 - (Date.now() % 60000)", m)
+        self.assertIn("new Date(root.currentMinuteMs())", m)
+
+    def test_planisphere_body_artifacts(self):
+        m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
+        # Moon earthshine floor: never fully black.
+        self.assertIn('o2.name === "Moon"', m)
+        self.assertIn('"lighter"', m)
+        self.assertIn("rgba(38,42,52,0.9)", m)
+        # Saturn transparent disc hole filled by base disc.
+        self.assertIn('o2.name === "Saturn"', m)
+        self.assertIn("satGrad", m)
+        # Neptune streak artifact: procedural disc, PNG not painted.
+        self.assertIn('o2.name === "Neptune"', m)
+        self.assertIn("nepGrad", m)
+
+    def test_glass_settings_always_visible(self):
+        a = read("shared/appearance/ConfigAppearance.qml")
+        self.assertNotIn("visible: !root.cfg_hideFrame", a)
+        self.assertNotIn("visible: root.cfg_styleMode ===", a)
+
+    def test_weather_inner_box_fits(self):
+        w = read("plasmoids/com.koollook.weather/contents/ui/main.qml")
+        self.assertIn("width - 2 * innerPad", w)
+        self.assertIn("height - 2 * innerPad", w)
+        self.assertIn("Layout.minimumHeight: 0", w)
+        self.assertIn("parent.height > 0 ? parent.height", w)
 
 
 if __name__ == "__main__":

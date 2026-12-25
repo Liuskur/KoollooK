@@ -23,12 +23,14 @@ Item {
     property double cfg_planetScaleDefault: 1.8
     property string cfg_planetNameLanguage: "auto"
     property string cfg_planetNameLanguageDefault: "auto"
-    property double cfg_bgOpacity: 0
-    property double cfg_bgOpacityDefault: 0
     property bool cfg_showSkyLabels: false
     property bool cfg_showSkyLabelsDefault: false
     property bool cfg_showClock: true
     property bool cfg_showClockDefault: true
+    property int cfg_celestialTrackTransparencyPct: 87
+    property int cfg_celestialTrackTransparencyPctDefault: 87
+    // Legacy per-body keys (pre-0.7.15): kept in sync with the single
+    // celestial value so migration/fallback stays consistent.
     property int cfg_planetTrackTransparencyPct: 87
     property int cfg_planetTrackTransparencyPctDefault: 87
     property int cfg_sunTrackTransparencyPct: 87
@@ -114,7 +116,7 @@ Item {
 
             ComboBox {
                 id: langCombo
-                Kirigami.FormData.label: i18n("Planet names:")
+                Kirigami.FormData.label: i18n("Celestial bodies names:")
                 model: root.langLabels
                 currentIndex: Math.max(0, PlanetNames.LANG_IDS.indexOf(root.cfg_planetNameLanguage))
                 onActivated: function (idx) {
@@ -124,7 +126,7 @@ Item {
 
             SpinBox {
                 id: planetScaleSpin
-                Kirigami.FormData.label: i18n("Planet size (×10):")
+                Kirigami.FormData.label: i18n("Celestial bodies size (×10):")
                 from: 5
                 to: 30
                 stepSize: 1
@@ -137,7 +139,7 @@ Item {
             CheckBox {
                 id: skyLabelsCheck
                 Kirigami.FormData.label: i18n("Sky labels:")
-                text: i18n("Show planet name labels in the sky")
+                text: i18n("Show celestial body name labels in the sky")
                 checked: root.cfg_showSkyLabels
                 onToggled: root.cfg_showSkyLabels = checked
             }
@@ -151,44 +153,19 @@ Item {
             }
 
             SpinBox {
-                id: planetTrackSpin
-                Kirigami.FormData.label: i18n("Planet track transparency (%):")
+                id: celestialTrackSpin
+                Kirigami.FormData.label: i18n("Celestial bodies track transparency (%):")
                 from: 0
                 to: 100
                 stepSize: 1
-                value: root.cfg_planetTrackTransparencyPct
-                onValueChanged: if (root._ready) root.cfg_planetTrackTransparencyPct = value
-            }
-
-            SpinBox {
-                id: sunTrackSpin
-                Kirigami.FormData.label: i18n("Sun track transparency (%):")
-                from: 0
-                to: 100
-                stepSize: 1
-                value: root.cfg_sunTrackTransparencyPct
-                onValueChanged: if (root._ready) root.cfg_sunTrackTransparencyPct = value
-            }
-
-            SpinBox {
-                id: moonTrackSpin
-                Kirigami.FormData.label: i18n("Moon track transparency (%):")
-                from: 0
-                to: 100
-                stepSize: 1
-                value: root.cfg_moonTrackTransparencyPct
-                onValueChanged: if (root._ready) root.cfg_moonTrackTransparencyPct = value
-            }
-
-            SpinBox {
-                id: bgOpacitySpin
-                Kirigami.FormData.label: i18n("Canvas fill (%):")
-                from: 0
-                to: 100
-                stepSize: 5
+                value: root.cfg_celestialTrackTransparencyPct
                 onValueChanged: {
-                    if (root._ready)
-                        root.cfg_bgOpacity = value / 100.0
+                    if (root._ready) {
+                        root.cfg_celestialTrackTransparencyPct = value
+                        root.cfg_planetTrackTransparencyPct = value
+                        root.cfg_sunTrackTransparencyPct = value
+                        root.cfg_moonTrackTransparencyPct = value
+                    }
                 }
             }
         }
@@ -197,14 +174,18 @@ Item {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             opacity: 0.7
-            text: i18n("Automatic planet names use the country at this location (KDE locale data). Plasma language follows Regional Settings. Search sets latitude and longitude. Glass settings are on the Appearance tab.")
+            text: i18n("Automatic celestial body names use the country at this location (KDE locale data). Plasma language follows Regional Settings. Search sets latitude and longitude. Glass settings are on the Appearance tab.")
         }
     }
     }
 
     Component.onCompleted: {
         planetScaleSpin.value = Math.round(cfg_planetScale * 10)
-        bgOpacitySpin.value = Math.round(cfg_bgOpacity * 100)
+        // Migrate a non-default legacy per-body value into the single
+        // celestial setting the first time this page opens.
+        if (cfg_celestialTrackTransparencyPct === 87
+                && cfg_planetTrackTransparencyPct !== 87)
+            cfg_celestialTrackTransparencyPct = cfg_planetTrackTransparencyPct
         _ready = true
     }
 }

@@ -76,9 +76,12 @@ PlasmoidItem {
         // far larger than the 22-gridUnit design size; icons and text
         // scale with the widget so it fills that presence. Compact
         // panel representation is unaffected.
+        // Scale by the inner box (after frame padding), not the
+        // outer box: scaling by outer size pushed the last daily
+        // row under the bottom edge.
         readonly property real wallScale: Math.max(1, Math.min(3,
-            Math.min(width / (Kirigami.Units.gridUnit * 22),
-                     height / (Kirigami.Units.gridUnit * 22))))
+            Math.min(Math.max(0, width - 2 * innerPad) / (Kirigami.Units.gridUnit * 22),
+                     Math.max(0, height - 2 * innerPad) / (Kirigami.Units.gridUnit * 22))))
         readonly property real baseFont: Kirigami.Units.gridUnit * 0.85 * wallScale
         readonly property real smallFontPx: Kirigami.Units.gridUnit * 0.72 * wallScale
 
@@ -207,6 +210,8 @@ PlasmoidItem {
                 visible: wx.hourly.length > 0
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 5.2 * weatherRoot.wallScale
+                Layout.minimumHeight: 0
+                Layout.fillHeight: true
                 orientation: ListView.Horizontal
                 clip: true
                 spacing: 0
@@ -271,6 +276,7 @@ PlasmoidItem {
                 delegate: ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    Layout.minimumHeight: 0
                     spacing: 2
                     RowLayout {
                         Layout.fillWidth: true
@@ -287,15 +293,21 @@ PlasmoidItem {
                             model: modelData ? (modelData.slots || []) : []
                             Item {
                                 Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                Layout.minimumHeight: 0
                                 Layout.preferredHeight: Kirigami.Units.gridUnit * 1.25 * weatherRoot.wallScale
                                 WeatherIcon {
                                     anchors.centerIn: parent
                                     iconName: modelData ? modelData.icon : ""
-                                    // Shrink with a very narrow cell rather
-                                    // than overflowing into the next slot.
-                                    size: Math.min(Kirigami.Units.gridUnit * 1.25 * weatherRoot.wallScale,
-                                                   parent.width > 0 ? parent.width
-                                                                    : Kirigami.Units.gridUnit * 1.25 * weatherRoot.wallScale)
+                                    // Shrink with the cell (width AND
+                                    // height) so the row always fits
+                                    // inside the box it is in.
+                                    size: Math.max(0, Math.min(
+                                        Kirigami.Units.gridUnit * 1.25 * weatherRoot.wallScale,
+                                        parent.width > 0 ? parent.width
+                                                         : Kirigami.Units.gridUnit * 1.25 * weatherRoot.wallScale,
+                                        parent.height > 0 ? parent.height
+                                                          : Kirigami.Units.gridUnit * 1.25 * weatherRoot.wallScale))
                                 }
                             }
                         }

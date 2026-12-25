@@ -229,7 +229,6 @@ Item {
                 from: 0; to: 200; stepSize: 1
                 value: root.cfg_cornerRadius
                 onValueModified: root.cfg_cornerRadius = value
-                visible: !root.cfg_hideFrame && root.cfg_styleMode !== 2
             }
 
             SpinBox {
@@ -238,13 +237,11 @@ Item {
                 from: 20; to: 100; stepSize: 1
                 value: root.cfg_roundnessX10
                 onValueModified: root.cfg_roundnessX10 = value
-                visible: !root.cfg_hideFrame && root.cfg_styleMode !== 2
             }
         }
 
         Kirigami.FormLayout {
             Layout.fillWidth: true
-            visible: root.cfg_styleMode === 0 || root.cfg_styleMode === 4 || root.cfg_styleMode === 6
 
             Kirigami.Separator {
                 Kirigami.FormData.isSection: true
