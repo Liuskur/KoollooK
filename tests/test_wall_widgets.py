@@ -38,6 +38,26 @@ class WallWidgetsTest(unittest.TestCase):
                   "LC_MESSAGES/plasma_applet_com.koollook.planisphere.po")
         self.assertIn('msgid "Show clock"\nmsgstr "Näita kella"', po)
 
+    def test_planisphere_track_transparency(self):
+        m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
+        for key in ("planetTrackTransparencyPct", "sunTrackTransparencyPct",
+                    "moonTrackTransparencyPct"):
+            self.assertIn("Plasmoid.configuration." + key, m)
+            self.assertIn('name="%s"' % key, read(
+                "plasmoids/com.koollook.planisphere/contents/config/main.xml"))
+        self.assertIn("root.trackAlpha(o.name)", m)
+        self.assertNotIn("rgba(200,215,235,0.13)", m)
+        cfg = read("plasmoids/com.koollook.planisphere/contents/ui/config/ConfigGeneral.qml")
+        for label in ("Planet track transparency (%):",
+                      "Sun track transparency (%):",
+                      "Moon track transparency (%):"):
+            self.assertIn('i18n("%s")' % label, cfg)
+        po = read("plasmoids/com.koollook.planisphere/contents/locale/et/"
+                  "LC_MESSAGES/plasma_applet_com.koollook.planisphere.po")
+        self.assertIn("Planeetide rajajoone läbipaistvus", po)
+        self.assertIn("Päikese rajajoone läbipaistvus", po)
+        self.assertIn("Kuu rajajoone läbipaistvus", po)
+
 
 if __name__ == "__main__":
     unittest.main()

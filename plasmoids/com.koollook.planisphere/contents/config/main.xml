@@ -64,5 +64,16 @@
         <entry name="showClock" type="Bool">
             <default>true</default>
         </entry>
+        <!-- Track line transparency %: 0 = opaque, 100 = invisible.
+             Default 87 preserves the previous 0.13 alpha lines. -->
+        <entry name="planetTrackTransparencyPct" type="Int">
+            <default>87</default>
+        </entry>
+        <entry name="sunTrackTransparencyPct" type="Int">
+            <default>87</default>
+        </entry>
+        <entry name="moonTrackTransparencyPct" type="Int">
+            <default>87</default>
+        </entry>
     </group>
 </kcfg>

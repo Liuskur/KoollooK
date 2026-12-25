@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 msgid ""
 msgstr ""
-"Project-Id-Version: com.koollook.planisphere 0.7.10\n"
+"Project-Id-Version: com.koollook.planisphere 0.7.12\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-24\n"
 "PO-Revision-Date: 2026-12-24\n"
@@ -173,3 +173,12 @@ msgstr "Kell:"
 
 msgid "Show clock"
 msgstr "Näita kella"
+
+msgid "Planet track transparency (%):"
+msgstr "Planeetide rajajoone läbipaistvus (%):"
+
+msgid "Sun track transparency (%):"
+msgstr "Päikese rajajoone läbipaistvus (%):"
+
+msgid "Moon track transparency (%):"
+msgstr "Kuu rajajoone läbipaistvus (%):"

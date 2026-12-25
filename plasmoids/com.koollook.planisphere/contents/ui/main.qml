@@ -36,6 +36,15 @@ PlasmoidItem {
     readonly property real planetScale: _clampConfig(Plasmoid.configuration.planetScale, 0.5, 3.0, 1.8)
     readonly property real bgOpacity: _clampConfig(Plasmoid.configuration.bgOpacity, 0, 1, 0)
     readonly property bool showSkyLabels: Plasmoid.configuration.showSkyLabels === true
+    // Track line transparency % (0 opaque … 100 invisible); default
+    // 87 = the previous fixed 0.13 alpha. Bodies/labels unaffected.
+    readonly property real planetTrackAlpha: 1 - _clampConfig(Plasmoid.configuration.planetTrackTransparencyPct, 0, 100, 87) / 100
+    readonly property real sunTrackAlpha: 1 - _clampConfig(Plasmoid.configuration.sunTrackTransparencyPct, 0, 100, 87) / 100
+    readonly property real moonTrackAlpha: 1 - _clampConfig(Plasmoid.configuration.moonTrackTransparencyPct, 0, 100, 87) / 100
+    function trackAlpha(name) {
+        return name === "Sun" ? sunTrackAlpha
+            : name === "Moon" ? moonTrackAlpha : planetTrackAlpha
+    }
 
     readonly property string planetNameLang: {
         var mode = String(Plasmoid.configuration.planetNameLanguage || "auto")
@@ -66,6 +75,9 @@ PlasmoidItem {
         function onLongitudeChanged() { root.refreshSky() }
         function onPlanetScaleChanged() { root.refreshSky() }
         function onShowSkyLabelsChanged() { root.skyPaintTick++ }
+        function onPlanetTrackTransparencyPctChanged() { root.skyPaintTick++ }
+        function onSunTrackTransparencyPctChanged() { root.skyPaintTick++ }
+        function onMoonTrackTransparencyPctChanged() { root.skyPaintTick++ }
         function onBgOpacityChanged() {
             // skyCanvas lives inside fullRepresentation and is not in
             // scope here; the canvas repaints on skyPaintTick changes.
@@ -536,7 +548,7 @@ PlasmoidItem {
 
                         ctx.beginPath()
                         ctx.arc(cx, acy, R, Math.PI, 0, false)
-                        ctx.strokeStyle = "rgba(200,215,235,0.13)"
+                        ctx.strokeStyle = "rgba(200,215,235," + root.trackAlpha(o.name) + ")"
                         ctx.lineWidth = 1
                         ctx.stroke()
 

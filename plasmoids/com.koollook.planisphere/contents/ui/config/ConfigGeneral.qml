@@ -29,6 +29,12 @@ Item {
     property bool cfg_showSkyLabelsDefault: false
     property bool cfg_showClock: true
     property bool cfg_showClockDefault: true
+    property int cfg_planetTrackTransparencyPct: 87
+    property int cfg_planetTrackTransparencyPctDefault: 87
+    property int cfg_sunTrackTransparencyPct: 87
+    property int cfg_sunTrackTransparencyPctDefault: 87
+    property int cfg_moonTrackTransparencyPct: 87
+    property int cfg_moonTrackTransparencyPctDefault: 87
     property var cfg_styleMode
     property var cfg_styleModeDefault
     property var cfg_appearance
@@ -145,6 +151,33 @@ Item {
             }
 
             SpinBox {
+                id: planetTrackSpin
+                Kirigami.FormData.label: i18n("Planet track transparency (%):")
+                from: 0
+                to: 100
+                stepSize: 1
+                onValueChanged: if (root._ready) root.cfg_planetTrackTransparencyPct = value
+            }
+
+            SpinBox {
+                id: sunTrackSpin
+                Kirigami.FormData.label: i18n("Sun track transparency (%):")
+                from: 0
+                to: 100
+                stepSize: 1
+                onValueChanged: if (root._ready) root.cfg_sunTrackTransparencyPct = value
+            }
+
+            SpinBox {
+                id: moonTrackSpin
+                Kirigami.FormData.label: i18n("Moon track transparency (%):")
+                from: 0
+                to: 100
+                stepSize: 1
+                onValueChanged: if (root._ready) root.cfg_moonTrackTransparencyPct = value
+            }
+
+            SpinBox {
                 id: bgOpacitySpin
                 Kirigami.FormData.label: i18n("Canvas fill (%):")
                 from: 0
@@ -169,6 +202,9 @@ Item {
     Component.onCompleted: {
         planetScaleSpin.value = Math.round(cfg_planetScale * 10)
         bgOpacitySpin.value = Math.round(cfg_bgOpacity * 100)
+        planetTrackSpin.value = cfg_planetTrackTransparencyPct
+        sunTrackSpin.value = cfg_sunTrackTransparencyPct
+        moonTrackSpin.value = cfg_moonTrackTransparencyPct
         _ready = true
     }
 }
