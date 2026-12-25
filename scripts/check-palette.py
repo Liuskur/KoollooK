@@ -52,6 +52,7 @@ def check(root):
         "windowForeground": ("Colors:Window", "ForegroundNormal"),
         "buttonForeground": ("Colors:Button", "ForegroundNormal"),
         "tooltipForeground": ("Colors:Tooltip", "ForegroundNormal"),
+        "tooltipBackground": ("Colors:Tooltip", "BackgroundNormal"),
         "viewForeground": ("Colors:View", "ForegroundNormal"),
         "complementaryBackground": ("Colors:Complementary", "BackgroundNormal"),
         "complementaryForeground": ("Colors:Complementary", "ForegroundNormal"),
@@ -119,6 +120,8 @@ def check(root):
         errors.append("Koollook selection text must be #154640")
     if hexs(dark["Colors:Selection"]["ForegroundInactive"]) != palette["selectionInactiveText"]:
         errors.append("Koollook selection inactive text must be elephant yellow")
+    if hexs(dark["Colors:Tooltip"]["BackgroundNormal"]) != palette["tooltipBackground"]:
+        errors.append("Koollook tooltip background must be #353945")
     if hexs(dark["Colors:Tooltip"]["ForegroundNormal"]) != palette["tooltipText"]:
         errors.append("Koollook tooltip text must be elephant yellow")
     for section in dark.sections():

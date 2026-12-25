@@ -59,6 +59,8 @@ class PlasmaStyleTest(unittest.TestCase):
         self.assertEqual(palette["windowText"], "#fffad4")
         self.assertEqual(palette["buttonText"], "#fcfcbe")
         self.assertEqual(palette["tooltipText"], "#e7bf7e")
+        self.assertEqual(palette["tooltipBackground"], "#353945")
+        self.assertEqual(dark["tooltipBackground"], "#353945")
         self.assertEqual(palette["viewText"], "#efebe3")
         self.assertEqual(dark["windowForeground"], "#fffad4")
         self.assertEqual(dark["buttonForeground"], "#fcfcbe")
