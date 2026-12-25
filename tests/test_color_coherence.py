@@ -2,8 +2,9 @@
 """Color coherence (Rait, 2026-12-24): one role system all widgets.
 
 Elephant yellow #e7bf7e = dark-theme white substitute (foreground
-text, symbolic icons, titles). Griffin-teal #00d3b8 = selection /
-hover / accent only. Tooltip text = darker yellow #cfa14e.
+text, symbolic icons, titles). Griffin-teal #00d3b8 = hover / accent
+only (light selection too); dark selection gold #e8be74 with
+dark-teal text #154640, elephant inactive text. Tooltip text = darker yellow #cfa14e.
 
 Allowlist (justified): light-mode solid/glass backgrounds in
 KoollookColors (white is the light surface, not a foreground),
@@ -55,7 +56,10 @@ class ColorCoherenceTest(unittest.TestCase):
         self.assertIn('elephantYellow: koollookGold', colors)
         self.assertIn('koollookGold: "#e7bf7e"', colors)
         self.assertIn('tooltipYellow: "#cfa14e"', colors)
-        self.assertIn("selectionColor: griffinTeal", colors)
+        self.assertIn('selectionColor: isLight ? griffinTeal : "#e8be74"', colors)
+        self.assertIn('selectionTextColor: isLight ? "#081b19" : "#154640"', colors)
+        self.assertIn("selectionInactiveTextColor: elephantYellow", colors)
+        self.assertIn("hoverColor: Qt.rgba(griffinTeal", colors)
         self.assertIn("cardBackground:", colors)
         self.assertIn("elephantYellow", colors.split("cardBackground:")[1].splitlines()[0])
 

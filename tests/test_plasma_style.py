@@ -39,8 +39,16 @@ class PlasmaStyleTest(unittest.TestCase):
             (HERE / "shared/appearance/palette.json").read_text())
         self.assertEqual(palette["griffinTeal"], "#00d3b8")
         dark = palette["variants"]["Koollook"]
-        for token in ("accent", "selectionBackground"):
-            self.assertEqual(dark[token], "#00d3b8", token)
+        self.assertEqual(dark["accent"], "#00d3b8")
+        # Dark selection gold/dark-teal/elephant-inactive (Rait);
+        # hover/accent stays griffin-teal, light selection teal.
+        self.assertEqual(palette["selectionBackground"], "#e8be74")
+        self.assertEqual(palette["selectionText"], "#154640")
+        self.assertEqual(palette["selectionInactiveText"], "#e7bf7e")
+        self.assertEqual(palette["inactiveText"], "#808590")
+        self.assertEqual(dark["selectionBackground"], "#e8be74")
+        self.assertEqual(dark["selectionForeground"], "#154640")
+        self.assertEqual(dark["selectionInactiveForeground"], "#e7bf7e")
         # Elephant yellow = dark-theme white substitute: foreground
         # text, symbolic icons, trash. Teal = selection/hover only.
         self.assertEqual(palette["elephantYellow"], "#e7bf7e")
@@ -66,7 +74,10 @@ class PlasmaStyleTest(unittest.TestCase):
         self.assertIn("ForegroundNormal=255,250,212", scheme)  # window text
         self.assertIn("ForegroundNormal=252,252,190", scheme)  # button text
         self.assertIn("ForegroundNormal=239,235,227", scheme)  # view text
-        self.assertIn("BackgroundNormal=0,211,184", scheme)  # selection
+        self.assertIn("BackgroundNormal=232,190,116", scheme)  # selection bg
+        self.assertIn("ForegroundNormal=21,70,64", scheme)  # selection text
+        self.assertIn("ForegroundInactive=231,191,126", scheme)  # sel. inactive
+        self.assertEqual(scheme.count("ForegroundInactive=128,133,144"), 7)
         self.assertIn("DecorationHover=0,211,184", scheme)
         defaults = (HERE / "theme/look-and-feel/org.koollook.desktop"
                     "/contents/defaults").read_text()

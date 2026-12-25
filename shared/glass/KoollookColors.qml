@@ -58,13 +58,17 @@ QtObject {
 
     readonly property color accentRed: isLight ? "#D70015" : "#FF3B30"
     readonly property color griffinTeal: "#00d3b8"
-    readonly property color koollookAccent: griffinTeal // selection/hover/accent only
+    readonly property color koollookAccent: griffinTeal // hover/accent only
     readonly property color koollookGold: "#e7bf7e"
     // Elephant yellow is the dark-theme white substitute (Rait):
     // foreground text/icons that would be white on dark are elephant.
     readonly property color elephantYellow: koollookGold
     readonly property color tooltipYellow: "#cfa14e" // darker yellow, tooltip text
-    readonly property color selectionColor: griffinTeal
+    // Dark selection: gold background, dark-teal text, elephant
+    // inactive text (Rait). Light selection stays griffin-teal.
+    readonly property color selectionColor: isLight ? griffinTeal : "#e8be74"
+    readonly property color selectionTextColor: isLight ? "#081b19" : "#154640"
+    readonly property color selectionInactiveTextColor: elephantYellow
     readonly property color hoverColor: Qt.rgba(griffinTeal.r, griffinTeal.g, griffinTeal.b, 0.22)
 
     property var foregroundDarkOverride: null

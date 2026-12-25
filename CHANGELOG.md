@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- KoollooK dark selection colors (2026-12-25, Rait): selection background #e8be74 gold, selection text #154640 dark teal (contrast 6.08), selection inactive text elephant yellow #e7bf7e, other inactive text #808590; hover/accent stays griffin-teal, light selection unchanged; palette tokens selectionBackground/selectionText/selectionInactiveText, widget KoollookColors selectionColor/selectionTextColor/selectionInactiveTextColor, checker + contract tests
+
 - KoollooK dark colors (2026-12-25, Rait): window text #fffad4, button text #fcfcbe, view text #efebe3, tooltip text elephant yellow #e7bf7e (tooltip background unchanged, contrast 6.67); palette tokens windowText/buttonText/viewText/tooltipText, checker + contract tests
 
 - Planisphere 0.7.23 (2026-12-25, Rait): revert 0.7.22 Saturn fine/high-contrast stripes — looked worse and crashed/hung the planisphere on Queen; Saturn rendering restored exactly to 0.7.21

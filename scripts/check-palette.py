@@ -87,14 +87,19 @@ def check(root):
     # Color roles (Rait 2026-12-24/25): elephant yellow is the
     # dark-theme white substitute (symbolic icons, trash, tooltip
     # text); window #fffad4, button #fcfcbe, view #efebe3 in dark;
-    # griffin-teal is selection/hover only; light tooltip text
+    # griffin-teal is hover/accent (light selection too); dark
+    # selection is gold #e8be74 / dark-teal text #154640 /
+    # elephant inactive text; light tooltip text
     # stays darker yellow.
     for scheme_name in ("Koollook", "KoollookLight"):
         c = parse_ini(root / "theme/color-schemes" / (scheme_name + ".colors"))
         if hexs(c["Colors:Complementary"]["ForegroundNormal"]) != palette["elephantYellow"]:
             errors.append("%s complementary foreground must be elephant yellow" % scheme_name)
-        if hexs(c["Colors:Selection"]["BackgroundNormal"]) != palette["griffinTeal"]:
-            errors.append("%s selection background must be griffin-teal" % scheme_name)
+        want_sel = (palette["selectionBackground"]
+                    if scheme_name == "Koollook" else palette["griffinTeal"])
+        if hexs(c["Colors:Selection"]["BackgroundNormal"]) != want_sel:
+            errors.append("%s selection background must be %s"
+                          % (scheme_name, want_sel))
         want_tooltip = (palette["tooltipText"] if scheme_name == "Koollook"
                         else palette["tooltipYellow"])
         if hexs(c["Colors:Tooltip"]["ForegroundNormal"]) != want_tooltip:
@@ -110,8 +115,17 @@ def check(root):
         errors.append("Koollook button text must be #fcfcbe")
     if hexs(dark["Colors:View"]["ForegroundNormal"]) != palette["viewText"]:
         errors.append("Koollook view text must be #efebe3")
+    if hexs(dark["Colors:Selection"]["ForegroundNormal"]) != palette["selectionText"]:
+        errors.append("Koollook selection text must be #154640")
+    if hexs(dark["Colors:Selection"]["ForegroundInactive"]) != palette["selectionInactiveText"]:
+        errors.append("Koollook selection inactive text must be elephant yellow")
     if hexs(dark["Colors:Tooltip"]["ForegroundNormal"]) != palette["tooltipText"]:
         errors.append("Koollook tooltip text must be elephant yellow")
+    for section in dark.sections():
+        if section != "Colors:Selection" and dark.has_option(
+                section, "ForegroundInactive") and \
+                hexs(dark[section]["ForegroundInactive"]) != palette["inactiveText"]:
+            errors.append("Koollook %s inactive text must be #808590" % section)
     if hexs(dark["WM"]["activeForeground"]) != palette["elephantYellow"]:
         errors.append("Koollook WM activeForeground must be elephant yellow")
     # Plasma Style variants inherit assets, pin matching colors.
