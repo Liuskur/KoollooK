@@ -57,6 +57,10 @@ class PlasmaStyleTest(unittest.TestCase):
                       "tooltipForeground"):
             self.assertEqual(dark[token], "#e7bf7e", token)
         self.assertEqual(palette["windowText"], "#fffad4")
+        self.assertEqual(palette["windowBackground"], "#1d1d27")
+        self.assertEqual(palette["buttonBackground"], "#16162e")
+        self.assertEqual(dark["windowBackground"], "#1d1d27")
+        self.assertEqual(dark["buttonBackground"], "#16162e")
         self.assertEqual(palette["buttonText"], "#fcfcbe")
         self.assertEqual(palette["tooltipText"], "#e7bf7e")
         self.assertEqual(palette["tooltipBackground"], "#353945")
@@ -76,6 +80,8 @@ class PlasmaStyleTest(unittest.TestCase):
         self.assertIn("ForegroundNormal=255,250,212", scheme)  # window text
         self.assertIn("ForegroundNormal=252,252,190", scheme)  # button text
         self.assertIn("ForegroundNormal=239,235,227", scheme)  # view text
+        self.assertIn("BackgroundNormal=29,29,39", scheme)  # window bg
+        self.assertIn("BackgroundNormal=22,22,46", scheme)  # button bg
         self.assertIn("BackgroundNormal=232,190,116", scheme)  # selection bg
         self.assertIn("ForegroundNormal=21,70,64", scheme)  # selection text
         self.assertIn("ForegroundInactive=231,191,126", scheme)  # sel. inactive

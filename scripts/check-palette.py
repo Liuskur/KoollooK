@@ -50,6 +50,7 @@ def check(root):
     token_map = {
         "windowBackground": ("Colors:Window", "BackgroundNormal"),
         "windowForeground": ("Colors:Window", "ForegroundNormal"),
+        "buttonBackground": ("Colors:Button", "BackgroundNormal"),
         "buttonForeground": ("Colors:Button", "ForegroundNormal"),
         "tooltipForeground": ("Colors:Tooltip", "ForegroundNormal"),
         "tooltipBackground": ("Colors:Tooltip", "BackgroundNormal"),
@@ -89,6 +90,7 @@ def check(root):
     # dark-theme white substitute (symbolic icons, trash, tooltip
     # text); window #fffad4, button #fcfcbe, view #efebe3 in dark;
     # griffin-teal is hover/accent (light selection too); dark
+    # window background #1d1d27, button background #16162e;
     # selection is gold #e8be74 / dark-teal text #154640 /
     # elephant inactive text; light tooltip text
     # stays darker yellow.
@@ -112,6 +114,10 @@ def check(root):
             errors.append("Koollook %s foreground must be elephant yellow" % section)
     if hexs(dark["Colors:Window"]["ForegroundNormal"]) != palette["windowText"]:
         errors.append("Koollook window text must be #fffad4")
+    if hexs(dark["Colors:Window"]["BackgroundNormal"]) != palette["windowBackground"]:
+        errors.append("Koollook window background must be #1d1d27")
+    if hexs(dark["Colors:Button"]["BackgroundNormal"]) != palette["buttonBackground"]:
+        errors.append("Koollook button background must be #16162e")
     if hexs(dark["Colors:Button"]["ForegroundNormal"]) != palette["buttonText"]:
         errors.append("Koollook button text must be #fcfcbe")
     if hexs(dark["Colors:View"]["ForegroundNormal"]) != palette["viewText"]:

@@ -66,6 +66,9 @@ QtObject {
     readonly property color tooltipYellow: "#cfa14e" // darker yellow, tooltip text
     // Dark selection: gold background, dark-teal text, elephant
     // inactive text (Rait). Light selection stays griffin-teal.
+    // Dark window/button backgrounds (Rait); light keeps scheme values.
+    readonly property color windowBackground: isLight ? "#f4f2ec" : "#1d1d27"
+    readonly property color buttonBackground: isLight ? "#f0ece2" : "#16162e"
     readonly property color selectionColor: isLight ? griffinTeal : "#e8be74"
     readonly property color selectionTextColor: isLight ? "#081b19" : "#154640"
     readonly property color selectionInactiveTextColor: elephantYellow

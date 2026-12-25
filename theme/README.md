@@ -40,7 +40,8 @@ built-in accent for hover only (hover tint, `griffinTeal`; light
 selection too); it is not a foreground/icon color. Dark selection
 background is **#e8be74** gold, selection text **#154640** dark
 teal, selection inactive text elephant yellow, other inactive
-text **#808590**. Dark window text is **#fffad4**, dark button text **#fcfcbe**, dark view text **#efebe3**, dark tooltip text elephant yellow. Tooltip text (light) is a
+text **#808590**. Dark window background is **#1d1d27**, dark button
+background **#16162e**. Dark window text is **#fffad4**, dark button text **#fcfcbe**, dark view text **#efebe3**, dark tooltip text elephant yellow. Tooltip text (light) is a
 darker yellow, **#cfa14e** (`tooltipYellow`). Light keeps a dark-teal
 accent (#00a0a8) for contrast on light surfaces; its dark complementary
 (panel) foreground is elephant yellow too. The dotted titlebar's 3-dot
