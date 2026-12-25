@@ -37,7 +37,7 @@ substitute — foreground text (config page titles included), symbolic
 icons and trash use it (`elephantYellow` in
 `shared/appearance/palette.json`). **Griffin-teal #00d3b8** is the
 built-in accent for selection and hover only (selected/hover tint,
-`griffinTeal`); it is not a foreground/icon color. Tooltip text is a
+`griffinTeal`); it is not a foreground/icon color. Dark window text is **#fffad4**, dark button text **#fcfcbe**, dark view text **#efebe3**, dark tooltip text elephant yellow. Tooltip text (light) is a
 darker yellow, **#cfa14e** (`tooltipYellow`). Light keeps a dark-teal
 accent (#00a0a8) for contrast on light surfaces; its dark complementary
 (panel) foreground is elephant yellow too. The dotted titlebar's 3-dot

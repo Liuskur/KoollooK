@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- KoollooK dark colors (2026-12-25, Rait): window text #fffad4, button text #fcfcbe, view text #efebe3, tooltip text elephant yellow #e7bf7e (tooltip background unchanged, contrast 6.67); palette tokens windowText/buttonText/viewText/tooltipText, checker + contract tests
+
 - Planisphere 0.7.23 (2026-12-25, Rait): revert 0.7.22 Saturn fine/high-contrast stripes — looked worse and crashed/hung the planisphere on Queen; Saturn rendering restored exactly to 0.7.21
 
 - Planisphere 0.7.22 (2026-12-25, Rait): Saturn disc stripes finer + higher contrast like Jupiter (72 fine bands, alternating belt/zone contrast push, 110 thin dark/light latitude stripe lines, stronger streaks/chevrons/grain; disc only — darker Hubble-style rings unchanged). Moon/Neptune untouched. Simulation-rendered large/widget/small, iterated, visually verified before push

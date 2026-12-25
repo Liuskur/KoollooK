@@ -50,6 +50,9 @@ def check(root):
     token_map = {
         "windowBackground": ("Colors:Window", "BackgroundNormal"),
         "windowForeground": ("Colors:Window", "ForegroundNormal"),
+        "buttonForeground": ("Colors:Button", "ForegroundNormal"),
+        "tooltipForeground": ("Colors:Tooltip", "ForegroundNormal"),
+        "viewForeground": ("Colors:View", "ForegroundNormal"),
         "complementaryBackground": ("Colors:Complementary", "BackgroundNormal"),
         "complementaryForeground": ("Colors:Complementary", "ForegroundNormal"),
         "selectionBackground": ("Colors:Selection", "BackgroundNormal"),
@@ -66,6 +69,8 @@ def check(root):
             continue
         c = parse_ini(scheme)
         for token, (section, key) in token_map.items():
+            if token not in tokens:
+                continue
             actual = hexs(c[section][key])
             if actual != tokens[token]:
                 errors.append("%s %s: palette %s != scheme %s"
@@ -79,21 +84,34 @@ def check(root):
                 if ratio < 4.5:
                     errors.append("%s %s contrast %.2f < 4.5"
                                   % (name, section, ratio))
-    # Color roles (Rait 2026-12-24): elephant yellow is the dark-theme
-    # white substitute (foreground text, symbolic icons, trash);
-    # griffin-teal is selection/hover only; tooltip text darker yellow.
+    # Color roles (Rait 2026-12-24/25): elephant yellow is the
+    # dark-theme white substitute (symbolic icons, trash, tooltip
+    # text); window #fffad4, button #fcfcbe, view #efebe3 in dark;
+    # griffin-teal is selection/hover only; light tooltip text
+    # stays darker yellow.
     for scheme_name in ("Koollook", "KoollookLight"):
         c = parse_ini(root / "theme/color-schemes" / (scheme_name + ".colors"))
         if hexs(c["Colors:Complementary"]["ForegroundNormal"]) != palette["elephantYellow"]:
             errors.append("%s complementary foreground must be elephant yellow" % scheme_name)
         if hexs(c["Colors:Selection"]["BackgroundNormal"]) != palette["griffinTeal"]:
             errors.append("%s selection background must be griffin-teal" % scheme_name)
-        if hexs(c["Colors:Tooltip"]["ForegroundNormal"]) != palette["tooltipYellow"]:
-            errors.append("%s tooltip foreground must be tooltip yellow" % scheme_name)
+        want_tooltip = (palette["tooltipText"] if scheme_name == "Koollook"
+                        else palette["tooltipYellow"])
+        if hexs(c["Colors:Tooltip"]["ForegroundNormal"]) != want_tooltip:
+            errors.append("%s tooltip foreground must be %s"
+                          % (scheme_name, want_tooltip))
     dark = parse_ini(root / "theme/color-schemes/Koollook.colors")
-    for section in ("Colors:Window", "Colors:View", "Colors:Button", "Colors:Header"):
+    for section in ("Colors:Header",):
         if hexs(dark[section]["ForegroundNormal"]) != palette["elephantYellow"]:
             errors.append("Koollook %s foreground must be elephant yellow" % section)
+    if hexs(dark["Colors:Window"]["ForegroundNormal"]) != palette["windowText"]:
+        errors.append("Koollook window text must be #fffad4")
+    if hexs(dark["Colors:Button"]["ForegroundNormal"]) != palette["buttonText"]:
+        errors.append("Koollook button text must be #fcfcbe")
+    if hexs(dark["Colors:View"]["ForegroundNormal"]) != palette["viewText"]:
+        errors.append("Koollook view text must be #efebe3")
+    if hexs(dark["Colors:Tooltip"]["ForegroundNormal"]) != palette["tooltipText"]:
+        errors.append("Koollook tooltip text must be elephant yellow")
     if hexs(dark["WM"]["activeForeground"]) != palette["elephantYellow"]:
         errors.append("Koollook WM activeForeground must be elephant yellow")
     # Plasma Style variants inherit assets, pin matching colors.

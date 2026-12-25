@@ -45,9 +45,16 @@ class PlasmaStyleTest(unittest.TestCase):
         # text, symbolic icons, trash. Teal = selection/hover only.
         self.assertEqual(palette["elephantYellow"], "#e7bf7e")
         self.assertEqual(palette["tooltipYellow"], "#cfa14e")
-        for token in ("windowForeground", "complementaryForeground",
-                      "wmActiveForeground"):
+        for token in ("complementaryForeground", "wmActiveForeground",
+                      "tooltipForeground"):
             self.assertEqual(dark[token], "#e7bf7e", token)
+        self.assertEqual(palette["windowText"], "#fffad4")
+        self.assertEqual(palette["buttonText"], "#fcfcbe")
+        self.assertEqual(palette["tooltipText"], "#e7bf7e")
+        self.assertEqual(palette["viewText"], "#efebe3")
+        self.assertEqual(dark["windowForeground"], "#fffad4")
+        self.assertEqual(dark["buttonForeground"], "#fcfcbe")
+        self.assertEqual(dark["viewForeground"], "#efebe3")
         self.assertEqual(
             palette["variants"]["KoollookLight"]
             ["complementaryForeground"], "#e7bf7e")
@@ -55,8 +62,10 @@ class PlasmaStyleTest(unittest.TestCase):
             palette["variants"]["KoollookLight"]
             ["selectionBackground"], "#00d3b8")
         scheme = (HERE / "theme/color-schemes/Koollook.colors").read_text()
-        self.assertIn("ForegroundNormal=231,191,126", scheme)
-        self.assertIn("ForegroundNormal=207,161,78", scheme)  # tooltip
+        self.assertIn("ForegroundNormal=231,191,126", scheme)  # elephant/tooltip
+        self.assertIn("ForegroundNormal=255,250,212", scheme)  # window text
+        self.assertIn("ForegroundNormal=252,252,190", scheme)  # button text
+        self.assertIn("ForegroundNormal=239,235,227", scheme)  # view text
         self.assertIn("BackgroundNormal=0,211,184", scheme)  # selection
         self.assertIn("DecorationHover=0,211,184", scheme)
         defaults = (HERE / "theme/look-and-feel/org.koollook.desktop"
