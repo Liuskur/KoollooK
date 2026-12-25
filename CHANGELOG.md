@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Planisphere 0.7.23 (2026-12-25, Rait): revert 0.7.22 Saturn fine/high-contrast stripes — looked worse and crashed/hung the planisphere on Queen; Saturn rendering restored exactly to 0.7.21
+
 - Planisphere 0.7.22 (2026-12-25, Rait): Saturn disc stripes finer + higher contrast like Jupiter (72 fine bands, alternating belt/zone contrast push, 110 thin dark/light latitude stripe lines, stronger streaks/chevrons/grain; disc only — darker Hubble-style rings unchanged). Moon/Neptune untouched. Simulation-rendered large/widget/small, iterated, visually verified before push
 
 - Planisphere 0.7.21 (2026-12-25, Rait): Saturn redrawn after ESA/Hubble heic2312a reference look (procedural only, image not embedded) — pale-gold disc, red/orange/yellow northern bands, near-white equator, pale blue-grey south, faint ring spokes both sides, shallower ring rotation, smaller disc-to-ring ratio, softer fully-lit limb and ring shadow; rings darker grey-tan than the reference's bright white. Moon/Neptune untouched. Simulation-rendered large/widget/small, iterated, visually verified before push
