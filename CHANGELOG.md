@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Planisphere 0.7.22 (2026-12-25, Rait): Saturn disc stripes finer + higher contrast like Jupiter (72 fine bands, alternating belt/zone contrast push, 110 thin dark/light latitude stripe lines, stronger streaks/chevrons/grain; disc only — darker Hubble-style rings unchanged). Moon/Neptune untouched. Simulation-rendered large/widget/small, iterated, visually verified before push
+
 - Planisphere 0.7.21 (2026-12-25, Rait): Saturn redrawn after ESA/Hubble heic2312a reference look (procedural only, image not embedded) — pale-gold disc, red/orange/yellow northern bands, near-white equator, pale blue-grey south, faint ring spokes both sides, shallower ring rotation, smaller disc-to-ring ratio, softer fully-lit limb and ring shadow; rings darker grey-tan than the reference's bright white. Moon/Neptune untouched. Simulation-rendered large/widget/small, iterated, visually verified before push
 
 - Planisphere 0.7.20 (2026-12-25, Rait): Saturn closer to photoreal planet artwork — 36 soft-blended spherical latitude bands (sin-latitude foreshortening, wavy multi-harmonic edges), fine latitude-following turbulent streaks + chevron wisps + photographic grain, oval storms with swirl rims, north polar hexagon hint, thin curved ring shadow, stronger terminator/atmosphere rim; rings 56 textured bands from a C/B/Cassini/A/Encke brightness profile with along-ring shading. Moon/Neptune untouched. Simulation-rendered large/widget/small, iterated 3 rounds, visually verified before push

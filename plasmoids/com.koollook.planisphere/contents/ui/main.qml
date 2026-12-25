@@ -694,11 +694,13 @@ PlasmoidItem {
                                 // to an ellipse + black spot artifact), so Saturn
                                 // is drawn procedurally after the ESA/Hubble
                                 // heic2312a reference look (procedural only,
-                                // image not embedded): pale-gold disc, red/
-                                // orange/yellow northern bands, near-white
-                                // equator, pale blue-grey south, faint ring
-                                // spokes, rings darker grey-tan than the
-                                // reference's bright white. Circular
+                                // image not embedded): pale-gold disc with
+                                // Jupiter-contrast fine disc stripes/bands
+                                // (not the rings): saturated red/orange/
+                                // brown northern belts, bright zones,
+                                // near-white equator, blue-grey south,
+                                // faint ring spokes, rings darker grey-tan
+                                // than the reference's bright white. Circular
                                 // undistorted disc; ring openness follows
                                 // the tilt variant. PNG not painted.
                                 var satTilt = [0.42, 0.34, 0.26, 0.18, 0.10][Math.max(0, Math.min(4, Math.round(o2.imageIndex || 0)))]
@@ -805,15 +807,18 @@ PlasmoidItem {
                                 ctx.fillRect(-satR, -satR, satR * 2, satR * 2)
                                 // Latitude palette, north pole to south pole.
                                 var palStops = [
-                                    [-1.00, [138, 132, 116]], [-0.86, [164, 140, 108]],
-                                    [-0.72, [196, 146, 96]], [-0.58, [216, 164, 104]],
-                                    [-0.46, [202, 148, 92]], [-0.34, [232, 192, 128]],
-                                    [-0.22, [240, 214, 160]], [-0.10, [250, 240, 214]],
-                                    [0.02, [252, 246, 226]], [0.12, [244, 230, 192]],
-                                    [0.24, [228, 202, 152]], [0.36, [206, 180, 138]],
-                                    [0.50, [188, 176, 148]], [0.64, [178, 168, 144]],
-                                    [0.78, [162, 156, 138]], [0.90, [134, 136, 126]],
-                                    [1.01, [118, 120, 110]]
+                                    [-1.00, [94, 91, 85]], [-0.90, [120, 105, 86]],
+                                    [-0.80, [151, 113, 79]], [-0.70, [181, 129, 87]],
+                                    [-0.62, [157, 107, 73]], [-0.54, [203, 156, 107]],
+                                    [-0.46, [167, 119, 80]], [-0.38, [218, 182, 130]],
+                                    [-0.30, [194, 151, 105]], [-0.22, [234, 211, 167]],
+                                    [-0.14, [214, 180, 132]], [-0.06, [249, 242, 222]],
+                                    [0.02, [252, 249, 236]], [0.10, [229, 211, 177]],
+                                    [0.18, [200, 174, 136]], [0.26, [225, 204, 167]],
+                                    [0.34, [184, 163, 131]], [0.44, [210, 194, 166]],
+                                    [0.54, [167, 159, 141]], [0.64, [191, 184, 165]],
+                                    [0.74, [144, 144, 133]], [0.84, [166, 166, 154]],
+                                    [0.92, [112, 117, 111]], [1.01, [93, 97, 93]]
                                 ]
                                 function palAt(t) {
                                     for (var pi = 1; pi < palStops.length; pi++) {
@@ -825,9 +830,9 @@ PlasmoidItem {
                                     }
                                     return palStops[palStops.length - 1][1]
                                 }
-                                // 36 soft-blended bands, spherical foreshortening:
+                                // 72 fine high-contrast bands, spherical foreshortening:
                                 // band centre y = sin(latitude), edges wavy.
-                                var nBands = 36
+                                var nBands = 72
                                 for (var li = 0; li < nBands; li++) {
                                     var lat0 = -Math.PI / 2 + li / nBands * Math.PI
                                     var lat1 = -Math.PI / 2 + (li + 1) / nBands * Math.PI
@@ -839,10 +844,18 @@ PlasmoidItem {
                                     var cBot = palAt(y1 / satR)
                                     var phase = li * 2.39
                                     var amp = satR * 0.010 * Math.cos((lat0 + lat1) / 2)
-                                    var bg = ctx.createLinearGradient(0, y0 - amp * 2, 0, y1 + amp * 2)
-                                    bg.addColorStop(0, rgba(cTop, 0.92))
-                                    bg.addColorStop(0.5, rgba(cMid, 0.96))
-                                    bg.addColorStop(1, rgba(cBot, 0.92))
+                                    // Alternating belt/zone push: Jupiter-like
+                                    // stripe contrast, dark belts darker,
+                                    // bright zones brighter.
+                                    var beltPush = (li % 2 === 0) ? -11 : 8
+                                    cMid = [Math.max(0, Math.min(255, cMid[0] + beltPush)),
+                                            Math.max(0, Math.min(255, cMid[1] + beltPush)),
+                                            Math.max(0, Math.min(255, cMid[2] + beltPush * 0.7))]
+                                    var bg = ctx.createLinearGradient(0, y0 - amp, 0, y1 + amp)
+                                    bg.addColorStop(0, rgba(cTop, 1))
+                                    bg.addColorStop(0.22, rgba(cMid, 1))
+                                    bg.addColorStop(0.78, rgba(cMid, 1))
+                                    bg.addColorStop(1, rgba(cBot, 1))
                                     ctx.beginPath()
                                     for (var xi = 0; xi <= 48; xi++) {
                                         var x = -satR + xi / 48 * satR * 2
@@ -858,9 +871,31 @@ PlasmoidItem {
                                     ctx.fillStyle = bg
                                     ctx.fill()
                                 }
+                                // Fine disc stripes: thin dark/light latitude
+                                // lines over the bands (Jupiter-like detail,
+                                // disc only — rings untouched).
+                                for (var fsi = 0; fsi < 110; fsi++) {
+                                    var fsLat = -Math.PI / 2 + (fsi + 0.5) / 110 * Math.PI
+                                    var fsY = Math.sin(fsLat) * satR
+                                    var fsChord = Math.sqrt(Math.max(0, satR * satR - fsY * fsY))
+                                    var fsDark = fsi % 2 === 0
+                                    ctx.beginPath()
+                                    for (var fsx = 0; fsx <= 40; fsx++) {
+                                        var fxx = -fsChord + fsx / 40 * fsChord * 2
+                                        var fyy = fsY + Math.sin(fxx / satR * 3.1 + fsi * 2.39) * satR * 0.004
+                                                  + Math.sin(fxx / satR * 11.7 + fsi * 5.1) * satR * 0.002
+                                        if (fsx === 0) ctx.moveTo(fxx, fyy)
+                                        else ctx.lineTo(fxx, fyy)
+                                    }
+                                    ctx.strokeStyle = fsDark
+                                        ? "rgba(102,68,32," + (0.07 + 0.08 * Math.cos(fsLat)) + ")"
+                                        : "rgba(255,250,230," + (0.06 + 0.06 * Math.cos(fsLat)) + ")"
+                                    ctx.lineWidth = Math.max(0.35, satR * 0.006)
+                                    ctx.stroke()
+                                }
                                 // Fine turbulent streaks following latitude,
                                 // fading toward the limb like the artwork.
-                                var nStreak = sz2 > 90 ? 420 : 220
+                                var nStreak = sz2 > 90 ? 650 : 340
                                 for (var ti = 0; ti < nStreak; ti++) {
                                     var ty = (rnd() * 2 - 1) * satR * 0.97
                                     var chord = Math.sqrt(Math.max(0, satR * satR - ty * ty))
@@ -872,12 +907,12 @@ PlasmoidItem {
                                     ctx.save(); ctx.translate(tx, ty); ctx.scale(1, th / tw)
                                     ctx.beginPath(); ctx.arc(0, 0, tw, 0, Math.PI * 2)
                                     ctx.fillStyle = light
-                                        ? "rgba(255,248,226," + (0.018 + rnd() * 0.050) * limbFade + ")"
-                                        : "rgba(116,88,48," + (0.018 + rnd() * 0.050) * limbFade + ")"
+                                        ? "rgba(255,248,226," + (0.022 + rnd() * 0.062) * limbFade + ")"
+                                        : "rgba(96,62,28," + (0.022 + rnd() * 0.062) * limbFade + ")"
                                     ctx.fill(); ctx.restore()
                                 }
                                 // Chevron wisps at belt boundaries.
-                                for (var wi = 0; wi < 90; wi++) {
+                                for (var wi = 0; wi < 140; wi++) {
                                     var wy = (rnd() * 2 - 1) * satR * 0.88
                                     var wchord = Math.sqrt(Math.max(0, satR * satR - wy * wy))
                                     var wx = (rnd() * 2 - 1) * wchord * 0.9
@@ -885,7 +920,7 @@ PlasmoidItem {
                                     ctx.beginPath()
                                     ctx.moveTo(wx - wl, wy + wl * 0.10)
                                     ctx.quadraticCurveTo(wx, wy - wl * 0.16, wx + wl, wy + wl * 0.06)
-                                    ctx.strokeStyle = "rgba(255,246,220," + (0.05 + rnd() * 0.09) + ")"
+                                    ctx.strokeStyle = wi % 2 === 0 ? "rgba(255,246,220," + (0.08 + rnd() * 0.13) + ")" : "rgba(104,70,34," + (0.07 + rnd() * 0.11) + ")"
                                     ctx.lineWidth = Math.max(0.4, satR * 0.008)
                                     ctx.stroke()
                                 }
@@ -904,7 +939,7 @@ PlasmoidItem {
                                     ctx.beginPath(); ctx.arc(0, 0, orad, 0, Math.PI * 2)
                                     ctx.fillStyle = og; ctx.fill()
                                     ctx.beginPath(); ctx.arc(0, 0, orad * 0.72, 0.3, Math.PI * 1.55)
-                                    ctx.strokeStyle = "rgba(140,110,64,0.20)"
+                                    ctx.strokeStyle = "rgba(120,82,38,0.34)"
                                     ctx.lineWidth = Math.max(0.4, satR * 0.010)
                                     ctx.stroke()
                                     ctx.restore()
@@ -948,7 +983,7 @@ PlasmoidItem {
                                 ctx.fillStyle = shadow
                                 ctx.fill()
                                 // Photographic grain.
-                                var nGrain = sz2 > 90 ? 450 : 220
+                                var nGrain = sz2 > 90 ? 650 : 320
                                 for (var gri = 0; gri < nGrain; gri++) {
                                     var gy = (rnd() * 2 - 1) * satR
                                     var gchord = Math.sqrt(Math.max(0, satR * satR - gy * gy))

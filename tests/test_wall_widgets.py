@@ -129,7 +129,11 @@ class WallWidgetsTest(unittest.TestCase):
         # latitude bands, fine grain, curved ring shadow, limb,
         # 56 textured ring bands with Cassini/Encke profile.
         self.assertIn("var palStops = [", m)
-        self.assertIn("var nBands = 36", m)
+        self.assertIn("var nBands = 72", m)
+        # Jupiter-contrast fine disc stripes (not rings).
+        self.assertIn("Fine disc stripes", m)
+        self.assertIn("beltPush", m)
+        self.assertIn("Jupiter-contrast", m)
         self.assertIn("function ringProfile(f)", m)
         self.assertIn("Photographic grain", m)
         self.assertIn("Curved ring shadow across the disc", m)
