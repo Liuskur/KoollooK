@@ -110,10 +110,6 @@ PY
 fi
 
 echo "Koollook widgets and theme updated locally."
-# DJänk animation (window effect + assistant) is opt-in and never
-# enabled by the suite installer. Deploy/enable explicitly:
-echo "DJänk animation (opt-in): bash scripts/djank-animation-deploy.sh install --assistant"
-echo "Animation tools:          bash scripts/install-animation-tools.sh --check"
 if [ "$INCLUDE_EXCLUDED" = 1 ]; then
   echo "STT tray: com.koollook.stt (middle-click toggle)."
 fi

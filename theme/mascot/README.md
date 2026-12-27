@@ -69,12 +69,3 @@ transparent versions: stills `-white.webp` / `-black.webp` /
 Cutouts are edge-connected white removal, so white fur/shirt stay solid.
 
 
-## Where the animations are used
-
-All six 5-second animations are wired into KoollooK (2026-12-24):
-assistant greeting/busy/connecting/thought/success, Booth states,
-editor/deploy/install progress, splash waking cameo and the mascot
-helper `PlayAvatar` cameo. State map + inventory:
-`docs/DJANK-ANIMATION.md`; manifest:
-`shared/djank-animation/avatar-animations.json`. Binaries stay only
-here; deploy copies transparent variants to the user bundle.
