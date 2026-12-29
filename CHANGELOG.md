@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Planisphere 0.7.26 (2026-12-30, Rait): time scrubber transparency setting (Configure -> Planisphere, 0% current look, 100% completely hidden incl. hover label; visual only — hover/wheel/click-reset and horizon geometry unchanged). Scrubber has no background rectangle and does not clip the sky (canvas clip at scrubBar.y does); hiding it also removes track/handle overlap of a sinking disc's faded tail. ET string included
+
 - Planisphere 0.7.25 (2026-12-30, Rait): Sun peak yellow wash + rise/set red overlay are radial gradients fading inward-to-outward instead of flat fills inside a hard 0.98*sz clip — the half-opaque sharp-edged ring around the disc (PNG fills ~0.71 of half-box) is gone, wash merges into the outer glow as one falloff, hues/centre alphas unchanged. Horizon fade strengthened for wall size: band clamp(R*0.16, 18, 110) px, 85% erased at the horizon line (was 44px cap / 55%)
 
 - Planisphere 0.7.24 (2026-12-29, Rait): arc traversal paced by normalised azimuth instead of time fraction — endpoints exact (0 at rise, 1 at set), lanes/two-layer Sun-Moon dominance/separation untouched, markers crawl at the edges and hurry over the top; time fraction kept for Sun/Moon horizon overlays, fallback to it on polar/missing rise-set. Horizon is now a gradient fade band (bodies dissolve into the horizon instead of a flat razor cut; horizon line/ticks redrawn crisp, labels/clock/tabloids unaffected). Sun gets a soft radial-gradient glow behind the disc (PNG is disc-only, no baked halo; brighter toward zenith, redder/dimmer at horizon, alpha to zero, no sharp edge). Contract tests for azimuth endpoints/wrap/fallback/pacing + gradient presence

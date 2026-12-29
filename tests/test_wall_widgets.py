@@ -230,7 +230,50 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
         # Version bumped with the change.
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.25"', meta)
+        self.assertIn('"Version": "0.7.26"', meta)
+
+    def test_planisphere_scrubber_transparency(self):
+        m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
+        kcfg = read("plasmoids/com.koollook.planisphere/contents/config/main.xml")
+        self.assertIn('name="scrubberTransparencyPct"', kcfg)
+        self.assertIn("Plasmoid.configuration.scrubberTransparencyPct", m)
+        # Alpha mapping executed, not just asserted as text:
+        # 0% -> 1 (current look), 100% -> 0 (completely hidden),
+        # out-of-range/NaN clamped to the 0% default.
+        body = m[m.index("// [scrubber-alpha-begin]"):
+                 m.index("// [scrubber-alpha-end]")]
+        node = shutil.which("node")
+        if node:
+            js = ("function _clampConfig(v,lo,hi,fb){var n=Number(v);"
+                  "return isFinite(n)?Math.max(lo,Math.min(hi,n)):fb;}"
+                  + body.replace("// [scrubber-alpha-begin]", "")
+                  + "console.log([0,50,100,150,-5,NaN]"
+                    ".map(scrubberAlphaFor).join(','));")
+            out = subprocess.run([node, "-e", js], capture_output=True,
+                                 text=True, timeout=30)
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertEqual(out.stdout.strip(), "1,0.5,0,0,1,1")
+        # Every scrubber visual scales by scrubberAlpha and hides
+        # outright at 100%; interaction handlers are untouched.
+        self.assertGreaterEqual(m.count("root.scrubberAlpha"), 8)
+        self.assertGreaterEqual(m.count("visible: root.scrubberAlpha > 0"), 3)
+        self.assertIn("visible: root.scrubberAlpha > 0 && scrubBar.hovered", m)
+        self.assertIn("onWheel: function(wheel)", m)
+        self.assertIn("WheelHandler {", m)
+        # Geometry unchanged: same height/anchors, horizon from
+        # scrubBar.y exactly as before (no jump when toggling).
+        self.assertIn("anchors.bottom: infoPanel.top", m)
+        self.assertIn("height: 28", m)
+        self.assertIn("var stripTop = scrubBar.y", m)
+        self.assertIn("var hy = stripTop - arcBottomMargin", m)
+        cfg = read("plasmoids/com.koollook.planisphere/contents/ui/config/ConfigGeneral.qml")
+        self.assertIn("property int cfg_scrubberTransparencyPct: 0", cfg)
+        self.assertIn('i18n("Time scrubber transparency (%):")', cfg)
+        self.assertIn("value: root.cfg_scrubberTransparencyPct", cfg)
+        po = read("plasmoids/com.koollook.planisphere/contents/locale/et/"
+                  "LC_MESSAGES/plasma_applet_com.koollook.planisphere.po")
+        self.assertIn('msgid "Time scrubber transparency (%):"\n'
+                      'msgstr "Aja kerimisriba läbipaistvus (%):"', po)
 
     def test_glass_settings_always_visible(self):
         a = read("shared/appearance/ConfigAppearance.qml")

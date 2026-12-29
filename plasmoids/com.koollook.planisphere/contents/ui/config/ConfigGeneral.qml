@@ -37,6 +37,8 @@ Item {
     property int cfg_sunTrackTransparencyPctDefault: 87
     property int cfg_moonTrackTransparencyPct: 87
     property int cfg_moonTrackTransparencyPctDefault: 87
+    property int cfg_scrubberTransparencyPct: 0
+    property int cfg_scrubberTransparencyPctDefault: 0
     property var cfg_styleMode
     property var cfg_styleModeDefault
     property var cfg_appearance
@@ -150,6 +152,19 @@ Item {
                 text: i18n("Show clock")
                 checked: root.cfg_showClock
                 onToggled: root.cfg_showClock = checked
+            }
+
+            SpinBox {
+                id: scrubberTransparencySpin
+                Kirigami.FormData.label: i18n("Time scrubber transparency (%):")
+                from: 0
+                to: 100
+                stepSize: 1
+                value: root.cfg_scrubberTransparencyPct
+                onValueChanged: {
+                    if (root._ready)
+                        root.cfg_scrubberTransparencyPct = value
+                }
             }
 
             SpinBox {

@@ -54,6 +54,18 @@ PlasmoidItem {
         return _clampConfig(isFinite(legacy) ? legacy : single, 0, 100, 87)
     }
     readonly property real celestialTrackAlpha: trackAlphaFor(trackTransparencyPct)
+    // Time scrubber transparency % (0 = current look, 100 =
+    // completely hidden). Visual only: geometry, horizon position
+    // and hover/wheel/click interaction are unchanged at any value,
+    // so a hidden scrubber still scrubs over its strip.
+    // [scrubber-alpha-begin]
+    function scrubberAlphaFor(transparencyPct) {
+        return 1 - _clampConfig(transparencyPct, 0, 100, 0) / 100
+    }
+    // [scrubber-alpha-end]
+    readonly property real scrubberTransparencyPct:
+        _clampConfig(Plasmoid.configuration.scrubberTransparencyPct, 0, 100, 0)
+    readonly property real scrubberAlpha: scrubberAlphaFor(scrubberTransparencyPct)
     // Repaint on the alpha binding itself, not only on kcfg change
     // signals: a widget updated while plasmashell runs may not have
     // the new key's signal in its cached schema, but the binding
@@ -1302,6 +1314,12 @@ PlasmoidItem {
             // Glass time scrubber: −72 h … +72 h, 1 h steps
             // Hover + mouse wheel / touchpad scroll only (no click-drag).
             // Center = present; auto-snaps after 60 s idle.
+            // No background rectangle: this Item does not clip the
+            // sky. Body clipping is the canvas clip at stripTop
+            // (= scrubBar.y, horizon 14 px above it); only the
+            // track/handle visuals (z 10, below the horizon) can
+            // overlap a sinking disc's faded tail, which the
+            // scrubber transparency setting can remove entirely.
             Item {
                 id: scrubBar
                 z: 10
@@ -1340,8 +1358,9 @@ PlasmoidItem {
                     anchors.right: parent.right
                     height: 3
                     radius: 1.5
-                    color: Qt.rgba(0.906, 0.749, 0.494, scrubBar.hovered ? 0.22 : 0.10) // elephant
-                    border.color: Qt.rgba(0.906, 0.749, 0.494, scrubBar.hovered ? 0.18 : 0.06)
+                    visible: root.scrubberAlpha > 0
+                    color: Qt.rgba(0.906, 0.749, 0.494, (scrubBar.hovered ? 0.22 : 0.10) * root.scrubberAlpha) // elephant
+                    border.color: Qt.rgba(0.906, 0.749, 0.494, (scrubBar.hovered ? 0.18 : 0.06) * root.scrubberAlpha)
                     border.width: 1
                 }
 
@@ -1351,7 +1370,8 @@ PlasmoidItem {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: 8
-                    color: Qt.rgba(0.906, 0.749, 0.494, 0.20)
+                    visible: root.scrubberAlpha > 0
+                    color: Qt.rgba(0.906, 0.749, 0.494, 0.20 * root.scrubberAlpha)
                 }
 
                 // Handle (position only — not draggable)
@@ -1365,10 +1385,11 @@ PlasmoidItem {
                         var t = Math.max(0, Math.min(1, (scrubBar.hours + 72) / 144))
                         return t * Math.max(0, scrubBar.width - width)
                     }
-                    color: scrubBar.hovered ? Qt.rgba(0, 0.827, 0.722, 0.45) : Qt.rgba(0.906, 0.749, 0.494, 0.28) // hover teal
-                    border.color: Qt.rgba(0.906, 0.749, 0.494, 0.35)
+                    visible: root.scrubberAlpha > 0
+                    color: scrubBar.hovered ? Qt.rgba(0, 0.827, 0.722, 0.45 * root.scrubberAlpha) : Qt.rgba(0.906, 0.749, 0.494, 0.28 * root.scrubberAlpha) // hover teal
+                    border.color: Qt.rgba(0.906, 0.749, 0.494, 0.35 * root.scrubberAlpha)
                     border.width: 1
-                    opacity: scrubBar.hovered ? 0.95 : 0.55
+                    opacity: (scrubBar.hovered ? 0.95 : 0.55) * root.scrubberAlpha
                 }
 
                 // Hover + wheel; click resets to present (0). No custom cursor.
@@ -1457,9 +1478,9 @@ PlasmoidItem {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.top
                     anchors.bottomMargin: 1
-                    visible: scrubBar.hovered && scrubBar.hours !== 0
+                    visible: root.scrubberAlpha > 0 && scrubBar.hovered && scrubBar.hours !== 0
                     text: (scrubBar.hours > 0 ? "+" : "") + scrubBar.hours + " h"
-                    color: Qt.rgba(0.906, 0.749, 0.494, 0.55)
+                    color: Qt.rgba(0.906, 0.749, 0.494, 0.55 * root.scrubberAlpha)
                     font.pixelSize: 10
                     font.bold: true
                 }

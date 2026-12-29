@@ -31,7 +31,9 @@ Configure: **Planisphere → Celestial bodies names**. Changing the language onl
 
 Right-click → **Configure KoollooK Planisphere…**
 
-- **Planisphere:** location search, celestial body name language, celestial bodies size, celestial bodies track transparency.
+- **Planisphere:** location search, celestial body name language, celestial bodies size, time scrubber transparency, celestial bodies track transparency.
+
+Time scrubber transparency 0% is the current look; 100% hides the scrubber completely (track, handle and hover label). Hiding is visual only — hover, mouse wheel and click-to-reset over the scrubber strip keep working, and the horizon/layout do not move.
 - **Appearance:** shared KoollooK glass.
 
 ## Arc traversal, horizon, Sun glow

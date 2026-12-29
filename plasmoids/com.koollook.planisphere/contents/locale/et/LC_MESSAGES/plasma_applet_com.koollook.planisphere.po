@@ -176,3 +176,6 @@ msgstr "Taevakehade jälje läbipaistvus (%):"
 
 msgid "Moon track transparency (%):"
 msgstr "Kuu rajajoone läbipaistvus (%):"
+
+msgid "Time scrubber transparency (%):"
+msgstr "Aja kerimisriba läbipaistvus (%):"
