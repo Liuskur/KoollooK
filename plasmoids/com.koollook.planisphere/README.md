@@ -33,3 +33,19 @@ Right-click → **Configure KoollooK Planisphere…**
 
 - **Planisphere:** location search, celestial body name language, celestial bodies size, celestial bodies track transparency.
 - **Appearance:** shared KoollooK glass.
+
+## Arc traversal, horizon, Sun glow
+
+Lane geometry is a deliberate two-layer design: outer Sun/Moon
+dominant, inner planets second-ranked; lane heights are not true
+altitudes. Position along a lane is paced by normalised azimuth,
+`(azimuth now - azimuth at rise) / (azimuth at set - azimuth at
+rise)` unwrapped across 0/360, so endpoints are exact and markers
+crawl near rise/set and hurry over the top. Invalid or polar
+geometry falls back to the time fraction (also kept for the
+Sun/Moon horizon overlays).
+
+Bodies sink/rise through a gradient fade band at the horizon
+instead of a flat cut; the horizon line and ticks stay crisp.
+The Sun disc (PNG, no baked halo) sits in a soft radial-gradient
+glow, brighter toward zenith and redder/dimmer at the horizon.

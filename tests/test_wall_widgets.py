@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: MIT
 """Wall widgets: elephant foreground, weather wall scale, planisphere clock."""
+import json
 import pathlib
+import shutil
+import subprocess
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -153,6 +156,70 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertNotIn("fillRect(-nepR, -nepR * 0.42", m)
         self.assertNotIn("True-position dot + leader", m)
         self.assertNotIn("ld.tx", m)
+
+    def test_planisphere_azimuth_pacing(self):
+        m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
+        # Render position azimuth-paced; time frac kept for overlays.
+        self.assertIn("renderFrac: renderFrac", m)
+        self.assertIn("isFinite(o.renderFrac) ? o.renderFrac : o.frac", m)
+        self.assertIn("azimuthFrac(hor ? hor.azimuth : NaN", m)
+        # Lanes / two-layer dominance untouched.
+        self.assertIn("var sunDisplayAlt = 90", m)
+        self.assertIn("var moonDisplayAlt = (sunDisplayAlt + maxPlanetAlt) * 0.5", m)
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node not available")
+        fn = m[m.index("// [azimuth-frac-begin]"):m.index("// [azimuth-frac-end]")]
+        cases = [
+            # [azNow, azRise, azSet, fallback]
+            [140, 140, 220, 0.3],    # rise endpoint exact
+            [220, 140, 220, 0.3],    # set endpoint exact
+            [180, 140, 220, 0.3],    # transit centre
+            [350, 350, 80, 0.3],     # wrap rise endpoint
+            [80, 350, 80, 0.3],      # wrap set endpoint
+            [20, 350, 80, 0.3],      # wrap mid: 30/90
+            [180, 140, 145, 0.3],    # implausible span -> fallback
+            [float("nan"), 140, 220, 0.3],  # invalid -> fallback
+            [152, 140, 220, 0.25],   # quarter-time, slow edge
+            [208, 140, 220, 0.75],   # three-quarter-time, slow edge
+        ]
+        script = fn + "\nconsole.log(JSON.stringify(%s.map(function(c){" \
+            " return azimuthFrac(c[0], c[1], c[2], c[3]) })))" % json.dumps(cases)
+        out = subprocess.run([node, "-e", script], capture_output=True,
+                             text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        got = json.loads(out.stdout)
+        self.assertEqual(got[0], 0)
+        self.assertEqual(got[1], 1)
+        self.assertAlmostEqual(got[2], 0.5)
+        self.assertEqual(got[3], 0)
+        self.assertEqual(got[4], 1)
+        self.assertAlmostEqual(got[5], 1 / 3)
+        self.assertAlmostEqual(got[6], 0.3)
+        self.assertAlmostEqual(got[7], 0.3)
+        # Slow edges / fast top: azimuth fraction lags time fraction
+        # in the first quarter and leads it in the last quarter.
+        self.assertLess(got[8], 0.25)
+        self.assertGreater(got[9], 0.75)
+
+    def test_planisphere_horizon_gradient_and_sun_glow(self):
+        m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
+        # Horizon fade band erases canvas only, horizon redrawn crisp,
+        # labels drawn after the fade so they are never erased.
+        self.assertIn('ctx.globalCompositeOperation = "destination-out"', m)
+        self.assertIn("var horizonFade = ctx.createLinearGradient(0, hy - fadeH, 0, hy + fadeH * 0.6)", m)
+        self.assertIn('horizonFade.addColorStop(1, "rgba(0,0,0,1)")', m)
+        self.assertIn("drawHorizon(true)", m)
+        self.assertLess(m.index('"destination-out"'),
+                        m.index("// Name labels on top"))
+        # Sun glow: radial gradient behind disc, alpha to zero.
+        self.assertIn("var glow = ctx.createRadialGradient(", m)
+        self.assertIn('glow.addColorStop(1, "rgba(" + glowRed', m)
+        self.assertIn('",0)")', m)
+        self.assertIn("var glowR = sz2 * 2.4", m)
+        # Version bumped with the change.
+        meta = read("plasmoids/com.koollook.planisphere/metadata.json")
+        self.assertIn('"Version": "0.7.24"', meta)
 
     def test_glass_settings_always_visible(self):
         a = read("shared/appearance/ConfigAppearance.qml")

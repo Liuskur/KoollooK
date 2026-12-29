@@ -63,6 +63,36 @@ PlasmoidItem {
         return celestialTrackAlpha
     }
 
+    // ── Arc traversal pacing: normalised azimuth ─────────────────────
+    // Position along a body's lane is paced by azimuth, not by time:
+    // fAz = (azimuth now - azimuth at rise) / (azimuth at set -
+    // azimuth at rise), unwrapped across 0/360. Endpoints are exact
+    // (0 at rise, 1 at set) and the lane geometry is untouched — the
+    // two-layer design stands (outer Sun/Moon dominant, inner
+    // planets). Azimuth swings slowest near rise/set and fastest
+    // around transit, so markers crawl at the edges and hurry over
+    // the top, as in the real sky. Any invalid/implausible input
+    // (polar day/night, missing rise/set) falls back to the time
+    // fraction, which is also kept for the Sun/Moon horizon overlays.
+    // [azimuth-frac-begin]
+    function azimuthFrac(azNow, azRise, azSet, fallback) {
+        var fb = isFinite(fallback) ? Math.max(0, Math.min(1, fallback)) : 0.5
+        if (!isFinite(azNow) || !isFinite(azRise) || !isFinite(azSet))
+            return fb
+        function unwrap(delta) {
+            var d = delta % 360
+            return d < 0 ? d + 360 : d
+        }
+        var span = unwrap(azSet - azRise)
+        // A rise->set azimuth travel outside 10..350 degrees is not
+        // a normal diurnal arc (polar/circumpolar geometry).
+        if (!(span >= 10 && span <= 350))
+            return fb
+        var f = unwrap(azNow - azRise) / span
+        return Math.max(0, Math.min(1, f))
+    }
+    // [azimuth-frac-end]
+
     // Full-minute state: positions/clock are computed arithmetically
     // for the current whole minute (seconds truncated), refreshed
     // by a timer aligned to the next minute boundary.
@@ -501,38 +531,41 @@ PlasmoidItem {
                     var horizonAlpha = Math.min(1, 0.30 * root.celestialTrackAlpha / 0.13)
                     var horizonTickAlpha = Math.min(1, 0.25 * root.celestialTrackAlpha / 0.13)
                     var zenithTickAlpha = Math.min(1, 0.22 * root.celestialTrackAlpha / 0.13)
-                    if (horizonAlpha > 0.001) {
-                        // Horizon line (above tabloid strip by arcBottomMargin)
-                        ctx.beginPath()
-                        ctx.moveTo(cx - R - 8, hy)
-                        ctx.lineTo(cx + R + 8, hy)
-                        ctx.strokeStyle = "rgba(255,255,255," + horizonAlpha + ")"
-                        ctx.lineWidth = 1.5
-                        ctx.stroke()
+                    function drawHorizon(redraw) {
+                        if (horizonAlpha > 0.001) {
+                            // Horizon line (above tabloid strip by arcBottomMargin)
+                            ctx.beginPath()
+                            ctx.moveTo(cx - R - 8, hy)
+                            ctx.lineTo(cx + R + 8, hy)
+                            ctx.strokeStyle = "rgba(255,255,255," + horizonAlpha + ")"
+                            ctx.lineWidth = 1.5
+                            ctx.stroke()
+                        }
+                        if (horizonTickAlpha > 0.001) {
+                            ctx.beginPath()
+                            ctx.moveTo(cx - R, hy - 7)
+                            ctx.lineTo(cx - R, hy + 7)
+                            ctx.strokeStyle = "rgba(255,255,255," + horizonTickAlpha + ")"
+                            ctx.lineWidth = 1.5
+                            ctx.stroke()
+                            ctx.beginPath()
+                            ctx.moveTo(cx + R, hy - 7)
+                            ctx.lineTo(cx + R, hy + 7)
+                            ctx.strokeStyle = "rgba(255,255,255," + horizonTickAlpha + ")"
+                            ctx.lineWidth = 1.5
+                            ctx.stroke()
+                        }
+                        if (!redraw && zenithTickAlpha > 0.001) {
+                            // Zenith tick at outer-arc peak (sun center at noon)
+                            ctx.beginPath()
+                            ctx.moveTo(cx, sunPeakY - 6)
+                            ctx.lineTo(cx, sunPeakY + 6)
+                            ctx.strokeStyle = "rgba(255,255,255," + zenithTickAlpha + ")"
+                            ctx.lineWidth = 1
+                            ctx.stroke()
+                        }
                     }
-                    if (horizonTickAlpha > 0.001) {
-                        ctx.beginPath()
-                        ctx.moveTo(cx - R, hy - 7)
-                        ctx.lineTo(cx - R, hy + 7)
-                        ctx.strokeStyle = "rgba(255,255,255," + horizonTickAlpha + ")"
-                        ctx.lineWidth = 1.5
-                        ctx.stroke()
-                        ctx.beginPath()
-                        ctx.moveTo(cx + R, hy - 7)
-                        ctx.lineTo(cx + R, hy + 7)
-                        ctx.strokeStyle = "rgba(255,255,255," + horizonTickAlpha + ")"
-                        ctx.lineWidth = 1.5
-                        ctx.stroke()
-                    }
-                    if (zenithTickAlpha > 0.001) {
-                        // Zenith tick at outer-arc peak (sun center at noon)
-                        ctx.beginPath()
-                        ctx.moveTo(cx, sunPeakY - 6)
-                        ctx.lineTo(cx, sunPeakY + 6)
-                        ctx.strokeStyle = "rgba(255,255,255," + zenithTickAlpha + ")"
-                        ctx.lineWidth = 1
-                        ctx.stroke()
-                    }
+                    drawHorizon()
 
                     // Outer sky arc — bottom on horizon; peak under widget
                     // top for sun disk. This arc IS the Sun lane, so it
@@ -597,7 +630,11 @@ PlasmoidItem {
 
                         var riseAngle  = Math.PI / 2 + altRad
                         var setAngle   = Math.PI / 2 - altRad
-                        var renderFrac = Math.max(0, Math.min(1, o.frac))
+                        // Azimuth-paced traversal (endpoints exact);
+                        // o.frac stays the time fraction for the
+                        // Sun/Moon horizon overlays.
+                        var renderFrac = Math.max(0, Math.min(1,
+                            isFinite(o.renderFrac) ? o.renderFrac : o.frac))
                         var angle = riseAngle + (setAngle - riseAngle) * renderFrac
                         var ox = cx + R * Math.cos(angle)
                         var oy = acy - R * Math.sin(angle)
@@ -681,6 +718,39 @@ PlasmoidItem {
                             // only in a narrow horizon window: ends
                             // fast on rise, starts late on set.
                             var moonLow = 0
+                            var sunElev = 0
+                            var sunLow = 0
+                            if (o2.name === "Sun") {
+                                sunElev = Math.max(0, Math.min(1, (hy - oy2) / Math.max(1, R)))
+                                var sDayF = Math.max(0, Math.min(1, o2.frac))
+                                var sEdgeDay = Math.max(0, 1 - Math.min(sDayF, 1 - sDayF) * 4)
+                                sunLow = Math.max(0, Math.min(1,
+                                    Math.max(1 - sunElev * 1.35, sEdgeDay * 0.85)))
+                                // Soft radial glow behind the disc: the
+                                // PNG is disc-only (soft limb, no baked
+                                // halo), so the halo is this gradient —
+                                // multi-stop, alpha to zero, no sharp
+                                // circular edge. Brighter/warmer toward
+                                // zenith, redder/dimmer at the horizon.
+                                var glowR = sz2 * 2.4
+                                var glowStrength = 0.45 + 0.55 * sunElev
+                                var glowRed = 255
+                                var glowGreen = Math.round(214 - 104 * sunLow)
+                                var glowBlue = Math.round(110 - 70 * sunLow)
+                                var glow = ctx.createRadialGradient(
+                                    ox2, oy2, sz2 * 0.35, ox2, oy2, glowR)
+                                glow.addColorStop(0, "rgba(" + glowRed + "," + glowGreen + "," + glowBlue + "," + (0.50 * glowStrength) + ")")
+                                glow.addColorStop(0.35, "rgba(" + glowRed + "," + glowGreen + "," + glowBlue + "," + (0.26 * glowStrength) + ")")
+                                glow.addColorStop(0.65, "rgba(" + glowRed + "," + glowGreen + "," + glowBlue + "," + (0.10 * glowStrength) + ")")
+                                glow.addColorStop(1, "rgba(" + glowRed + "," + glowGreen + "," + glowBlue + ",0)")
+                                ctx.save()
+                                ctx.globalCompositeOperation = "lighter"
+                                ctx.beginPath()
+                                ctx.arc(ox2, oy2, glowR, 0, Math.PI * 2)
+                                ctx.fillStyle = glow
+                                ctx.fill()
+                                ctx.restore()
+                            }
                             if (o2.name === "Moon") {
                                 var mDayF = Math.max(0, Math.min(1, o2.frac))
                                 var mEdge = Math.min(mDayF, 1 - mDayF)
@@ -1075,12 +1145,8 @@ PlasmoidItem {
 
                             // Sun: red/dark at rise & set ↔ bright/yellow at zenith
                             if (o2.name === "Sun") {
-                                var elev = Math.max(0, Math.min(1, (hy - oy2) / Math.max(1, R)))
-                                // Also bias by day-frac (near 0 = rise, 1 = set)
-                                var dayF = Math.max(0, Math.min(1, o2.frac))
-                                var edgeDay = Math.max(0, 1 - Math.min(dayF, 1 - dayF) * 4) // 1 at ends
-                                var low = Math.max(1 - elev * 1.35, edgeDay * 0.85)
-                                low = Math.max(0, Math.min(1, low))
+                                var elev = sunElev
+                                var low = sunLow
 
                                 ctx.save()
                                 ctx.beginPath()
@@ -1126,6 +1192,26 @@ PlasmoidItem {
                             ctx.fill()
                         }
                     }
+
+                    // Horizon gradient: bodies sink/rise through a
+                    // fade band instead of a flat razor cut at the
+                    // horizon. destination-out erases only canvas
+                    // pixels (glass behind is a separate item, clock
+                    // is Text above, labels are drawn after this), so
+                    // discs/glow/lane-ends dissolve into the horizon
+                    // while everything else is untouched. The horizon
+                    // line + ticks are redrawn crisp on top.
+                    var fadeH = Math.max(14, Math.min(44, R * 0.09))
+                    var horizonFade = ctx.createLinearGradient(0, hy - fadeH, 0, hy + fadeH * 0.6)
+                    horizonFade.addColorStop(0, "rgba(0,0,0,0)")
+                    horizonFade.addColorStop(0.62, "rgba(0,0,0,0.55)")
+                    horizonFade.addColorStop(1, "rgba(0,0,0,1)")
+                    ctx.save()
+                    ctx.globalCompositeOperation = "destination-out"
+                    ctx.fillStyle = horizonFade
+                    ctx.fillRect(0, hy - fadeH, W, fadeH * 1.6)
+                    ctx.restore()
+                    drawHorizon(true)
 
                     // Name labels on top of the discs, on a faint pill so
                     // they stay readable over glass and bright bodies.
@@ -1569,6 +1655,25 @@ PlasmoidItem {
                     frac = aboveHorizon ? 0.5 : 1.5
                 frac = Math.max(-1, Math.min(2, frac))
 
+                // Render position paced by normalised azimuth
+                // (endpoints exact); frac above stays the time
+                // fraction for overlays/tabloids. Fallback inside
+                // azimuthFrac covers polar/missing rise-set.
+                var renderFrac = Math.max(0, Math.min(1, frac))
+                if (aboveHorizon && rise && set) {
+                    function azimuthAt(when) {
+                        var e = Astronomy.Equator(body, when, observer, true, true)
+                        if (!e || !isFinite(e.ra) || !isFinite(e.dec))
+                            return NaN
+                        var h = Astronomy.Horizon(when, observer, e.ra, e.dec, "normal")
+                        return h ? h.azimuth : NaN
+                    }
+                    renderFrac = azimuthFrac(hor ? hor.azimuth : NaN,
+                                             azimuthAt(rise.date),
+                                             azimuthAt(set.date),
+                                             renderFrac)
+                }
+
                 var transit = Astronomy.SearchHourAngle(body, observer, 0, date, +1)
                 var maxAlt  = (transit && transit.hor && isFinite(transit.hor.altitude))
                     ? transit.hor.altitude : Math.max(alt, 10)
@@ -1625,6 +1730,7 @@ PlasmoidItem {
                     riseTime: rise ? rise.date : null,
                     setTime:  set  ? set.date  : null,
                     frac: frac,
+                    renderFrac: renderFrac,
                     mode: cfg.mode,
                     size: Math.max(1, cfgSize * root.planetScale),
                     color: cfg.color  || "#e7bf7e",

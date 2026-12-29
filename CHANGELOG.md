@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Planisphere 0.7.24 (2026-12-29, Rait): arc traversal paced by normalised azimuth instead of time fraction — endpoints exact (0 at rise, 1 at set), lanes/two-layer Sun-Moon dominance/separation untouched, markers crawl at the edges and hurry over the top; time fraction kept for Sun/Moon horizon overlays, fallback to it on polar/missing rise-set. Horizon is now a gradient fade band (bodies dissolve into the horizon instead of a flat razor cut; horizon line/ticks redrawn crisp, labels/clock/tabloids unaffected). Sun gets a soft radial-gradient glow behind the disc (PNG is disc-only, no baked halo; brighter toward zenith, redder/dimmer at horizon, alpha to zero, no sharp edge). Contract tests for azimuth endpoints/wrap/fallback/pacing + gradient presence
+
 - DJänk animation work removed (2026-12-27, Rait); to be reworked later. Mascot art in theme/mascot stays
 
 - KoollooK dark backgrounds (2026-12-25, Rait): window background #1d1d27, button background #16162e — already the scheme values, now pinned as palette tokens windowBackground/buttonBackground + widget KoollookColors windowBackground/buttonBackground, checker + contract tests
