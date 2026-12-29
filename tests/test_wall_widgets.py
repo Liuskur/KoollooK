@@ -207,7 +207,7 @@ class WallWidgetsTest(unittest.TestCase):
         # Horizon fade band erases canvas only, horizon redrawn crisp,
         # labels drawn after the fade so they are never erased.
         self.assertIn('ctx.globalCompositeOperation = "destination-out"', m)
-        self.assertIn("var horizonFade = ctx.createLinearGradient(0, hy - fadeH, 0, hy + fadeH * 0.6)", m)
+        self.assertIn("var horizonFade = ctx.createLinearGradient(0, hy - fadeH, 0, hy + fadeH * 0.35)", m)
         self.assertIn('horizonFade.addColorStop(1, "rgba(0,0,0,1)")', m)
         self.assertIn("drawHorizon(true)", m)
         self.assertLess(m.index('"destination-out"'),
@@ -217,9 +217,20 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('glow.addColorStop(1, "rgba(" + glowRed', m)
         self.assertIn('",0)")', m)
         self.assertIn("var glowR = sz2 * 2.4", m)
+        # Horizon fade strong at wall size: R-scaled band, 85% at hy.
+        self.assertIn("var fadeH = Math.max(18, Math.min(110, R * 0.16))", m)
+        self.assertIn('horizonFade.addColorStop(0.74, "rgba(0,0,0,0.85)")', m)
+        # Sun overlays are radial gradients, no hard 0.98 clip ring:
+        # only the Moon red overlay may still clip at 0.98*sz.
+        self.assertEqual(m.count("ctx.arc(ox2, oy2, sz2 * 0.98"), 1)
+        self.assertIn("var washGrad = ctx.createRadialGradient(", m)
+        self.assertIn('washGrad.addColorStop(1, "rgba(255,230,120,0)")', m)
+        self.assertIn("var redGrad = ctx.createRadialGradient(", m)
+        self.assertIn('redGrad.addColorStop(1, "rgba(220,45,5,0)")', m)
+        self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
         # Version bumped with the change.
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.24"', meta)
+        self.assertIn('"Version": "0.7.25"', meta)
 
     def test_glass_settings_always_visible(self):
         a = read("shared/appearance/ConfigAppearance.qml")

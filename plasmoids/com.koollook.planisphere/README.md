@@ -46,6 +46,10 @@ geometry falls back to the time fraction (also kept for the
 Sun/Moon horizon overlays).
 
 Bodies sink/rise through a gradient fade band at the horizon
-instead of a flat cut; the horizon line and ticks stay crisp.
-The Sun disc (PNG, no baked halo) sits in a soft radial-gradient
-glow, brighter toward zenith and redder/dimmer at the horizon.
+(band height scales with arc radius, 85% faded at the horizon
+line) instead of a flat cut; the horizon line and ticks stay
+crisp. The Sun disc (PNG, no baked halo) sits in a soft
+radial-gradient glow, brighter toward zenith and redder/dimmer
+at the horizon; its yellow peak wash and red rise/set overlay
+are radial gradients too, strongest at the centre and fading
+to zero outward into the glow — no hard ring around the disc.

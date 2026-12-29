@@ -1143,39 +1143,75 @@ PlasmoidItem {
                                 ctx.restore()
                             }
 
-                            // Sun: red/dark at rise & set ↔ bright/yellow at zenith
+                            // Sun: red/dark at rise & set ↔ bright/yellow at zenith.
+                            // No hard circular clip: the PNG disc fills
+                            // only ~0.71 of the half-box, so the old
+                            // clip at 0.98*sz + flat wash painted a
+                            // half-opaque ring with a sharp edge
+                            // around the disc. Both overlays are now
+                            // radial gradients, strongest inward and
+                            // fading to zero outward into the glow.
                             if (o2.name === "Sun") {
                                 var elev = sunElev
                                 var low = sunLow
 
-                                ctx.save()
-                                ctx.beginPath()
-                                ctx.arc(ox2, oy2, sz2 * 0.98, 0, Math.PI * 2)
-                                ctx.clip()
-
                                 if (low > 0.04) {
-                                    // Deep red/orange near horizon (dynamic
-                                    // red overlay kept exactly; black
-                                    // overlay layer removed)
+                                    // Deep red/orange near horizon, same
+                                    // hues/centre alphas as before.
+                                    // source-atop tints only existing
+                                    // pixels (disc + glow); the gradient
+                                    // alpha fades the tint out by
+                                    // 1.15*sz so no ring edge remains.
+                                    var redR = sz2 * 1.15
+                                    var redGrad = ctx.createRadialGradient(
+                                        ox2, oy2, 0, ox2, oy2, redR)
+                                    redGrad.addColorStop(0, "rgba(220,45,5," + (low * 0.55) + ")")
+                                    redGrad.addColorStop(0.62, "rgba(220,45,5," + (low * 0.34) + ")")
+                                    redGrad.addColorStop(1, "rgba(220,45,5,0)")
+                                    var orangeGrad = ctx.createRadialGradient(
+                                        ox2, oy2, 0, ox2, oy2, redR)
+                                    orangeGrad.addColorStop(0, "rgba(255,100,20," + (low * 0.22) + ")")
+                                    orangeGrad.addColorStop(0.62, "rgba(255,100,20," + (low * 0.14) + ")")
+                                    orangeGrad.addColorStop(1, "rgba(255,100,20,0)")
+                                    ctx.save()
                                     ctx.globalCompositeOperation = "source-atop"
-                                    ctx.fillStyle = "rgba(220,45,5," + (low * 0.55) + ")"
-                                    ctx.fillRect(ox2 - sz2, oy2 - sz2, sz2 * 2, sz2 * 2)
-                                    ctx.fillStyle = "rgba(255,100,20," + (low * 0.22) + ")"
-                                    ctx.fillRect(ox2 - sz2, oy2 - sz2, sz2 * 2, sz2 * 2)
+                                    ctx.beginPath()
+                                    ctx.arc(ox2, oy2, redR, 0, Math.PI * 2)
+                                    ctx.fillStyle = redGrad
+                                    ctx.fill()
+                                    ctx.beginPath()
+                                    ctx.arc(ox2, oy2, redR, 0, Math.PI * 2)
+                                    ctx.fillStyle = orangeGrad
+                                    ctx.fill()
+                                    ctx.restore()
                                 }
 
                                 if (elev > 0.35 && low < 0.5) {
                                     // Yellow-bright lift toward zenith
                                     var boost = ((elev - 0.35) / 0.65) * (1 - low)
+                                    ctx.save()
                                     ctx.globalCompositeOperation = "lighter"
                                     ctx.globalAlpha = 0.12 + 0.38 * boost
                                     ctx.drawImage(src, ox2 - sz2, oy2 - sz2, sz2 * 2, sz2 * 2)
-                                    // Warm yellow wash at peak
-                                    ctx.globalAlpha = 0.08 + 0.18 * boost
-                                    ctx.fillStyle = "rgba(255,230,120,1)"
-                                    ctx.fillRect(ox2 - sz2, oy2 - sz2, sz2 * 2, sz2 * 2)
+                                    // Warm yellow wash at peak as a
+                                    // radial gradient: centre alpha as
+                                    // before, fading to zero at 1.8*sz
+                                    // where it merges into the outer
+                                    // glow (2.4*sz) as one falloff.
+                                    var washA = 0.08 + 0.18 * boost
+                                    var washR = sz2 * 1.8
+                                    var washGrad = ctx.createRadialGradient(
+                                        ox2, oy2, 0, ox2, oy2, washR)
+                                    washGrad.addColorStop(0, "rgba(255,230,120," + washA + ")")
+                                    washGrad.addColorStop(0.45, "rgba(255,230,120," + (washA * 0.55) + ")")
+                                    washGrad.addColorStop(1, "rgba(255,230,120,0)")
+                                    ctx.globalAlpha = 1
+                                    ctx.beginPath()
+                                    ctx.arc(ox2, oy2, washR, 0, Math.PI * 2)
+                                    ctx.fillStyle = washGrad
+                                    ctx.fill()
+                                    ctx.restore()
                                 }
-                                ctx.restore()
                             }
 
                         } else {
@@ -1201,15 +1237,18 @@ PlasmoidItem {
                     // discs/glow/lane-ends dissolve into the horizon
                     // while everything else is untouched. The horizon
                     // line + ticks are redrawn crisp on top.
-                    var fadeH = Math.max(14, Math.min(44, R * 0.09))
-                    var horizonFade = ctx.createLinearGradient(0, hy - fadeH, 0, hy + fadeH * 0.6)
+                    // Band scales with R (wall-size R~450 -> 72px,
+                    // reference R~130 -> 21px); 85% erased at the
+                    // horizon line itself, fully gone just below.
+                    var fadeH = Math.max(18, Math.min(110, R * 0.16))
+                    var horizonFade = ctx.createLinearGradient(0, hy - fadeH, 0, hy + fadeH * 0.35)
                     horizonFade.addColorStop(0, "rgba(0,0,0,0)")
-                    horizonFade.addColorStop(0.62, "rgba(0,0,0,0.55)")
+                    horizonFade.addColorStop(0.74, "rgba(0,0,0,0.85)")
                     horizonFade.addColorStop(1, "rgba(0,0,0,1)")
                     ctx.save()
                     ctx.globalCompositeOperation = "destination-out"
                     ctx.fillStyle = horizonFade
-                    ctx.fillRect(0, hy - fadeH, W, fadeH * 1.6)
+                    ctx.fillRect(0, hy - fadeH, W, fadeH * 1.35)
                     ctx.restore()
                     drawHorizon(true)
 
