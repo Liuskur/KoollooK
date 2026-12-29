@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Packaging fix (2026-12-30, Rait): build-translations.py processes only the explicit PLASMOID_IDS repo/package set (mirrors package.sh package_one list, contract-tested equal) instead of globbing plasmoids/com.koollook.* — a leftover com.koollook.djankassistant directory (removed 2026-12-27, untracked files surviving git pull) had no .po, failed translations and silently aborted package.sh before dist/ rebuilt, so Queen kept installing stale 0.7.23 ("changes not applying"). Stray dirs now warn loudly and are ignored; a listed plasmoid missing its .po still fails, and package.sh now says packaging aborted / dist stale on translation failure
+
 - Planisphere 0.7.26 (2026-12-30, Rait): time scrubber transparency setting (Configure -> Planisphere, 0% current look, 100% completely hidden incl. hover label; visual only — hover/wheel/click-reset and horizon geometry unchanged). Scrubber has no background rectangle and does not clip the sky (canvas clip at scrubBar.y does); hiding it also removes track/handle overlap of a sinking disc's faded tail. ET string included
 
 - Planisphere 0.7.25 (2026-12-30, Rait): Sun peak yellow wash + rise/set red overlay are radial gradients fading inward-to-outward instead of flat fills inside a hard 0.98*sz clip — the half-opaque sharp-edged ring around the disc (PNG fills ~0.71 of half-box) is gone, wash merges into the outer glow as one falloff, hues/centre alphas unchanged. Horizon fade strengthened for wall size: band clamp(R*0.16, 18, 110) px, 85% erased at the horizon line (was 44px cap / 55%)

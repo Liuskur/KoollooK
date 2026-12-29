@@ -18,7 +18,10 @@ fi
 command -v zstd >/dev/null || { echo "need zstd" >&2; exit 1; }
 
 bash "$ROOT/scripts/sync-shared.sh" # bash: snapshot pushes strip exec bits
-python3 "$ROOT/scripts/build-translations.py"
+if ! python3 "$ROOT/scripts/build-translations.py"; then
+  echo "package.sh: ABORTED — translations failed, dist/ NOT rebuilt (stale packages left in place, do not install from dist/)" >&2
+  exit 1
+fi
 
 rm -rf "$DIST"
 mkdir -p "$DIST"

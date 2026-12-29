@@ -47,6 +47,24 @@ SHARED_RECEIVERS = {
 SHARED_DIRS = {pid: ("glass", "location", "appearance", "timekeeping")
                for pid in SHARED_RECEIVERS}
 SHARED_DIRS["com.koollook.digitalclock"] = ("plasma", "clock", "mask")
+# The plasmoids that are part of the repo/package set — explicit list,
+# mirroring package_one in scripts/package.sh (contract-tested equal).
+# Never glob plasmoids/com.koollook.*: a leftover directory from a
+# removed plasmoid (com.koollook.djankassistant, removed 2026-12-27,
+# untracked files surviving git pull on Queen) has no .po and used to
+# fail this script, silently aborting package.sh before dist/ was
+# rebuilt — stale packages then looked like "changes not applying".
+PLASMOID_IDS = (
+    "com.koollook.planisphere",
+    "com.koollook.calendar",
+    "com.koollook.weather",
+    "com.koollook.sttclip",
+    "com.koollook.stt",
+    "com.koollook.audioviz",
+    "com.koollook.muhurta",
+    "com.koollook.hora",
+    "com.koollook.digitalclock",
+)
 I18N_RE = re.compile(r"""i18n(?:c|p|cp)?\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')""")
 
 
@@ -66,9 +84,20 @@ def extract(paths):
 
 
 def plasmoid_ids():
-    return sorted(os.path.basename(d) for d in
-                  glob.glob(os.path.join(ROOT, "plasmoids", "com.koollook.*"))
-                  if os.path.isdir(d))
+    # Explicit repo/package set only (PLASMOID_IDS). Stray leftover
+    # directories are warned about loudly but never processed, so a
+    # removed plasmoid's remains cannot abort packaging; a listed
+    # plasmoid missing its .po still fails in main().
+    stray = sorted(os.path.basename(d) for d in
+                   glob.glob(os.path.join(ROOT, "plasmoids",
+                                          "com.koollook.*"))
+                   if os.path.isdir(d)
+                   and os.path.basename(d) not in PLASMOID_IDS)
+    for pid in stray:
+        print("WARNING: ignoring stray plasmoid directory "
+              "plasmoids/%s (not in PLASMOID_IDS; leftover from a "
+              "removed plasmoid? delete it)" % pid, file=sys.stderr)
+    return list(PLASMOID_IDS)
 
 
 def expected_strings(pid):
