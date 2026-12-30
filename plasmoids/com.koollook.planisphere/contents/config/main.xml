@@ -88,6 +88,13 @@
         <entry name="refreshIntervalSec" type="Int">
             <default>60</default>
         </entry>
+        <!-- Moon darkness intensity %: gradient centre alpha of
+             the offset-shadow crest. 62 = current look (earthshine
+             visible), 0 = no dark overlay, 100 = fully dark
+             centre; shadow edge stays 100% transparent. -->
+        <entry name="moonDarknessPct" type="Int">
+            <default>62</default>
+        </entry>
         <!-- Per-body size zoom % (100 = current, 10..300) and arc
              track height % (100 = current lane, 10..200). -->
         <entry name="sizePctSun" type="Int"><default>100</default></entry>

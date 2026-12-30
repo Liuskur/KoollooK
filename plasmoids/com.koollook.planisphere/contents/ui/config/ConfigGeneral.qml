@@ -41,6 +41,8 @@ Item {
     property int cfg_scrubberTransparencyPctDefault: 0
     property int cfg_refreshIntervalSec: 60
     property int cfg_refreshIntervalSecDefault: 60
+    property int cfg_moonDarknessPct: 62
+    property int cfg_moonDarknessPctDefault: 62
     property int cfg_sizePctSun: 100
     property int cfg_sizePctSunDefault: 100
     property int cfg_trackHeightPctSun: 100
@@ -227,6 +229,19 @@ Item {
                 onValueChanged: {
                     if (root._ready)
                         root.cfg_refreshIntervalSec = value
+                }
+            }
+
+            SpinBox {
+                id: moonDarknessSpin
+                Kirigami.FormData.label: i18n("Moon darkness intensity (%):")
+                from: 0
+                to: 100
+                stepSize: 1
+                value: root.cfg_moonDarknessPct
+                onValueChanged: {
+                    if (root._ready)
+                        root.cfg_moonDarknessPct = value
                 }
             }
 

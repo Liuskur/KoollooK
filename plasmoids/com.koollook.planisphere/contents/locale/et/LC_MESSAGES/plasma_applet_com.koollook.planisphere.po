@@ -218,3 +218,6 @@ msgstr "Suurus (%):"
 
 msgid "Track height (%):"
 msgstr "Jälje kõrgus (%):"
+
+msgid "Moon darkness intensity (%):"
+msgstr "Kuu tumeduse tugevus (%):"

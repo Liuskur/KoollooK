@@ -74,6 +74,11 @@ PlasmoidItem {
     // either way; the clock follows the same instant.
     readonly property int refreshIntervalSec:
         Math.round(_clampConfig(Plasmoid.configuration.refreshIntervalSec, 1, 3600, 60))
+    // Moon darkness intensity %: offset-shadow gradient centre
+    // alpha. Default 62 = earthshine-visible look; 0 = no dark
+    // overlay, 100 = fully dark centre (edge stays transparent).
+    readonly property real moonDarknessPct:
+        _clampConfig(Plasmoid.configuration.moonDarknessPct, 0, 100, 62)
     // Per-body size zoom % (100 = current size, 10..300) and arc
     // track height % (100 = current lane, 10..200). Explicit
     // configuration reads so bindings track every key; missing
@@ -191,7 +196,8 @@ PlasmoidItem {
     // overlay is a circle the same size as the Moon disc, its
     // centre offset toward the dark side, masked to the disc by
     // the paint clip, and filled with a radial gradient that is
-    // full dark (alpha 0.62, earthshine visible) from its centre
+    // full dark (alpha = moonDarknessPct/100,
+    // default 0.62, earthshine visible) from its centre
     // out to 0.88 of its radius, then smoothsteps to 100%
     // transparent at its edge -- so the crest edge is always a
     // smooth gradient arc, never a pie-piece cut. The half-alpha
@@ -206,12 +212,14 @@ PlasmoidItem {
     // ramped to 0 as illuminated goes 0.90 -> 0.995, so no dark
     // spot lingers at the limb near full. Waxing dark left,
     // waning dark right, in the bright-limb-tilt-rotated frame.
-    function moonShadowGeom(phaseDeg) {
+    function moonShadowGeom(phaseDeg, darknessPct) {
         var g = moonPhaseGeom(phaseDeg)
         var rad = g.phase * Math.PI / 180
         var offset = Math.max(0, -Math.cos(rad) + 0.86)
         var scale = Math.max(0, Math.min(1,
             (0.995 - g.illuminated) / 0.095))
+        var darkness = isFinite(darknessPct)
+            ? Math.max(0, Math.min(100, darknessPct)) : 62
         return {
             phase: g.phase,
             illuminated: g.illuminated,
@@ -221,7 +229,7 @@ PlasmoidItem {
             // Signed shadow-centre x in disc radii.
             shadowX: g.darkSign * offset,
             offset: offset,
-            maxAlpha: 0.62 * scale,
+            maxAlpha: darkness / 100 * scale,
             // Radial gradient stops (position in shadow radii,
             // alpha as fraction of maxAlpha): plateau, then
             // smoothstep 1 -> 0 across 0.88..1.0.
@@ -1323,9 +1331,10 @@ PlasmoidItem {
                             // off the Moon is invisible and no
                             // ring spills outside. Rotated by the
                             // bright-limb tilt; earthshine stays
-                            // faintly visible (max alpha 0.62).
+                            // faintly visible at the default 62%.
                             if (o2.name === "Moon" && isFinite(o2.moonPhase)) {
-                                var mg = root.moonShadowGeom(o2.moonPhase)
+                                var mg = root.moonShadowGeom(o2.moonPhase,
+                                        root.moonDarknessPct)
                                 if (mg.maxAlpha > 0.005) {
                                     var moonR = sz2 * 0.97
                                     ctx.save()

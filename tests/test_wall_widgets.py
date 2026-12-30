@@ -254,8 +254,9 @@ class WallWidgetsTest(unittest.TestCase):
         # circle offset toward the dark side, radial gradient to
         # 100% transparent at its edge, masked by the disc clip.
         # No layered terminator passes, no shadowBlur.
-        self.assertIn("function moonShadowGeom(phaseDeg)", m)
-        self.assertIn("root.moonShadowGeom(o2.moonPhase)", m)
+        self.assertIn("function moonShadowGeom(phaseDeg, darknessPct)", m)
+        self.assertIn("root.moonShadowGeom(o2.moonPhase,", m)
+        self.assertIn("root.moonDarknessPct)", m)
         self.assertNotIn("moonFeatherPasses", m)
         self.assertIn("ctx.createRadialGradient(", m)
         self.assertIn("shadow.addColorStop(mg.stops[ms].at,", m)
@@ -299,7 +300,8 @@ class WallWidgetsTest(unittest.TestCase):
         # full, gradient stops plateau then smoothstep to 0.
         script = fn + ("\nconsole.log(JSON.stringify("
                        "[0,45,90,135,165,180,225,270,315]"
-                       ".map(moonShadowGeom)))")
+                       ".map(function (p) {"
+                       " return moonShadowGeom(p, 62); })))")
         out = subprocess.run([node, "-e", script], capture_output=True,
                              text=True, timeout=30)
         self.assertEqual(out.returncode, 0, out.stderr)
@@ -339,6 +341,30 @@ class WallWidgetsTest(unittest.TestCase):
             half_u = g["offset"] - 0.94
             true_u = g["darkSign"] * g["terminatorX"]
             self.assertAlmostEqual(half_u, true_u - 0.08, places=3)
+
+        # Moon darkness intensity: kcfg default 62, config
+        # spinbox 0..100 EN+ET, defensive clamp in main.qml,
+        # gradient centre alpha = pct/100 executed in node.
+        kcfg = read("plasmoids/com.koollook.planisphere/contents/config/main.xml")
+        self.assertIn('<entry name="moonDarknessPct" type="Int">\n'
+                      '            <default>62</default>', kcfg)
+        self.assertIn("Plasmoid.configuration.moonDarknessPct, 0, 100, 62", m)
+        cfg = read("plasmoids/com.koollook.planisphere/contents/ui/config/ConfigGeneral.qml")
+        self.assertIn("property int cfg_moonDarknessPct: 62", cfg)
+        self.assertIn('i18n("Moon darkness intensity (%):")', cfg)
+        self.assertIn("value: root.cfg_moonDarknessPct", cfg)
+        po = read("plasmoids/com.koollook.planisphere/contents/locale/et/"
+                  "LC_MESSAGES/plasma_applet_com.koollook.planisphere.po")
+        self.assertIn('msgid "Moon darkness intensity (%):"\n'
+                      'msgstr "Kuu tumeduse tugevus (%):"', po)
+        script = fn + ("\nconsole.log(JSON.stringify([0,62,100,150,-5,NaN]"
+                       ".map(function (d) {"
+                       " return moonShadowGeom(90, d).maxAlpha; })))")
+        out = subprocess.run([node, "-e", script], capture_output=True,
+                             text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout),
+                         [0, 0.62, 1, 1, 0, 0.62])
 
     def test_planisphere_scrubber_transparency(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
