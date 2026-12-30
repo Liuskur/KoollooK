@@ -212,7 +212,11 @@ class WallWidgetsTest(unittest.TestCase):
         # (tabTop); canvas clip extended to tabTop; labels after.
         self.assertIn('ctx.globalCompositeOperation = "destination-out"', m)
         self.assertIn("var tabTop = infoPanel.y", m)
-        self.assertIn("ctx.rect(0, 0, W, tabTop)", m)
+        # 0.7.35: NO sky clip rect -- Qt Canvas reinterprets it in
+        # translated body frames as an x>0,y>0 quadrant (Moon pie
+        # sector). Erase below tabTop with destination-out instead.
+        self.assertNotIn("ctx.rect(0, 0, W, tabTop)", m)
+        self.assertIn("ctx.fillRect(0, tabTop, W, H - tabTop)", m)
         self.assertIn("var horizonFade = ctx.createLinearGradient(0, stripTop, 0, tabTop)", m)
         self.assertIn('horizonFade.addColorStop(0, "rgba(0,0,0,0)")', m)
         self.assertIn('horizonFade.addColorStop(1, "rgba(0,0,0,1)")', m)
@@ -241,7 +245,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('redGrad.addColorStop(1, "rgba(220,45,5,0)")', m)
         self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.34"', meta)
+        self.assertIn('"Version": "0.7.35"', meta)
 
     def test_planisphere_moon_phase_overlay(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")

@@ -719,14 +719,21 @@ PlasmoidItem {
                     var sunPeakY = hy - R
 
                     ctx.save()
-                    // Clip sky drawing at the tabloids top edge:
-                    // bodies paint fully down to the scrubber top
-                    // (stripTop), then fade through the scrubber
-                    // strip, gone at tabTop. The scrubber (z 10)
+                    // NO sky clip rect here (0.7.35): Qt Canvas
+                    // reinterprets an existing clip path in the
+                    // current user space, so after a body paint
+                    // does translate(ox, oy) the rect(0,0,W,tabTop)
+                    // clip became the quadrant x>0,y>0 around the
+                    // body centre -- the Moon shadow gradient was
+                    // masked to a straight-edged pie sector (King,
+                    // darkness 100%, 0.7.33/0.7.34 on Queen; real
+                    // Qt render reproduced, negative-origin rect
+                    // proof). Bodies paint fully down to the
+                    // scrubber top (stripTop), fade through the
+                    // scrubber strip, and everything at/below
+                    // tabTop is erased with destination-out after
+                    // the body loop instead. The scrubber (z 10)
                     // draws over the semitransparent tail by design.
-                    ctx.beginPath()
-                    ctx.rect(0, 0, W, tabTop)
-                    ctx.clip()
 
                     // Horizon line + end/zenith ticks frame the Sun arc,
                     // so they follow celestial track transparency like the
@@ -1352,19 +1359,15 @@ PlasmoidItem {
                             // ring spills outside. Rotated by the
                             // bright-limb tilt; earthshine stays
                             // faintly visible at the default 62%.
-                            // Mask is a 72-gon polygon, NOT a
-                            // full-circle arc clip: on Queen the
-                            // rotated arc(0,0,R,0,2pi) clip
-                            // degenerated to a quarter-disc sector
-                            // (straight radii 90 deg apart aligned
-                            // with the tilt, apex at disc centre --
-                            // King's "massive pie wedge" at
-                            // darkness 100%, 0.7.33 verified
-                            // installed). Polygon clip + rect fill
-                            // use no arc path at all, so no sector
-                            // can form; gradient alpha is 0 beyond
-                            // the shadow edge, so the rect corners
-                            // paint nothing.
+                            // Mask is a 72-gon polygon (0.7.34);
+                            // the actual pie-sector cause was the
+                            // outer sky clip rect being
+                            // reinterpreted in this translated
+                            // frame as the x>0,y>0 quadrant --
+                            // removed in 0.7.35, see sky paint
+                            // top. Gradient alpha is 0 beyond the
+                            // shadow edge, so rect corners paint
+                            // nothing.
                             if (o2.name === "Moon" && isFinite(o2.moonPhase)) {
                                 var mg = root.moonShadowGeom(o2.moonPhase,
                                         root.moonDarknessPct)
@@ -1529,6 +1532,17 @@ PlasmoidItem {
                         ctx.globalCompositeOperation = "destination-out"
                         ctx.fillStyle = horizonFade
                         ctx.fillRect(0, stripTop, W, tabTop - stripTop)
+                        ctx.restore()
+                    }
+                    // Erase everything at/below the tabloids top
+                    // edge (replaces the old sky clip rect, see
+                    // above): destination-out only touches canvas
+                    // pixels, glass/tabloids behind/above unaffected.
+                    if (tabTop < H) {
+                        ctx.save()
+                        ctx.globalCompositeOperation = "destination-out"
+                        ctx.fillStyle = "rgba(0,0,0,1)"
+                        ctx.fillRect(0, tabTop, W, H - tabTop)
                         ctx.restore()
                     }
                     drawHorizon(true)
