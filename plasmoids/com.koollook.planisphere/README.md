@@ -64,9 +64,11 @@ a translucent dark layer covers the non-illuminated part
 right / waning lit left, bright-limb tilt applied), so the
 crest/crescent tracks reality instead of 8 fixed phase images;
 earthshine remains faintly visible through the dark side. The
-terminator is feathered: layered overlay passes shift it into
-the lit side so darkness ramps gradually across a band of 14%
-of the disc radius instead of a sharp pie-piece cut.
+terminator is feathered: layered overlay passes span a band
+of 34% of the disc radius centred on the terminator, with
+cumulative darkness following a smoothstep (full deep in the
+dark side, half at the terminator, zero at the lit edge)
+instead of a sharp pie-piece cut.
 
 ## Refresh, per-body size and track height
 

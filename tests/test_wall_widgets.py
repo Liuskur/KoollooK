@@ -239,7 +239,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('redGrad.addColorStop(1, "rgba(220,45,5,0)")', m)
         self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.29"', meta)
+        self.assertIn('"Version": "0.7.30"', meta)
 
     def test_planisphere_moon_phase_overlay(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
@@ -289,9 +289,11 @@ class WallWidgetsTest(unittest.TestCase):
             self.assertEqual(g["waxing"], e[2])
             self.assertEqual(g["darkSign"], e[3])
             self.assertAlmostEqual(g["terminatorX"], e[4], places=3)
-        # Feather passes executed: cumulative alpha ramps
-        # monotonically from near 0 at the band's lit edge to
-        # full 0.62 deep in the dark side; shifts span the band.
+        # Feather passes executed: cumulative alpha is a
+        # smoothstep across a band centred on the terminator:
+        # full deep in the dark side, half at the terminator
+        # (shift 0), near 0 at the band's lit edge. The 0.7.29
+        # back-loaded ramp read as a razor wedge near quarter.
         script = fn + ("\nconsole.log(JSON.stringify("
                        "[moonFeatherPasses(80), moonFeatherPasses(10),"
                        " moonFeatherPasses(NaN)]))")
@@ -299,27 +301,50 @@ class WallWidgetsTest(unittest.TestCase):
                              text=True, timeout=30)
         self.assertEqual(out.returncode, 0, out.stderr)
         wall, small, nan = json.loads(out.stdout)
-        self.assertAlmostEqual(wall["band"], 0.14, places=6)
-        self.assertAlmostEqual(small["band"], 0.25, places=6)  # 2.5px floor
-        self.assertAlmostEqual(nan["band"], 2.5, places=6)
+        self.assertAlmostEqual(wall["band"], 0.34, places=6)
+        self.assertAlmostEqual(small["band"], 0.4, places=6)  # 4px floor
+        self.assertAlmostEqual(nan["band"], 4.0, places=6)
         passes = wall["passes"]
-        self.assertEqual(len(passes), 14)
-        self.assertAlmostEqual(passes[0]["shift"], 0.0, places=6)
-        self.assertAlmostEqual(passes[-1]["shift"], 0.14, places=6)
-        # Deep dark side: all passes cover -> full alpha.
+        self.assertEqual(len(passes), 24)
+        # Band centred: shifts run -band/2 .. just under +band/2.
+        self.assertAlmostEqual(passes[0]["shift"], -0.17, places=6)
+        self.assertLess(passes[-1]["shift"], 0.17)
+        self.assertGreater(passes[-1]["shift"], 0.15)
         self.assertAlmostEqual(passes[0]["cumulative"], 0.62, places=6)
-        # Lit edge of band: only the widest pass covers -> faint.
-        # Tapered alphas: outermost step <1% so the band edge
-        # itself is not a visible line.
         self.assertLess(passes[-1]["cumulative"], 0.01)
         self.assertGreater(passes[-1]["cumulative"], 0.0)
+        # Half darkness at the true terminator (shift nearest 0).
+        mid = min(passes, key=lambda q: abs(q["shift"]))
+        self.assertAlmostEqual(mid["cumulative"], 0.31, delta=0.03)
         cum = [q["cumulative"] for q in passes]
         self.assertEqual(cum, sorted(cum, reverse=True))
         shifts = [q["shift"] for q in passes]
         self.assertEqual(shifts, sorted(shifts))
+        # Smoothstep slope: per-pass alpha peaks mid-band and is
+        # small at both edges (no step at terminator or band end).
         alphas = [q["alpha"] for q in passes]
-        self.assertEqual(alphas, sorted(alphas, reverse=True))
-        self.assertGreater(alphas[0], alphas[-1] * 5)
+        self.assertGreater(max(alphas), alphas[0] * 3)
+        self.assertGreater(max(alphas), alphas[-1] * 3)
+        self.assertLess(alphas[0], 0.02)
+        # Dark-region area fraction from the paint path polygon
+        # (dark limb semicircle + terminator half-ellipse) must
+        # match 1 - illuminated at every phase: cap, not wedge.
+        import math
+        for g in got:
+            if g["illuminated"] in (0.0, 1.0):
+                continue
+            pts = []
+            for i in range(73):
+                ma = -math.pi / 2 + i / 72 * math.pi
+                pts.append((g["darkSign"] * math.cos(ma), math.sin(ma)))
+            for j in range(73):
+                mb = math.pi / 2 - j / 72 * math.pi
+                pts.append((g["terminatorX"] * math.cos(mb), math.sin(mb)))
+            area = abs(sum(pts[i][0] * pts[(i + 1) % len(pts)][1]
+                           - pts[(i + 1) % len(pts)][0] * pts[i][1]
+                           for i in range(len(pts)))) / 2
+            self.assertAlmostEqual(area / math.pi,
+                                   1 - g["illuminated"], delta=0.02)
 
     def test_planisphere_scrubber_transparency(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")

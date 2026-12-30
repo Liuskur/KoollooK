@@ -188,48 +188,41 @@ PlasmoidItem {
         }
     }
     // Terminator feather: the dark overlay is drawn in layered
-    // passes, each pass shifting the terminator ellipse further
-    // into the lit side. A point deep in the dark side is covered
-    // by every pass (cumulative alpha = fullAlpha); a point at the
-    // lit edge of the band by none (alpha 0); between, coverage
-    // ramps monotonically, so darkness gradients across the band
-    // instead of a razor "pie piece" cut. (shadowBlur inside the
-    // disc clip cannot do this: the shadow falls outside the
-    // shape and is clipped away, leaving the interior edge sharp.)
-    // Band is 14% of disc radius, min 2.5 px for small sizes.
+    // passes, each pass shifting the terminator ellipse across a
+    // band centred on the true terminator (half into the dark
+    // side, half into the lit side, so the perceived terminator
+    // does not move). Cumulative alpha follows a smoothstep
+    // across the band: full deep in the dark side, half at the
+    // true terminator, ~0 at the band's lit edge. The 0.7.29
+    // ramp (14% band, passes only expanding into the lit side,
+    // tapered alphas) was back-loaded: alpha fell 0.62 -> 0.34
+    // within 0.05 radii of the terminator, so near quarter phase
+    // (terminator legitimately near-straight, rotated diagonal
+    // by the bright-limb tilt) the edge still read as a razor
+    // "pie piece" wedge. Band is 34% of disc radius, min 4 px.
     function moonFeatherPasses(moonR) {
         var fullAlpha = 0.62
-        var count = 14
+        var count = 24
         var r = isFinite(moonR) && moonR > 0 ? moonR : 1
-        var band = Math.max(2.5 / r, 0.14)
-        // Pass alphas taper toward the lit edge (weight 1 -> 1/14)
-        // so the outermost step is <1% darkening, not a visible
-        // line where the band ends; scale solved by bisection so
-        // all passes together still cumulate to fullAlpha.
-        var weights = []
-        for (var w = 0; w < count; w++)
-            weights.push(1 - w / count)
-        var lo = 0, hi = 0.9
-        for (var it = 0; it < 40; it++) {
-            var mid = (lo + hi) / 2
-            var prod = 1
-            for (var q = 0; q < count; q++)
-                prod *= 1 - mid * weights[q]
-            if (1 - prod < fullAlpha) lo = mid
-            else hi = mid
-        }
-        var scale = (lo + hi) / 2
-        var passes = []
+        var band = Math.max(4 / r, 0.34)
+        // Cumulative alpha target per pass: smoothstep of the
+        // pass's position across the centred band. Per-pass alpha
+        // is solved from consecutive cumulative targets under
+        // source-over compositing: a point covered by passes
+        // i..count-1 (dark side of pass i's terminator) gets
+        // exactly cumulative[i].
+        var cum = []
         for (var i = 0; i < count; i++) {
-            var cumProd = 1
-            for (var j = i; j < count; j++)
-                cumProd *= 1 - scale * weights[j]
+            var t = 1 - i / count
+            cum.push(fullAlpha * t * t * (3 - 2 * t))
+        }
+        var passes = []
+        for (var j = 0; j < count; j++) {
+            var next = j + 1 < count ? cum[j + 1] : 0
             passes.push({
-                shift: band * i / (count - 1),
-                alpha: scale * weights[i],
-                // cumulative alpha at this pass's lit edge:
-                // covered by passes i..count-1
-                cumulative: 1 - cumProd
+                shift: band * (j / count - 0.5),
+                alpha: 1 - (1 - cum[j]) / (1 - next),
+                cumulative: cum[j]
             })
         }
         return { band: band, fullAlpha: fullAlpha, passes: passes }
@@ -1331,15 +1324,14 @@ PlasmoidItem {
                                     ctx.arc(0, 0, moonR, 0, Math.PI * 2)
                                     ctx.clip()
                                     // Feathered terminator: layered
-                                    // passes shifting the terminator
-                                    // into the lit side, darkness
-                                    // ramping 0 at the band's lit
-                                    // edge to full 0.62 deep in the
-                                    // dark side (moonFeatherPasses).
-                                    // 14 passes over a 14%-of-radius
-                                    // band: sub-pixel steps at wall
-                                    // size, no visible banding, no
-                                    // pie-piece cut.
+                                    // passes across a band centred
+                                    // on the true terminator,
+                                    // cumulative darkness smoothstep
+                                    // 0 at the lit edge, half at the
+                                    // terminator, full 0.62 deep in
+                                    // the dark side
+                                    // (moonFeatherPasses). 24 passes
+                                    // over a 34%-of-radius band.
                                     var feather = root.moonFeatherPasses(moonR)
                                     for (var mp = 0; mp < feather.passes.length; mp++) {
                                         var pass = feather.passes[mp]
