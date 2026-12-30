@@ -239,7 +239,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('redGrad.addColorStop(1, "rgba(220,45,5,0)")', m)
         self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.32"', meta)
+        self.assertIn('"Version": "0.7.33"', meta)
 
     def test_planisphere_moon_phase_overlay(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
@@ -251,7 +251,9 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn("moonPhase: moonPhase", m)
         self.assertIn("Astronomy.MoonPhase(date)", m)
         # Offset-shadow crest (King's technique): dark circle
-        # 1.3x the disc radius (0.7.32, a bit bigger) offset
+        # 1.8x the disc radius (0.7.33, decisively bigger;
+        # 1.3x/plateau-0.88 still read as "the pie" on Queen)
+        # offset
         # toward the dark side, radial gradient to
         # 100% transparent at its edge, masked by the disc clip.
         # No layered terminator passes, no shadowBlur.
@@ -311,14 +313,14 @@ class WallWidgetsTest(unittest.TestCase):
         # offset, shadowX sign, maxAlpha
         exp_sh = [
             (0.0, 0.0, 0.62),        # new: concentric, full dark
-            (0.5149, -1, 0.62),      # waxing crescent, dark left
-            (1.222, -1, 0.62),       # first quarter
-            (1.9291, -1, 0.62),      # waxing gibbous
-            (2.1879, -1, 0.079),     # near full: alpha ramped out
-            (2.222, 1, 0.0),         # full: no darkening
-            (1.9291, 1, 0.62),       # waning gibbous, dark right
-            (1.222, 1, 0.62),        # last quarter = first quarter
-            (0.5149, 1, 0.62),       # waning crescent
+            (0.6429, -1, 0.62),      # waxing crescent, dark left
+            (1.35, -1, 0.62),       # first quarter
+            (2.0571, -1, 0.62),      # waxing gibbous
+            (2.3159, -1, 0.079),     # near full: alpha ramped out
+            (2.35, 1, 0.0),         # full: no darkening
+            (2.0571, 1, 0.62),       # waning gibbous, dark right
+            (1.35, 1, 0.62),        # last quarter = first quarter
+            (0.6429, 1, 0.62),       # waning crescent
         ]
         for g, e in zip(sh, exp_sh):
             self.assertAlmostEqual(g["offset"], e[0], places=3)
@@ -333,18 +335,25 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertEqual(wax_offsets, sorted(wax_offsets))
         stops = sh[2]["stops"]
         self.assertEqual([q["at"] for q in stops],
-                         [0, 0.88, 0.91, 0.94, 0.97, 1])
+                         [0, 0.5, 0.625, 0.75, 0.875, 1])
         self.assertEqual([q["alpha"] for q in stops],
                          [1, 1, 0.84375, 0.5, 0.15625, 0])
-        # Shadow radius 1.3 disc radii (0.7.32); half-alpha
-        # contour (0.94 shadow radii = 1.222 disc radii from
+        # Shadow radius 1.8 disc radii (0.7.33); half-alpha
+        # contour (0.75 shadow radii = 1.35 disc radii from
         # the shadow centre) sits exactly on the true
         # terminator midpoint at crescent/quarter/gibbous --
         # through the disc centre at quarter.
         for g in sh:
-            self.assertAlmostEqual(g["shadowRadius"], 1.3)
+            self.assertAlmostEqual(g["shadowRadius"], 1.8)
+        # Crest band (alpha 0.9 -> 0.1, smoothstep t
+        # 0.804 -> 0.196) must be broad: >= 0.3 disc radii
+        # and >= 2.5x the 0.7.32 cliff (0.095 radii), so no
+        # plateau edge reads as a pie cut.
+        band = sh[2]["shadowRadius"] * (1 - stops[1]["at"]) * 0.608
+        self.assertGreaterEqual(band, 0.3)
+        self.assertGreaterEqual(band, 2.5 * 0.095)
         for g in (sh[1], sh[2], sh[3], sh[6], sh[7], sh[8]):
-            half_u = g["offset"] - 0.94 * g["shadowRadius"]
+            half_u = g["offset"] - 0.75 * g["shadowRadius"]
             true_u = g["darkSign"] * g["terminatorX"]
             self.assertAlmostEqual(half_u, true_u, places=3)
 
