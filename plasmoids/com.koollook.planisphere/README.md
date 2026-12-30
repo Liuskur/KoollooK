@@ -59,16 +59,17 @@ strongest at the centre and fading to zero outward — no hard
 ring around the disc.
 
 The Moon is the full-moon disc with a continuous phase overlay:
-a translucent dark layer covers the non-illuminated part
-(terminator half-ellipse from the true phase angle, waxing lit
-right / waning lit left, bright-limb tilt applied), so the
-crest/crescent tracks reality instead of 8 fixed phase images;
-earthshine remains faintly visible through the dark side. The
-terminator is feathered: layered overlay passes span a band
-of 34% of the disc radius centred on the terminator, with
-cumulative darkness following a smoothstep (full deep in the
-dark side, half at the terminator, zero at the lit edge)
-instead of a sharp pie-piece cut.
+a dark shadow circle the same size as the disc, its centre
+offset toward the dark side (waxing lit right / waning lit
+left, bright-limb tilt applied) and masked to the disc, filled
+with a radial gradient that is full dark (alpha 0.62, so
+earthshine remains faintly visible) out to 0.88 of the shadow
+radius and then fades smoothstep to 100% transparent at the
+shadow edge. The offset grows with phase (0 at new moon, 0.86
+disc radii at quarter, 1.86 at full with the darkness ramped
+out near full), so the crest is always a smooth gradient arc
+tracking the true phase instead of 8 fixed phase images or a
+sharp pie-piece terminator cut.
 
 ## Refresh, per-body size and track height
 

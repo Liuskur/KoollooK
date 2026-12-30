@@ -239,7 +239,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('redGrad.addColorStop(1, "rgba(220,45,5,0)")', m)
         self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.30"', meta)
+        self.assertIn('"Version": "0.7.31"', meta)
 
     def test_planisphere_moon_phase_overlay(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
@@ -250,12 +250,16 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('"Moon4.png", "Mercury.png"', m)
         self.assertIn("moonPhase: moonPhase", m)
         self.assertIn("Astronomy.MoonPhase(date)", m)
-        # Feathered terminator: layered passes, no shadowBlur
-        # (inside the disc clip it left the edge razor sharp).
-        self.assertIn("function moonFeatherPasses(moonR)", m)
-        self.assertIn("root.moonFeatherPasses(moonR)", m)
-        self.assertIn("mg.terminatorX", m)
-        self.assertIn("- mg.darkSign * pass.shift", m)
+        # Offset-shadow crest (King's technique): same-size dark
+        # circle offset toward the dark side, radial gradient to
+        # 100% transparent at its edge, masked by the disc clip.
+        # No layered terminator passes, no shadowBlur.
+        self.assertIn("function moonShadowGeom(phaseDeg)", m)
+        self.assertIn("root.moonShadowGeom(o2.moonPhase)", m)
+        self.assertNotIn("moonFeatherPasses", m)
+        self.assertIn("ctx.createRadialGradient(", m)
+        self.assertIn("shadow.addColorStop(mg.stops[ms].at,", m)
+        self.assertIn("ctx.arc(shadowCx, 0, moonR,", m)
         self.assertNotIn("ctx.shadowBlur", m)
         self.assertNotIn("ctx.shadowColor", m)
         self.assertIn("var moonR = sz2 * 0.97", m)
@@ -289,62 +293,52 @@ class WallWidgetsTest(unittest.TestCase):
             self.assertEqual(g["waxing"], e[2])
             self.assertEqual(g["darkSign"], e[3])
             self.assertAlmostEqual(g["terminatorX"], e[4], places=3)
-        # Feather passes executed: cumulative alpha is a
-        # smoothstep across a band centred on the terminator:
-        # full deep in the dark side, half at the terminator
-        # (shift 0), near 0 at the band's lit edge. The 0.7.29
-        # back-loaded ramp read as a razor wedge near quarter.
+        # Shadow geometry executed in node: offset sign flips
+        # waxing/waning, 0 at new, equal at quarters, monotonic
+        # through waxing, max alpha 0.62 except ramped out near
+        # full, gradient stops plateau then smoothstep to 0.
         script = fn + ("\nconsole.log(JSON.stringify("
-                       "[moonFeatherPasses(80), moonFeatherPasses(10),"
-                       " moonFeatherPasses(NaN)]))")
+                       "[0,45,90,135,165,180,225,270,315]"
+                       ".map(moonShadowGeom)))")
         out = subprocess.run([node, "-e", script], capture_output=True,
                              text=True, timeout=30)
         self.assertEqual(out.returncode, 0, out.stderr)
-        wall, small, nan = json.loads(out.stdout)
-        self.assertAlmostEqual(wall["band"], 0.34, places=6)
-        self.assertAlmostEqual(small["band"], 0.4, places=6)  # 4px floor
-        self.assertAlmostEqual(nan["band"], 4.0, places=6)
-        passes = wall["passes"]
-        self.assertEqual(len(passes), 24)
-        # Band centred: shifts run -band/2 .. just under +band/2.
-        self.assertAlmostEqual(passes[0]["shift"], -0.17, places=6)
-        self.assertLess(passes[-1]["shift"], 0.17)
-        self.assertGreater(passes[-1]["shift"], 0.15)
-        self.assertAlmostEqual(passes[0]["cumulative"], 0.62, places=6)
-        self.assertLess(passes[-1]["cumulative"], 0.01)
-        self.assertGreater(passes[-1]["cumulative"], 0.0)
-        # Half darkness at the true terminator (shift nearest 0).
-        mid = min(passes, key=lambda q: abs(q["shift"]))
-        self.assertAlmostEqual(mid["cumulative"], 0.31, delta=0.03)
-        cum = [q["cumulative"] for q in passes]
-        self.assertEqual(cum, sorted(cum, reverse=True))
-        shifts = [q["shift"] for q in passes]
-        self.assertEqual(shifts, sorted(shifts))
-        # Smoothstep slope: per-pass alpha peaks mid-band and is
-        # small at both edges (no step at terminator or band end).
-        alphas = [q["alpha"] for q in passes]
-        self.assertGreater(max(alphas), alphas[0] * 3)
-        self.assertGreater(max(alphas), alphas[-1] * 3)
-        self.assertLess(alphas[0], 0.02)
-        # Dark-region area fraction from the paint path polygon
-        # (dark limb semicircle + terminator half-ellipse) must
-        # match 1 - illuminated at every phase: cap, not wedge.
-        import math
-        for g in got:
-            if g["illuminated"] in (0.0, 1.0):
-                continue
-            pts = []
-            for i in range(73):
-                ma = -math.pi / 2 + i / 72 * math.pi
-                pts.append((g["darkSign"] * math.cos(ma), math.sin(ma)))
-            for j in range(73):
-                mb = math.pi / 2 - j / 72 * math.pi
-                pts.append((g["terminatorX"] * math.cos(mb), math.sin(mb)))
-            area = abs(sum(pts[i][0] * pts[(i + 1) % len(pts)][1]
-                           - pts[(i + 1) % len(pts)][0] * pts[i][1]
-                           for i in range(len(pts)))) / 2
-            self.assertAlmostEqual(area / math.pi,
-                                   1 - g["illuminated"], delta=0.02)
+        sh = json.loads(out.stdout)
+        # offset, shadowX sign, maxAlpha
+        exp_sh = [
+            (0.0, 0.0, 0.62),        # new: concentric, full dark
+            (0.1529, -1, 0.62),      # waxing crescent, dark left
+            (0.86, -1, 0.62),        # first quarter
+            (1.5671, -1, 0.62),      # waxing gibbous
+            (1.826, -1, 0.079),      # near full: alpha ramped out
+            (1.86, 1, 0.0),          # full: no darkening
+            (1.5671, 1, 0.62),       # waning gibbous, dark right
+            (0.86, 1, 0.62),         # last quarter = first quarter
+            (0.1529, 1, 0.62),       # waning crescent
+        ]
+        for g, e in zip(sh, exp_sh):
+            self.assertAlmostEqual(g["offset"], e[0], places=3)
+            if e[1] == 0:
+                self.assertAlmostEqual(g["shadowX"], 0.0, places=6)
+            else:
+                self.assertEqual(1 if g["shadowX"] > 0 else -1, e[1])
+                self.assertAlmostEqual(abs(g["shadowX"]), e[0],
+                                       places=3)
+            self.assertAlmostEqual(g["maxAlpha"], e[2], places=3)
+        wax_offsets = [g["offset"] for g in sh[:6]]
+        self.assertEqual(wax_offsets, sorted(wax_offsets))
+        stops = sh[2]["stops"]
+        self.assertEqual([q["at"] for q in stops],
+                         [0, 0.88, 0.91, 0.94, 0.97, 1])
+        self.assertEqual([q["alpha"] for q in stops],
+                         [1, 1, 0.84375, 0.5, 0.15625, 0])
+        # Half-alpha contour (0.94 radii from shadow centre)
+        # sits 0.08 radii dark-ward of the true terminator
+        # midpoint at crescent/quarter/gibbous.
+        for g in (sh[1], sh[2], sh[3], sh[6], sh[7], sh[8]):
+            half_u = g["offset"] - 0.94
+            true_u = g["darkSign"] * g["terminatorX"]
+            self.assertAlmostEqual(half_u, true_u - 0.08, places=3)
 
     def test_planisphere_scrubber_transparency(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")

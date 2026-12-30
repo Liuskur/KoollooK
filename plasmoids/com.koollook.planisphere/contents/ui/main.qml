@@ -168,7 +168,7 @@ PlasmoidItem {
     // Continuous phase from Astronomy.MoonPhase (0=new, 90=first
     // quarter, 180=full, 270=last quarter). The full-moon disc is
     // always the base image; a translucent dark overlay covers the
-    // non-illuminated part. Waxing (phase<180): lit right, dark
+    // non-illuminated part (moonShadowGeom below). Waxing (phase<180): lit right, dark
     // left; waning: lit left, dark right (northern hemisphere,
     // facing south as on the arc). terminatorX is the signed
     // x of the terminator ellipse midpoint in disc radii: the
@@ -187,45 +187,53 @@ PlasmoidItem {
             terminatorX: (waxing ? Math.cos(rad) : -Math.cos(rad))
         }
     }
-    // Terminator feather: the dark overlay is drawn in layered
-    // passes, each pass shifting the terminator ellipse across a
-    // band centred on the true terminator (half into the dark
-    // side, half into the lit side, so the perceived terminator
-    // does not move). Cumulative alpha follows a smoothstep
-    // across the band: full deep in the dark side, half at the
-    // true terminator, ~0 at the band's lit edge. The 0.7.29
-    // ramp (14% band, passes only expanding into the lit side,
-    // tapered alphas) was back-loaded: alpha fell 0.62 -> 0.34
-    // within 0.05 radii of the terminator, so near quarter phase
-    // (terminator legitimately near-straight, rotated diagonal
-    // by the bright-limb tilt) the edge still read as a razor
-    // "pie piece" wedge. Band is 34% of disc radius, min 4 px.
-    function moonFeatherPasses(moonR) {
-        var fullAlpha = 0.62
-        var count = 24
-        var r = isFinite(moonR) && moonR > 0 ? moonR : 1
-        var band = Math.max(4 / r, 0.34)
-        // Cumulative alpha target per pass: smoothstep of the
-        // pass's position across the centred band. Per-pass alpha
-        // is solved from consecutive cumulative targets under
-        // source-over compositing: a point covered by passes
-        // i..count-1 (dark side of pass i's terminator) gets
-        // exactly cumulative[i].
-        var cum = []
-        for (var i = 0; i < count; i++) {
-            var t = 1 - i / count
-            cum.push(fullAlpha * t * t * (3 - 2 * t))
+    // Offset-shadow crest (King's technique, 0.7.31): the dark
+    // overlay is a circle the same size as the Moon disc, its
+    // centre offset toward the dark side, masked to the disc by
+    // the paint clip, and filled with a radial gradient that is
+    // full dark (alpha 0.62, earthshine visible) from its centre
+    // out to 0.88 of its radius, then smoothsteps to 100%
+    // transparent at its edge -- so the crest edge is always a
+    // smooth gradient arc, never a pie-piece cut. The half-alpha
+    // contour sits at 0.94 radii from the shadow centre; the
+    // offset c = max(0, -cos(phase) + 0.86) puts that contour
+    // 0.08 radii dark-ward of the true terminator midpoint
+    // (-cos(phase) in dark-side coordinates), biasing the
+    // alpha-weighted dark area back toward 1 - illuminated
+    // (measured: crescent 0.84 vs true 0.85, quarter 0.43 vs
+    // 0.50, gibbous 0.09 vs 0.15). New moon: offset 0, shadow
+    // concentric. Full moon: offset 1.86 radii and max alpha
+    // ramped to 0 as illuminated goes 0.90 -> 0.995, so no dark
+    // spot lingers at the limb near full. Waxing dark left,
+    // waning dark right, in the bright-limb-tilt-rotated frame.
+    function moonShadowGeom(phaseDeg) {
+        var g = moonPhaseGeom(phaseDeg)
+        var rad = g.phase * Math.PI / 180
+        var offset = Math.max(0, -Math.cos(rad) + 0.86)
+        var scale = Math.max(0, Math.min(1,
+            (0.995 - g.illuminated) / 0.095))
+        return {
+            phase: g.phase,
+            illuminated: g.illuminated,
+            waxing: g.waxing,
+            darkSign: g.darkSign,
+            terminatorX: g.terminatorX,
+            // Signed shadow-centre x in disc radii.
+            shadowX: g.darkSign * offset,
+            offset: offset,
+            maxAlpha: 0.62 * scale,
+            // Radial gradient stops (position in shadow radii,
+            // alpha as fraction of maxAlpha): plateau, then
+            // smoothstep 1 -> 0 across 0.88..1.0.
+            stops: [
+                { at: 0,    alpha: 1 },
+                { at: 0.88, alpha: 1 },
+                { at: 0.91, alpha: 0.84375 },
+                { at: 0.94, alpha: 0.5 },
+                { at: 0.97, alpha: 0.15625 },
+                { at: 1,    alpha: 0 }
+            ]
         }
-        var passes = []
-        for (var j = 0; j < count; j++) {
-            var next = j + 1 < count ? cum[j + 1] : 0
-            passes.push({
-                shift: band * (j / count - 0.5),
-                alpha: 1 - (1 - cum[j]) / (1 - next),
-                cumulative: cum[j]
-            })
-        }
-        return { band: band, fullAlpha: fullAlpha, passes: passes }
     }
     // [moon-phase-end]
 
@@ -1304,17 +1312,21 @@ PlasmoidItem {
                                 // other body full opacity, Moon included.
                                 paintBody(1)
                             }
-                            // Moon phase: translucent dark overlay on
-                            // the non-illuminated part of the full
-                            // disc (earthshine stays faintly visible,
-                            // not a black cutout). Dark limb is a
-                            // semicircle, terminator a half-ellipse;
-                            // clipped to the disc (0.97*sz, the PNG
-                            // limb) so no ring spills outside, and
-                            // rotated by the bright-limb tilt.
+                            // Moon phase: offset-shadow crest
+                            // (King's technique). Dark overlay is
+                            // a circle the same size as the disc,
+                            // centre offset toward the dark side,
+                            // radial-gradient dark -> 100%
+                            // transparent at its edge, masked to
+                            // the disc by the clip (0.97*sz, the
+                            // PNG limb) so the part of the shadow
+                            // off the Moon is invisible and no
+                            // ring spills outside. Rotated by the
+                            // bright-limb tilt; earthshine stays
+                            // faintly visible (max alpha 0.62).
                             if (o2.name === "Moon" && isFinite(o2.moonPhase)) {
-                                var mg = root.moonPhaseGeom(o2.moonPhase)
-                                if (mg.illuminated < 0.995) {
+                                var mg = root.moonShadowGeom(o2.moonPhase)
+                                if (mg.maxAlpha > 0.005) {
                                     var moonR = sz2 * 0.97
                                     ctx.save()
                                     ctx.translate(ox2, oy2)
@@ -1323,38 +1335,20 @@ PlasmoidItem {
                                     ctx.beginPath()
                                     ctx.arc(0, 0, moonR, 0, Math.PI * 2)
                                     ctx.clip()
-                                    // Feathered terminator: layered
-                                    // passes across a band centred
-                                    // on the true terminator,
-                                    // cumulative darkness smoothstep
-                                    // 0 at the lit edge, half at the
-                                    // terminator, full 0.62 deep in
-                                    // the dark side
-                                    // (moonFeatherPasses). 24 passes
-                                    // over a 34%-of-radius band.
-                                    var feather = root.moonFeatherPasses(moonR)
-                                    for (var mp = 0; mp < feather.passes.length; mp++) {
-                                        var pass = feather.passes[mp]
-                                        var termX = mg.terminatorX
-                                            - mg.darkSign * pass.shift
-                                        ctx.beginPath()
-                                        for (var mi = 0; mi <= 36; mi++) {
-                                            var ma = -Math.PI / 2 + mi / 36 * Math.PI
-                                            var mx = mg.darkSign * moonR * Math.cos(ma)
-                                            var my = moonR * Math.sin(ma)
-                                            if (mi === 0) ctx.moveTo(mx, my)
-                                            else ctx.lineTo(mx, my)
-                                        }
-                                        for (var mj = 0; mj <= 36; mj++) {
-                                            var mb = Math.PI / 2 - mj / 36 * Math.PI
-                                            ctx.lineTo(termX * moonR * Math.cos(mb),
-                                                       moonR * Math.sin(mb))
-                                        }
-                                        ctx.closePath()
-                                        ctx.fillStyle = "rgba(8,10,18,"
-                                            + pass.alpha + ")"
-                                        ctx.fill()
-                                    }
+                                    var shadowCx = mg.shadowX * moonR
+                                    var shadow = ctx.createRadialGradient(
+                                        shadowCx, 0, 0,
+                                        shadowCx, 0, moonR)
+                                    for (var ms = 0; ms < mg.stops.length; ms++)
+                                        shadow.addColorStop(mg.stops[ms].at,
+                                            "rgba(8,10,18,"
+                                            + (mg.maxAlpha * mg.stops[ms].alpha)
+                                            + ")")
+                                    ctx.beginPath()
+                                    ctx.arc(shadowCx, 0, moonR,
+                                            0, Math.PI * 2)
+                                    ctx.fillStyle = shadow
+                                    ctx.fill()
                                     ctx.restore()
                                 }
                             }
