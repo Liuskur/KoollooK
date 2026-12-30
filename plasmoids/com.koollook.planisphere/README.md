@@ -59,7 +59,7 @@ strongest at the centre and fading to zero outward — no hard
 ring around the disc.
 
 The Moon is the full-moon disc with a continuous phase overlay:
-a dark shadow circle the same size as the disc, its centre
+a dark shadow circle 1.3x the disc radius, its centre
 offset toward the dark side (waxing lit right / waning lit
 left, bright-limb tilt applied) and masked to the disc, filled
 with a radial gradient that is full dark at its centre
@@ -67,8 +67,9 @@ with a radial gradient that is full dark at its centre
 earthshine remains faintly visible; 0% disables the overlay,
 100% is a fully dark centre) out to 0.88 of the shadow
 radius and then fades smoothstep to 100% transparent at the
-shadow edge. The offset grows with phase (0 at new moon, 0.86
-disc radii at quarter, 1.86 at full with the darkness ramped
+shadow edge. The offset grows with phase (0 at new moon, 1.22
+disc radii at quarter so the half-darkness contour passes
+through the disc centre, 2.22 at full with the darkness ramped
 out near full), so the crest is always a smooth gradient arc
 tracking the true phase instead of 8 fixed phase images or a
 sharp pie-piece terminator cut.

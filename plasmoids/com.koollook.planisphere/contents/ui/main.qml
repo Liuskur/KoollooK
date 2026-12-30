@@ -192,30 +192,44 @@ PlasmoidItem {
             terminatorX: (waxing ? Math.cos(rad) : -Math.cos(rad))
         }
     }
-    // Offset-shadow crest (King's technique, 0.7.31): the dark
-    // overlay is a circle the same size as the Moon disc, its
-    // centre offset toward the dark side, masked to the disc by
-    // the paint clip, and filled with a radial gradient that is
-    // full dark (alpha = moonDarknessPct/100,
+    // Offset-shadow crest (King's technique, 0.7.31; shadow
+    // enlarged 0.7.32): the dark overlay is a circle 1.3x the
+    // Moon disc radius ("make the overlay ring a bit bigger"),
+    // its centre offset toward the dark side, masked to the
+    // disc by the paint clip, and filled with a radial gradient
+    // that is full dark (alpha = moonDarknessPct/100,
     // default 0.62, earthshine visible) from its centre
     // out to 0.88 of its radius, then smoothsteps to 100%
     // transparent at its edge -- so the crest edge is always a
-    // smooth gradient arc, never a pie-piece cut. The half-alpha
-    // contour sits at 0.94 radii from the shadow centre; the
-    // offset c = max(0, -cos(phase) + 0.86) puts that contour
-    // 0.08 radii dark-ward of the true terminator midpoint
-    // (-cos(phase) in dark-side coordinates), biasing the
-    // alpha-weighted dark area back toward 1 - illuminated
-    // (measured: crescent 0.84 vs true 0.85, quarter 0.43 vs
-    // 0.50, gibbous 0.09 vs 0.15). New moon: offset 0, shadow
-    // concentric. Full moon: offset 1.86 radii and max alpha
-    // ramped to 0 as illuminated goes 0.90 -> 0.995, so no dark
-    // spot lingers at the limb near full. Waxing dark left,
-    // waning dark right, in the bright-limb-tilt-rotated frame.
+    // smooth gradient arc, never a pie-piece cut. The bigger
+    // shadow flattens the crest arc toward the true terminator
+    // ellipse (render-measured curvature deviation RMS at
+    // crescent 0.070 -> 0.011 disc radii, quarter 0.175 ->
+    // 0.169, vs the same-size 0.7.31 shadow) and covers the
+    // whole disc at new moon, killing the faint bright limb
+    // ring where the gradient edge fell inside the disc
+    // (alpha-weighted dark at new 0.884 -> 1.000). The
+    // half-alpha contour sits at 0.94 shadow radii = 1.222 disc
+    // radii from the shadow centre; offset = -cos(phase) +
+    // 1.222 puts that contour exactly on the true terminator
+    // midpoint (through the disc centre at quarter), with a
+    // smoothstep blend over -cos(phase) in [-1, -0.8] pulling
+    // the offset to 0 at new moon so the shadow is concentric
+    // there instead of leaving a half-dark lit limb.
+    // Alpha-weighted dark area measured: crescent 0.85/true
+    // 0.85, quarter 0.41/0.50, gibbous 0.07/0.15 (arc still
+    // bows dark-ward near the poles). Full moon: offset 2.22
+    // radii and max alpha ramped to 0 as illuminated goes
+    // 0.90 -> 0.995, so no dark spot lingers at the limb near
+    // full. Waxing dark left, waning dark right, in the
+    // bright-limb-tilt-rotated frame.
     function moonShadowGeom(phaseDeg, darknessPct) {
         var g = moonPhaseGeom(phaseDeg)
         var rad = g.phase * Math.PI / 180
-        var offset = Math.max(0, -Math.cos(rad) + 0.86)
+        var tau = -Math.cos(rad)
+        var blend = Math.max(0, Math.min(1, (tau + 1) / 0.2))
+        var offset = Math.max(0, tau + 1.222)
+            * blend * blend * (3 - 2 * blend)
         var scale = Math.max(0, Math.min(1,
             (0.995 - g.illuminated) / 0.095))
         var darkness = isFinite(darknessPct)
@@ -229,6 +243,9 @@ PlasmoidItem {
             // Signed shadow-centre x in disc radii.
             shadowX: g.darkSign * offset,
             offset: offset,
+            // Shadow radius in disc radii (0.7.32: a bit
+            // bigger than the disc, was 1.0 in 0.7.31).
+            shadowRadius: 1.3,
             maxAlpha: darkness / 100 * scale,
             // Radial gradient stops (position in shadow radii,
             // alpha as fraction of maxAlpha): plateau, then
@@ -1322,7 +1339,7 @@ PlasmoidItem {
                             }
                             // Moon phase: offset-shadow crest
                             // (King's technique). Dark overlay is
-                            // a circle the same size as the disc,
+                            // a circle 1.3x the disc radius,
                             // centre offset toward the dark side,
                             // radial-gradient dark -> 100%
                             // transparent at its edge, masked to
@@ -1345,16 +1362,17 @@ PlasmoidItem {
                                     ctx.arc(0, 0, moonR, 0, Math.PI * 2)
                                     ctx.clip()
                                     var shadowCx = mg.shadowX * moonR
+                                    var shadowR = moonR * mg.shadowRadius
                                     var shadow = ctx.createRadialGradient(
                                         shadowCx, 0, 0,
-                                        shadowCx, 0, moonR)
+                                        shadowCx, 0, shadowR)
                                     for (var ms = 0; ms < mg.stops.length; ms++)
                                         shadow.addColorStop(mg.stops[ms].at,
                                             "rgba(8,10,18,"
                                             + (mg.maxAlpha * mg.stops[ms].alpha)
                                             + ")")
                                     ctx.beginPath()
-                                    ctx.arc(shadowCx, 0, moonR,
+                                    ctx.arc(shadowCx, 0, shadowR,
                                             0, Math.PI * 2)
                                     ctx.fillStyle = shadow
                                     ctx.fill()

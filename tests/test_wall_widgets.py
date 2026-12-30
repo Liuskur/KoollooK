@@ -239,7 +239,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('redGrad.addColorStop(1, "rgba(220,45,5,0)")', m)
         self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.31"', meta)
+        self.assertIn('"Version": "0.7.32"', meta)
 
     def test_planisphere_moon_phase_overlay(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
@@ -250,8 +250,9 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('"Moon4.png", "Mercury.png"', m)
         self.assertIn("moonPhase: moonPhase", m)
         self.assertIn("Astronomy.MoonPhase(date)", m)
-        # Offset-shadow crest (King's technique): same-size dark
-        # circle offset toward the dark side, radial gradient to
+        # Offset-shadow crest (King's technique): dark circle
+        # 1.3x the disc radius (0.7.32, a bit bigger) offset
+        # toward the dark side, radial gradient to
         # 100% transparent at its edge, masked by the disc clip.
         # No layered terminator passes, no shadowBlur.
         self.assertIn("function moonShadowGeom(phaseDeg, darknessPct)", m)
@@ -260,7 +261,8 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertNotIn("moonFeatherPasses", m)
         self.assertIn("ctx.createRadialGradient(", m)
         self.assertIn("shadow.addColorStop(mg.stops[ms].at,", m)
-        self.assertIn("ctx.arc(shadowCx, 0, moonR,", m)
+        self.assertIn("var shadowR = moonR * mg.shadowRadius", m)
+        self.assertIn("ctx.arc(shadowCx, 0, shadowR,", m)
         self.assertNotIn("ctx.shadowBlur", m)
         self.assertNotIn("ctx.shadowColor", m)
         self.assertIn("var moonR = sz2 * 0.97", m)
@@ -309,14 +311,14 @@ class WallWidgetsTest(unittest.TestCase):
         # offset, shadowX sign, maxAlpha
         exp_sh = [
             (0.0, 0.0, 0.62),        # new: concentric, full dark
-            (0.1529, -1, 0.62),      # waxing crescent, dark left
-            (0.86, -1, 0.62),        # first quarter
-            (1.5671, -1, 0.62),      # waxing gibbous
-            (1.826, -1, 0.079),      # near full: alpha ramped out
-            (1.86, 1, 0.0),          # full: no darkening
-            (1.5671, 1, 0.62),       # waning gibbous, dark right
-            (0.86, 1, 0.62),         # last quarter = first quarter
-            (0.1529, 1, 0.62),       # waning crescent
+            (0.5149, -1, 0.62),      # waxing crescent, dark left
+            (1.222, -1, 0.62),       # first quarter
+            (1.9291, -1, 0.62),      # waxing gibbous
+            (2.1879, -1, 0.079),     # near full: alpha ramped out
+            (2.222, 1, 0.0),         # full: no darkening
+            (1.9291, 1, 0.62),       # waning gibbous, dark right
+            (1.222, 1, 0.62),        # last quarter = first quarter
+            (0.5149, 1, 0.62),       # waning crescent
         ]
         for g, e in zip(sh, exp_sh):
             self.assertAlmostEqual(g["offset"], e[0], places=3)
@@ -334,13 +336,17 @@ class WallWidgetsTest(unittest.TestCase):
                          [0, 0.88, 0.91, 0.94, 0.97, 1])
         self.assertEqual([q["alpha"] for q in stops],
                          [1, 1, 0.84375, 0.5, 0.15625, 0])
-        # Half-alpha contour (0.94 radii from shadow centre)
-        # sits 0.08 radii dark-ward of the true terminator
-        # midpoint at crescent/quarter/gibbous.
+        # Shadow radius 1.3 disc radii (0.7.32); half-alpha
+        # contour (0.94 shadow radii = 1.222 disc radii from
+        # the shadow centre) sits exactly on the true
+        # terminator midpoint at crescent/quarter/gibbous --
+        # through the disc centre at quarter.
+        for g in sh:
+            self.assertAlmostEqual(g["shadowRadius"], 1.3)
         for g in (sh[1], sh[2], sh[3], sh[6], sh[7], sh[8]):
-            half_u = g["offset"] - 0.94
+            half_u = g["offset"] - 0.94 * g["shadowRadius"]
             true_u = g["darkSign"] * g["terminatorX"]
-            self.assertAlmostEqual(half_u, true_u - 0.08, places=3)
+            self.assertAlmostEqual(half_u, true_u, places=3)
 
         # Moon darkness intensity: kcfg default 62, config
         # spinbox 0..100 EN+ET, defensive clamp in main.qml,
