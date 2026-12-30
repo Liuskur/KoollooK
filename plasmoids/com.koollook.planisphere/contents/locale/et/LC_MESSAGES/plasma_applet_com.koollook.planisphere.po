@@ -179,3 +179,42 @@ msgstr "Kuu rajajoone läbipaistvus (%):"
 
 msgid "Time scrubber transparency (%):"
 msgstr "Aja kerimisriba läbipaistvus (%):"
+
+msgid "Sun"
+msgstr "Päike"
+
+msgid "Moon"
+msgstr "Kuu"
+
+msgid "Mercury"
+msgstr "Merkuur"
+
+msgid "Venus"
+msgstr "Veenus"
+
+msgid "Mars"
+msgstr "Marss"
+
+msgid "Jupiter"
+msgstr "Jupiter"
+
+msgid "Saturn"
+msgstr "Saturn"
+
+msgid "Uranus"
+msgstr "Uraan"
+
+msgid "Neptune"
+msgstr "Neptuun"
+
+msgid "Refresh interval (s):"
+msgstr "Värskenduse intervall (s):"
+
+msgid "Celestial bodies:"
+msgstr "Taevakehad:"
+
+msgid "Size (%):"
+msgstr "Suurus (%):"
+
+msgid "Track height (%):"
+msgstr "Jälje kõrgus (%):"

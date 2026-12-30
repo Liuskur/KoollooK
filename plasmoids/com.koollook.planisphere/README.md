@@ -31,7 +31,7 @@ Configure: **Planisphere → Celestial bodies names**. Changing the language onl
 
 Right-click → **Configure KoollooK Planisphere…**
 
-- **Planisphere:** location search, celestial body name language, celestial bodies size, time scrubber transparency, celestial bodies track transparency.
+- **Planisphere:** location search, celestial body name language, celestial bodies size, time scrubber transparency, celestial bodies track transparency, refresh interval, per-body size and track height.
 
 Time scrubber transparency 0% is the current look; 100% hides the scrubber completely (track, handle and hover label). Hiding is visual only — hover, mouse wheel and click-to-reset over the scrubber strip keep working, and the horizon/layout do not move.
 - **Appearance:** shared KoollooK glass.
@@ -64,3 +64,20 @@ a translucent dark layer covers the non-illuminated part
 right / waning lit left, bright-limb tilt applied), so the
 crest/crescent tracks reality instead of 8 fixed phase images;
 earthshine remains faintly visible through the dark side.
+
+## Refresh, per-body size and track height
+
+Refresh interval (default 60 s): at 60 s and above, updates are
+aligned to interval boundaries and positions are computed for
+the full current minute; below 60 s the sky recomputes at that
+cadence at the actual current time (seconds included), so motion
+is smooth. The scrubber offset applies either way.
+
+Each celestial body has a size zoom (100% = current size,
+10-300%, on top of the global celestial bodies size) and an arc
+track height (100% = current lane, 10-200%). Track height scales
+the lane peak height `R(1-cos pathAlt)`; the derived `pathAlt'`
+also changes the angular span, so traversal pacing across the
+track changes with it. Sun track height above 100% clamps at the
+90-degree outer arc; Sun size 300% is cap-limited so the disc
+cannot swallow the sky.

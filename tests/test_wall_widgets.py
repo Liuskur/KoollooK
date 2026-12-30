@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Wall widgets: elephant foreground, weather wall scale, planisphere clock."""
 import json
+import math
 import pathlib
 import shutil
 import subprocess
@@ -102,7 +103,8 @@ class WallWidgetsTest(unittest.TestCase):
         # Full-minute arithmetic state + minute-aligned timer.
         self.assertIn("Math.floor(t / 60000) * 60000", m)
         self.assertIn("60000 - (Date.now() % 60000)", m)
-        self.assertIn("new Date(root.currentMinuteMs())", m)
+        self.assertIn("new Date(root.currentSkyMs())", m)
+        self.assertIn("return currentMinuteMs()", m)
 
     def test_planisphere_body_artifacts(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
@@ -237,7 +239,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('redGrad.addColorStop(1, "rgba(220,45,5,0)")', m)
         self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.27"', meta)
+        self.assertIn('"Version": "0.7.28"', meta)
 
     def test_planisphere_moon_phase_overlay(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
@@ -323,6 +325,70 @@ class WallWidgetsTest(unittest.TestCase):
                   "LC_MESSAGES/plasma_applet_com.koollook.planisphere.po")
         self.assertIn('msgid "Time scrubber transparency (%):"\n'
                       'msgstr "Aja kerimisriba läbipaistvus (%):"', po)
+
+
+    def test_planisphere_refresh_size_track_height(self):
+        m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
+        kcfg = read("plasmoids/com.koollook.planisphere/contents/config/main.xml")
+        cfg = read("plasmoids/com.koollook.planisphere/contents/ui/config/ConfigGeneral.qml")
+        po = read("plasmoids/com.koollook.planisphere/contents/locale/et/"
+                  "LC_MESSAGES/plasma_applet_com.koollook.planisphere.po")
+        bodies = ["Sun", "Moon", "Mercury", "Venus", "Mars",
+                  "Jupiter", "Saturn", "Uranus", "Neptune"]
+        # kcfg defaults reproduce 0.7.27 exactly.
+        self.assertIn('<entry name="refreshIntervalSec" type="Int">', kcfg)
+        for b in bodies:
+            self.assertIn('name="sizePct%s"' % b, kcfg)
+            self.assertIn('name="trackHeightPct%s"' % b, kcfg)
+            self.assertIn("Plasmoid.configuration.sizePct%s" % b, m)
+            self.assertIn("Plasmoid.configuration.trackHeightPct%s" % b, m)
+            self.assertIn("property int cfg_sizePct%s: 100" % b, cfg)
+            self.assertIn("property int cfg_trackHeightPct%s: 100" % b, cfg)
+        self.assertIn("property int cfg_refreshIntervalSec: 60", cfg)
+        self.assertIn('i18n("Refresh interval (s):")', cfg)
+        self.assertIn('i18n("Size (%):")', cfg)
+        self.assertIn('i18n("Track height (%):")', cfg)
+        self.assertIn("to: 300", cfg)
+        self.assertIn("to: 200", cfg)
+        self.assertIn("to: 3600", cfg)
+        for et in ["Värskenduse intervall (s):", "Suurus (%):",
+                   "Jälje kõrgus (%):", "Päike", "Merkuur", "Neptuun"]:
+            self.assertIn(et, po)
+        # Refresh: >=60 minute/interval aligned, <60 smooth.
+        self.assertIn("function currentSkyMs()", m)
+        self.assertIn("function msToNextRefresh()", m)
+        self.assertIn("interval: root.msToNextRefresh()", m)
+        self.assertIn("onRefreshIntervalSecChanged", m)
+        # Size zoom applied in paint, cap raised so 300% shows.
+        self.assertIn("* root.sizePctFor(o.name) / 100", m)
+        self.assertIn("Math.max(12, R * 0.9)", m)
+        # Track height applied before lane geometry/pacing angles.
+        self.assertIn("pathAlt = root.trackPathAlt(pathAlt,", m)
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node not available")
+        fn = m[m.index("// [track-height-begin]"):
+               m.index("// [track-height-end]")]
+        cases = [[30, 100], [30, 50], [30, 200], [90, 200],
+                 [90, 50], [10, 10], [45, float("nan")]]
+        script = fn + "\nconsole.log(JSON.stringify(%s.map(function(c){" \
+            " return trackPathAlt(c[0], c[1]) })))" % json.dumps(cases)
+        out = subprocess.run([node, "-e", script], capture_output=True,
+                             text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        got = json.loads(out.stdout)
+        def peak(alt):  # lane peak height in units of R
+            return 1 - math.cos(math.radians(alt))
+        self.assertAlmostEqual(got[0], 30)          # 100% identity
+        self.assertAlmostEqual(peak(got[1]), peak(30) / 2)   # halves height
+        self.assertAlmostEqual(peak(got[2]), peak(30) * 2)   # doubles
+        self.assertAlmostEqual(got[3], 90)          # Sun clamps at 90
+        self.assertAlmostEqual(peak(got[4]), 0.5)   # Sun 50% -> half height
+        self.assertLess(got[5], 10)                 # 10% lowers lane
+        self.assertAlmostEqual(got[6], 45)          # NaN pct -> 100%
+        # Pacing span: rise/set angles pi/2 -+ pathAlt' widen with pct.
+        self.assertLess(got[1], got[0])
+        self.assertGreater(got[2], got[0])
 
     def test_glass_settings_always_visible(self):
         a = read("shared/appearance/ConfigAppearance.qml")

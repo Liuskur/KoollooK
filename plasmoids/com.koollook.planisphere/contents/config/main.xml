@@ -82,5 +82,31 @@
         <entry name="scrubberTransparencyPct" type="Int">
             <default>0</default>
         </entry>
+        <!-- Refresh interval (s): 60 = minute-aligned (default);
+             below 60 smooth sub-minute updates, above 60 aligned
+             to interval boundaries. -->
+        <entry name="refreshIntervalSec" type="Int">
+            <default>60</default>
+        </entry>
+        <!-- Per-body size zoom % (100 = current, 10..300) and arc
+             track height % (100 = current lane, 10..200). -->
+        <entry name="sizePctSun" type="Int"><default>100</default></entry>
+        <entry name="trackHeightPctSun" type="Int"><default>100</default></entry>
+        <entry name="sizePctMoon" type="Int"><default>100</default></entry>
+        <entry name="trackHeightPctMoon" type="Int"><default>100</default></entry>
+        <entry name="sizePctMercury" type="Int"><default>100</default></entry>
+        <entry name="trackHeightPctMercury" type="Int"><default>100</default></entry>
+        <entry name="sizePctVenus" type="Int"><default>100</default></entry>
+        <entry name="trackHeightPctVenus" type="Int"><default>100</default></entry>
+        <entry name="sizePctMars" type="Int"><default>100</default></entry>
+        <entry name="trackHeightPctMars" type="Int"><default>100</default></entry>
+        <entry name="sizePctJupiter" type="Int"><default>100</default></entry>
+        <entry name="trackHeightPctJupiter" type="Int"><default>100</default></entry>
+        <entry name="sizePctSaturn" type="Int"><default>100</default></entry>
+        <entry name="trackHeightPctSaturn" type="Int"><default>100</default></entry>
+        <entry name="sizePctUranus" type="Int"><default>100</default></entry>
+        <entry name="trackHeightPctUranus" type="Int"><default>100</default></entry>
+        <entry name="sizePctNeptune" type="Int"><default>100</default></entry>
+        <entry name="trackHeightPctNeptune" type="Int"><default>100</default></entry>
     </group>
 </kcfg>

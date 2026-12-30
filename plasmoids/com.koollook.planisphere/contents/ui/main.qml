@@ -66,6 +66,65 @@ PlasmoidItem {
     readonly property real scrubberTransparencyPct:
         _clampConfig(Plasmoid.configuration.scrubberTransparencyPct, 0, 100, 0)
     readonly property real scrubberAlpha: scrubberAlphaFor(scrubberTransparencyPct)
+    // Refresh interval (s): default 60 = minute-aligned updates,
+    // positions for the full current minute. Below 60 the sky is
+    // recomputed at that cadence at the actual current time
+    // (seconds included, smooth motion); above 60 updates stay
+    // aligned to interval boundaries. Scrubber offset applies
+    // either way; the clock follows the same instant.
+    readonly property int refreshIntervalSec:
+        Math.round(_clampConfig(Plasmoid.configuration.refreshIntervalSec, 1, 3600, 60))
+    // Per-body size zoom % (100 = current size, 10..300) and arc
+    // track height % (100 = current lane, 10..200). Explicit
+    // configuration reads so bindings track every key; missing
+    // keys in old configs fall back to 100 (0.7.27 look).
+    readonly property var bodySizePct: ({
+        "Sun": _clampConfig(Plasmoid.configuration.sizePctSun, 10, 300, 100),
+        "Moon": _clampConfig(Plasmoid.configuration.sizePctMoon, 10, 300, 100),
+        "Mercury": _clampConfig(Plasmoid.configuration.sizePctMercury, 10, 300, 100),
+        "Venus": _clampConfig(Plasmoid.configuration.sizePctVenus, 10, 300, 100),
+        "Mars": _clampConfig(Plasmoid.configuration.sizePctMars, 10, 300, 100),
+        "Jupiter": _clampConfig(Plasmoid.configuration.sizePctJupiter, 10, 300, 100),
+        "Saturn": _clampConfig(Plasmoid.configuration.sizePctSaturn, 10, 300, 100),
+        "Uranus": _clampConfig(Plasmoid.configuration.sizePctUranus, 10, 300, 100),
+        "Neptune": _clampConfig(Plasmoid.configuration.sizePctNeptune, 10, 300, 100)
+    })
+    readonly property var bodyTrackHeightPct: ({
+        "Sun": _clampConfig(Plasmoid.configuration.trackHeightPctSun, 10, 200, 100),
+        "Moon": _clampConfig(Plasmoid.configuration.trackHeightPctMoon, 10, 200, 100),
+        "Mercury": _clampConfig(Plasmoid.configuration.trackHeightPctMercury, 10, 200, 100),
+        "Venus": _clampConfig(Plasmoid.configuration.trackHeightPctVenus, 10, 200, 100),
+        "Mars": _clampConfig(Plasmoid.configuration.trackHeightPctMars, 10, 200, 100),
+        "Jupiter": _clampConfig(Plasmoid.configuration.trackHeightPctJupiter, 10, 200, 100),
+        "Saturn": _clampConfig(Plasmoid.configuration.trackHeightPctSaturn, 10, 200, 100),
+        "Uranus": _clampConfig(Plasmoid.configuration.trackHeightPctUranus, 10, 200, 100),
+        "Neptune": _clampConfig(Plasmoid.configuration.trackHeightPctNeptune, 10, 200, 100)
+    })
+    function sizePctFor(name) {
+        var v = bodySizePct[name]
+        return isFinite(v) ? v : 100
+    }
+    function trackHeightPctFor(name) {
+        var v = bodyTrackHeightPct[name]
+        return isFinite(v) ? v : 100
+    }
+    // Track height scaling: lane peak height h = R(1-cos pathAlt)
+    // scales by pct/100, pathAlt' derived back from the scaled
+    // height. The angular span (rise/set angles pi/2 -+ pathAlt')
+    // changes with it, so traversal pacing across the track is
+    // influenced accordingly; azimuth renderFrac is unchanged.
+    // [track-height-begin]
+    function trackPathAlt(baseAlt, pct) {
+        var base = isFinite(baseAlt) ? Math.max(1, Math.min(90, baseAlt)) : 10
+        var p = isFinite(pct) ? Math.max(10, Math.min(200, pct)) : 100
+        var cosScaled = 1 - (1 - Math.cos(base * Math.PI / 180)) * p / 100
+        var alt = Math.acos(Math.max(-1, Math.min(1, cosScaled))) * 180 / Math.PI
+        return Math.max(1, Math.min(90, alt))
+    }
+    // [track-height-end]
+    onBodySizePctChanged: skyPaintTick++
+    onBodyTrackHeightPctChanged: skyPaintTick++
+    onRefreshIntervalSecChanged: refreshSky()
     // Repaint on the alpha binding itself, not only on kcfg change
     // signals: a widget updated while plasmashell runs may not have
     // the new key's signal in its cached schema, but the binding
@@ -139,6 +198,21 @@ PlasmoidItem {
     }
     function msToNextMinute() {
         return 60000 - (Date.now() % 60000) + 50
+    }
+    // Instant the sky is computed for: full current minute at
+    // refresh >= 60 s (0.7.27 behaviour), actual current time
+    // (seconds included) below that for smooth motion.
+    function currentSkyMs() {
+        if (refreshIntervalSec >= 60)
+            return currentMinuteMs()
+        return Date.now() + root.timeOffsetHours * 3600000
+    }
+    function msToNextRefresh() {
+        var sec = refreshIntervalSec
+        if (sec < 60)
+            return sec * 1000
+        var period = sec * 1000
+        return period - (Date.now() % period) + 50
     }
 
     readonly property string planetNameLang: {
@@ -501,12 +575,12 @@ PlasmoidItem {
 
                 Timer {
                     id: minuteTimer
-                    interval: root.msToNextMinute()
+                    interval: root.msToNextRefresh()
                     running: skyCanvas.visible
                     repeat: false
                     onTriggered: {
                         root.refreshSky()
-                        interval = root.msToNextMinute()
+                        interval = root.msToNextRefresh()
                         restart()
                     }
                 }
@@ -516,6 +590,10 @@ PlasmoidItem {
                     function onObjectsChanged() { skyCanvas.requestPaint() }
                     function onSkyPaintTickChanged() { skyCanvas.requestPaint() }
                     function onTimeOffsetHoursChanged() { skyCanvas.requestPaint() }
+                    function onRefreshIntervalSecChanged() {
+                        minuteTimer.interval = root.msToNextRefresh()
+                        minuteTimer.restart()
+                    }
                 }
 
                 onPaint: {
@@ -554,7 +632,12 @@ PlasmoidItem {
                         R = Math.min(cx - sidePad, Math.max(48, hy - sunSz))
                         R = Math.max(48, R)
                         bodyScale = R / 130
-                        sunSz = 30 * bodyScale
+                        // Sun size zoom feeds the fit (partially:
+                        // full 300% would shrink the whole arc by
+                        // ~27%; 0.75 factor keeps peak clipping
+                        // negligible while the arc stays large).
+                        var sunZoom = root.sizePctFor("Sun") / 100
+                        sunSz = 30 * bodyScale * (1 + Math.max(0, sunZoom - 1) * 0.75)
                     }
                     // Outer arc peaks at y = hy - R; sun (90°) center sits there → top at ~0
                     var sunPeakY = hy - R
@@ -656,6 +739,10 @@ PlasmoidItem {
                             pathAlt = sunDisplayAlt
                         else if (o.name === "Moon")
                             pathAlt = moonDisplayAlt
+                        // Per-body track height %: scales lane peak
+                        // height and angular span (pacing follows).
+                        pathAlt = root.trackPathAlt(pathAlt,
+                            root.trackHeightPctFor(o.name))
                         var altRad = pathAlt * Math.PI / 180
                         var acy = hy + R * Math.cos(altRad)
 
@@ -685,11 +772,15 @@ PlasmoidItem {
                         var ox = cx + R * Math.cos(angle)
                         var oy = acy - R * Math.sin(angle)
                         var sz = o.size * bodyScale
+                            * root.sizePctFor(o.name) / 100
                         if (!isFinite(ox) || !isFinite(oy) || !isFinite(sz) || sz <= 0)
                             continue
-                        // planetScale is honoured, but a disc may not
-                        // swallow the whole sky at extreme settings.
-                        sz = Math.min(sz, Math.max(12, R * 0.6))
+                        // planetScale + per-body zoom honoured, but a
+                        // disc may not swallow the whole sky: cap
+                        // 0.9R (was 0.6R) so 300% zoom is actually
+                        // visible at wall size; Sun 300% is cap-
+                        // limited by design.
+                        sz = Math.min(sz, Math.max(12, R * 0.9))
                         // Lateral pad only; Sun may sit with top edge on canvas top (y≈0)
                         var edgePad = Math.min(sz + 2, W / 2)
                         if (ox < edgePad) ox = edgePad
@@ -1377,7 +1468,7 @@ PlasmoidItem {
                 font.weight: Font.DemiBold
                 text: {
                     var _ = root.skyPaintTick  // rebind on every scrub tick
-                    var d = new Date(root.currentMinuteMs())
+                    var d = new Date(root.currentSkyMs())
                     var hh = d.getHours()
                     var mm = d.getMinutes()
                     return (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm
@@ -1705,7 +1796,7 @@ PlasmoidItem {
     // ── Astronomy ─────────────────────────────────────────────────────
 
     function computeObjects() {
-        var date = new Date(root.currentMinuteMs())
+        var date = new Date(root.currentSkyMs())
         if (isNaN(date.getTime()))
             date = new Date()
         var observer

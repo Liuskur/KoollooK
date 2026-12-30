@@ -39,6 +39,44 @@ Item {
     property int cfg_moonTrackTransparencyPctDefault: 87
     property int cfg_scrubberTransparencyPct: 0
     property int cfg_scrubberTransparencyPctDefault: 0
+    property int cfg_refreshIntervalSec: 60
+    property int cfg_refreshIntervalSecDefault: 60
+    property int cfg_sizePctSun: 100
+    property int cfg_sizePctSunDefault: 100
+    property int cfg_trackHeightPctSun: 100
+    property int cfg_trackHeightPctSunDefault: 100
+    property int cfg_sizePctMoon: 100
+    property int cfg_sizePctMoonDefault: 100
+    property int cfg_trackHeightPctMoon: 100
+    property int cfg_trackHeightPctMoonDefault: 100
+    property int cfg_sizePctMercury: 100
+    property int cfg_sizePctMercuryDefault: 100
+    property int cfg_trackHeightPctMercury: 100
+    property int cfg_trackHeightPctMercuryDefault: 100
+    property int cfg_sizePctVenus: 100
+    property int cfg_sizePctVenusDefault: 100
+    property int cfg_trackHeightPctVenus: 100
+    property int cfg_trackHeightPctVenusDefault: 100
+    property int cfg_sizePctMars: 100
+    property int cfg_sizePctMarsDefault: 100
+    property int cfg_trackHeightPctMars: 100
+    property int cfg_trackHeightPctMarsDefault: 100
+    property int cfg_sizePctJupiter: 100
+    property int cfg_sizePctJupiterDefault: 100
+    property int cfg_trackHeightPctJupiter: 100
+    property int cfg_trackHeightPctJupiterDefault: 100
+    property int cfg_sizePctSaturn: 100
+    property int cfg_sizePctSaturnDefault: 100
+    property int cfg_trackHeightPctSaturn: 100
+    property int cfg_trackHeightPctSaturnDefault: 100
+    property int cfg_sizePctUranus: 100
+    property int cfg_sizePctUranusDefault: 100
+    property int cfg_trackHeightPctUranus: 100
+    property int cfg_trackHeightPctUranusDefault: 100
+    property int cfg_sizePctNeptune: 100
+    property int cfg_sizePctNeptuneDefault: 100
+    property int cfg_trackHeightPctNeptune: 100
+    property int cfg_trackHeightPctNeptuneDefault: 100
     property var cfg_styleMode
     property var cfg_styleModeDefault
     property var cfg_appearance
@@ -85,6 +123,18 @@ Item {
         }
         return out
     }
+
+    readonly property var bodyRows: [
+        { name: "Sun", label: i18n("Sun") },
+        { name: "Moon", label: i18n("Moon") },
+        { name: "Mercury", label: i18n("Mercury") },
+        { name: "Venus", label: i18n("Venus") },
+        { name: "Mars", label: i18n("Mars") },
+        { name: "Jupiter", label: i18n("Jupiter") },
+        { name: "Saturn", label: i18n("Saturn") },
+        { name: "Uranus", label: i18n("Uranus") },
+        { name: "Neptune", label: i18n("Neptune") }
+    ]
 
     QQC2.ScrollView {
         id: scroll
@@ -168,6 +218,19 @@ Item {
             }
 
             SpinBox {
+                id: refreshIntervalSpin
+                Kirigami.FormData.label: i18n("Refresh interval (s):")
+                from: 1
+                to: 3600
+                stepSize: 1
+                value: root.cfg_refreshIntervalSec
+                onValueChanged: {
+                    if (root._ready)
+                        root.cfg_refreshIntervalSec = value
+                }
+            }
+
+            SpinBox {
                 id: celestialTrackSpin
                 Kirigami.FormData.label: i18n("Celestial bodies track transparency (%):")
                 from: 0
@@ -180,6 +243,48 @@ Item {
                         root.cfg_planetTrackTransparencyPct = value
                         root.cfg_sunTrackTransparencyPct = value
                         root.cfg_moonTrackTransparencyPct = value
+                    }
+                }
+            }
+        }
+
+        Kirigami.Separator { Layout.fillWidth: true }
+
+        Label {
+            Layout.fillWidth: true
+            font.bold: true
+            text: i18n("Celestial bodies:")
+        }
+
+        Repeater {
+            model: root.bodyRows
+            delegate: RowLayout {
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.largeSpacing
+                Label {
+                    text: modelData.label
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 6
+                }
+                Label { text: i18n("Size (%):") }
+                SpinBox {
+                    from: 10
+                    to: 300
+                    stepSize: 5
+                    value: root["cfg_sizePct" + modelData.name]
+                    onValueChanged: {
+                        if (root._ready)
+                            root["cfg_sizePct" + modelData.name] = value
+                    }
+                }
+                Label { text: i18n("Track height (%):") }
+                SpinBox {
+                    from: 10
+                    to: 200
+                    stepSize: 5
+                    value: root["cfg_trackHeightPct" + modelData.name]
+                    onValueChanged: {
+                        if (root._ready)
+                            root["cfg_trackHeightPct" + modelData.name] = value
                     }
                 }
             }
