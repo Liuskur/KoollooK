@@ -187,6 +187,53 @@ PlasmoidItem {
             terminatorX: (waxing ? Math.cos(rad) : -Math.cos(rad))
         }
     }
+    // Terminator feather: the dark overlay is drawn in layered
+    // passes, each pass shifting the terminator ellipse further
+    // into the lit side. A point deep in the dark side is covered
+    // by every pass (cumulative alpha = fullAlpha); a point at the
+    // lit edge of the band by none (alpha 0); between, coverage
+    // ramps monotonically, so darkness gradients across the band
+    // instead of a razor "pie piece" cut. (shadowBlur inside the
+    // disc clip cannot do this: the shadow falls outside the
+    // shape and is clipped away, leaving the interior edge sharp.)
+    // Band is 14% of disc radius, min 2.5 px for small sizes.
+    function moonFeatherPasses(moonR) {
+        var fullAlpha = 0.62
+        var count = 14
+        var r = isFinite(moonR) && moonR > 0 ? moonR : 1
+        var band = Math.max(2.5 / r, 0.14)
+        // Pass alphas taper toward the lit edge (weight 1 -> 1/14)
+        // so the outermost step is <1% darkening, not a visible
+        // line where the band ends; scale solved by bisection so
+        // all passes together still cumulate to fullAlpha.
+        var weights = []
+        for (var w = 0; w < count; w++)
+            weights.push(1 - w / count)
+        var lo = 0, hi = 0.9
+        for (var it = 0; it < 40; it++) {
+            var mid = (lo + hi) / 2
+            var prod = 1
+            for (var q = 0; q < count; q++)
+                prod *= 1 - mid * weights[q]
+            if (1 - prod < fullAlpha) lo = mid
+            else hi = mid
+        }
+        var scale = (lo + hi) / 2
+        var passes = []
+        for (var i = 0; i < count; i++) {
+            var cumProd = 1
+            for (var j = i; j < count; j++)
+                cumProd *= 1 - scale * weights[j]
+            passes.push({
+                shift: band * i / (count - 1),
+                alpha: scale * weights[i],
+                // cumulative alpha at this pass's lit edge:
+                // covered by passes i..count-1
+                cumulative: 1 - cumProd
+            })
+        }
+        return { band: band, fullAlpha: fullAlpha, passes: passes }
+    }
     // [moon-phase-end]
 
     // Full-minute state: positions/clock are computed arithmetically
@@ -1283,24 +1330,39 @@ PlasmoidItem {
                                     ctx.beginPath()
                                     ctx.arc(0, 0, moonR, 0, Math.PI * 2)
                                     ctx.clip()
-                                    ctx.beginPath()
-                                    for (var mi = 0; mi <= 36; mi++) {
-                                        var ma = -Math.PI / 2 + mi / 36 * Math.PI
-                                        var mx = mg.darkSign * moonR * Math.cos(ma)
-                                        var my = moonR * Math.sin(ma)
-                                        if (mi === 0) ctx.moveTo(mx, my)
-                                        else ctx.lineTo(mx, my)
+                                    // Feathered terminator: layered
+                                    // passes shifting the terminator
+                                    // into the lit side, darkness
+                                    // ramping 0 at the band's lit
+                                    // edge to full 0.62 deep in the
+                                    // dark side (moonFeatherPasses).
+                                    // 14 passes over a 14%-of-radius
+                                    // band: sub-pixel steps at wall
+                                    // size, no visible banding, no
+                                    // pie-piece cut.
+                                    var feather = root.moonFeatherPasses(moonR)
+                                    for (var mp = 0; mp < feather.passes.length; mp++) {
+                                        var pass = feather.passes[mp]
+                                        var termX = mg.terminatorX
+                                            - mg.darkSign * pass.shift
+                                        ctx.beginPath()
+                                        for (var mi = 0; mi <= 36; mi++) {
+                                            var ma = -Math.PI / 2 + mi / 36 * Math.PI
+                                            var mx = mg.darkSign * moonR * Math.cos(ma)
+                                            var my = moonR * Math.sin(ma)
+                                            if (mi === 0) ctx.moveTo(mx, my)
+                                            else ctx.lineTo(mx, my)
+                                        }
+                                        for (var mj = 0; mj <= 36; mj++) {
+                                            var mb = Math.PI / 2 - mj / 36 * Math.PI
+                                            ctx.lineTo(termX * moonR * Math.cos(mb),
+                                                       moonR * Math.sin(mb))
+                                        }
+                                        ctx.closePath()
+                                        ctx.fillStyle = "rgba(8,10,18,"
+                                            + pass.alpha + ")"
+                                        ctx.fill()
                                     }
-                                    for (var mj = 0; mj <= 36; mj++) {
-                                        var mb = Math.PI / 2 - mj / 36 * Math.PI
-                                        ctx.lineTo(mg.terminatorX * moonR * Math.cos(mb),
-                                                   moonR * Math.sin(mb))
-                                    }
-                                    ctx.closePath()
-                                    ctx.shadowColor = "rgba(8,10,18,0.62)"
-                                    ctx.shadowBlur = Math.max(1, sz2 * 0.05)
-                                    ctx.fillStyle = "rgba(8,10,18,0.62)"
-                                    ctx.fill()
                                     ctx.restore()
                                 }
                             }

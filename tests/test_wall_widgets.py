@@ -239,7 +239,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('redGrad.addColorStop(1, "rgba(220,45,5,0)")', m)
         self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.28"', meta)
+        self.assertIn('"Version": "0.7.29"', meta)
 
     def test_planisphere_moon_phase_overlay(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
@@ -250,7 +250,14 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('"Moon4.png", "Mercury.png"', m)
         self.assertIn("moonPhase: moonPhase", m)
         self.assertIn("Astronomy.MoonPhase(date)", m)
-        self.assertIn('ctx.fillStyle = "rgba(8,10,18,0.62)"', m)
+        # Feathered terminator: layered passes, no shadowBlur
+        # (inside the disc clip it left the edge razor sharp).
+        self.assertIn("function moonFeatherPasses(moonR)", m)
+        self.assertIn("root.moonFeatherPasses(moonR)", m)
+        self.assertIn("mg.terminatorX", m)
+        self.assertIn("- mg.darkSign * pass.shift", m)
+        self.assertNotIn("ctx.shadowBlur", m)
+        self.assertNotIn("ctx.shadowColor", m)
         self.assertIn("var moonR = sz2 * 0.97", m)
         # Geometry executed in node: new/quarters/full/wrap.
         node = shutil.which("node")
@@ -282,6 +289,37 @@ class WallWidgetsTest(unittest.TestCase):
             self.assertEqual(g["waxing"], e[2])
             self.assertEqual(g["darkSign"], e[3])
             self.assertAlmostEqual(g["terminatorX"], e[4], places=3)
+        # Feather passes executed: cumulative alpha ramps
+        # monotonically from near 0 at the band's lit edge to
+        # full 0.62 deep in the dark side; shifts span the band.
+        script = fn + ("\nconsole.log(JSON.stringify("
+                       "[moonFeatherPasses(80), moonFeatherPasses(10),"
+                       " moonFeatherPasses(NaN)]))")
+        out = subprocess.run([node, "-e", script], capture_output=True,
+                             text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        wall, small, nan = json.loads(out.stdout)
+        self.assertAlmostEqual(wall["band"], 0.14, places=6)
+        self.assertAlmostEqual(small["band"], 0.25, places=6)  # 2.5px floor
+        self.assertAlmostEqual(nan["band"], 2.5, places=6)
+        passes = wall["passes"]
+        self.assertEqual(len(passes), 14)
+        self.assertAlmostEqual(passes[0]["shift"], 0.0, places=6)
+        self.assertAlmostEqual(passes[-1]["shift"], 0.14, places=6)
+        # Deep dark side: all passes cover -> full alpha.
+        self.assertAlmostEqual(passes[0]["cumulative"], 0.62, places=6)
+        # Lit edge of band: only the widest pass covers -> faint.
+        # Tapered alphas: outermost step <1% so the band edge
+        # itself is not a visible line.
+        self.assertLess(passes[-1]["cumulative"], 0.01)
+        self.assertGreater(passes[-1]["cumulative"], 0.0)
+        cum = [q["cumulative"] for q in passes]
+        self.assertEqual(cum, sorted(cum, reverse=True))
+        shifts = [q["shift"] for q in passes]
+        self.assertEqual(shifts, sorted(shifts))
+        alphas = [q["alpha"] for q in passes]
+        self.assertEqual(alphas, sorted(alphas, reverse=True))
+        self.assertGreater(alphas[0], alphas[-1] * 5)
 
     def test_planisphere_scrubber_transparency(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")

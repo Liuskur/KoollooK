@@ -63,7 +63,10 @@ a translucent dark layer covers the non-illuminated part
 (terminator half-ellipse from the true phase angle, waxing lit
 right / waning lit left, bright-limb tilt applied), so the
 crest/crescent tracks reality instead of 8 fixed phase images;
-earthshine remains faintly visible through the dark side.
+earthshine remains faintly visible through the dark side. The
+terminator is feathered: layered overlay passes shift it into
+the lit side so darkness ramps gradually across a band of 14%
+of the disc radius instead of a sharp pie-piece cut.
 
 ## Refresh, per-body size and track height
 
