@@ -1352,6 +1352,19 @@ PlasmoidItem {
                             // ring spills outside. Rotated by the
                             // bright-limb tilt; earthshine stays
                             // faintly visible at the default 62%.
+                            // Mask is a 72-gon polygon, NOT a
+                            // full-circle arc clip: on Queen the
+                            // rotated arc(0,0,R,0,2pi) clip
+                            // degenerated to a quarter-disc sector
+                            // (straight radii 90 deg apart aligned
+                            // with the tilt, apex at disc centre --
+                            // King's "massive pie wedge" at
+                            // darkness 100%, 0.7.33 verified
+                            // installed). Polygon clip + rect fill
+                            // use no arc path at all, so no sector
+                            // can form; gradient alpha is 0 beyond
+                            // the shadow edge, so the rect corners
+                            // paint nothing.
                             if (o2.name === "Moon" && isFinite(o2.moonPhase)) {
                                 var mg = root.moonShadowGeom(o2.moonPhase,
                                         root.moonDarknessPct)
@@ -1362,7 +1375,14 @@ PlasmoidItem {
                                     if (isFinite(o2.moonTilt))
                                         ctx.rotate(o2.moonTilt * Math.PI / 180)
                                     ctx.beginPath()
-                                    ctx.arc(0, 0, moonR, 0, Math.PI * 2)
+                                    for (var mp = 0; mp <= 72; mp++) {
+                                        var ma = mp / 72 * Math.PI * 2
+                                        var mx = Math.cos(ma) * moonR
+                                        var my = Math.sin(ma) * moonR
+                                        if (mp === 0) ctx.moveTo(mx, my)
+                                        else ctx.lineTo(mx, my)
+                                    }
+                                    ctx.closePath()
                                     ctx.clip()
                                     var shadowCx = mg.shadowX * moonR
                                     var shadowR = moonR * mg.shadowRadius
@@ -1374,11 +1394,9 @@ PlasmoidItem {
                                             "rgba(8,10,18,"
                                             + (mg.maxAlpha * mg.stops[ms].alpha)
                                             + ")")
-                                    ctx.beginPath()
-                                    ctx.arc(shadowCx, 0, shadowR,
-                                            0, Math.PI * 2)
                                     ctx.fillStyle = shadow
-                                    ctx.fill()
+                                    ctx.fillRect(-moonR, -moonR,
+                                                 moonR * 2, moonR * 2)
                                     ctx.restore()
                                 }
                             }
@@ -1387,8 +1405,17 @@ PlasmoidItem {
                             // layer removed entirely.
                             if (o2.name === "Moon" && moonLow > 0.04) {
                                 ctx.save()
+                                // Polygon mask, same sector-clip
+                                // hardening as the shadow crest.
                                 ctx.beginPath()
-                                ctx.arc(ox2, oy2, sz2 * 0.98, 0, Math.PI * 2)
+                                for (var rp = 0; rp <= 72; rp++) {
+                                    var ra = rp / 72 * Math.PI * 2
+                                    var rx = ox2 + Math.cos(ra) * sz2 * 0.98
+                                    var ry = oy2 + Math.sin(ra) * sz2 * 0.98
+                                    if (rp === 0) ctx.moveTo(rx, ry)
+                                    else ctx.lineTo(rx, ry)
+                                }
+                                ctx.closePath()
                                 ctx.clip()
                                 ctx.globalCompositeOperation = "source-atop"
                                 ctx.fillStyle = "rgba(220,45,5," + (moonLow * 0.55) + ")"

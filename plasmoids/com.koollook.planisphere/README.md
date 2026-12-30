@@ -74,7 +74,10 @@ gradient cliff. The offset grows with phase (0 at new moon,
 passes through the disc centre, 2.35 at full with the darkness ramped
 out near full), so the crest is always a smooth gradient arc
 tracking the true phase instead of 8 fixed phase images or a
-sharp pie-piece terminator cut.
+sharp pie-piece terminator cut. The disc mask is a polygon,
+not a full-circle arc clip: the rotated arc clip degenerated
+to a quarter-disc sector on Queen (straight radii, pie wedge
+at darkness 100%), so the shadow paint uses no arc path.
 
 ## Refresh, per-body size and track height
 

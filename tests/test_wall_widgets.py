@@ -228,9 +228,11 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn("(0.18 * glowStrength)", m)
         self.assertIn("(0.06 * glowStrength)", m)
         self.assertNotIn("sz2 * 2.4", m)
-        # Sun overlays radial gradients, no hard 0.98 clip ring:
-        # only the Moon red overlay may still clip at 0.98*sz.
-        self.assertEqual(m.count("ctx.arc(ox2, oy2, sz2 * 0.98"), 1)
+        # Sun overlays radial gradients, no hard 0.98 clip ring;
+        # Moon red overlay mask is a polygon at 0.98*sz (0.7.34
+        # sector-clip hardening), no full-circle arc clip.
+        self.assertEqual(m.count("ctx.arc(ox2, oy2, sz2 * 0.98"), 0)
+        self.assertIn("Math.cos(ra) * sz2 * 0.98", m)
         self.assertIn("var washR = sz2 * 1.25", m)
         self.assertIn("var redR = sz2 * 1.0", m)
         self.assertIn("var washGrad = ctx.createRadialGradient(", m)
@@ -239,7 +241,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('redGrad.addColorStop(1, "rgba(220,45,5,0)")', m)
         self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.33"', meta)
+        self.assertIn('"Version": "0.7.34"', meta)
 
     def test_planisphere_moon_phase_overlay(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
@@ -264,7 +266,14 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn("ctx.createRadialGradient(", m)
         self.assertIn("shadow.addColorStop(mg.stops[ms].at,", m)
         self.assertIn("var shadowR = moonR * mg.shadowRadius", m)
-        self.assertIn("ctx.arc(shadowCx, 0, shadowR,", m)
+        self.assertNotIn("ctx.arc(shadowCx, 0, shadowR,", m)
+        self.assertNotIn("ctx.arc(0, 0, moonR, 0, Math.PI * 2)", m)
+        # Polygon disc mask + rect gradient fill: no arc path in
+        # the Moon shadow paint, so the rotated full-circle arc
+        # clip cannot degenerate to a quarter-disc pie sector
+        # (Queen 0.7.33, darkness 100%).
+        self.assertIn("for (var mp = 0; mp <= 72; mp++)", m)
+        self.assertIn("ctx.fillRect(-moonR, -moonR,", m)
         self.assertNotIn("ctx.shadowBlur", m)
         self.assertNotIn("ctx.shadowColor", m)
         self.assertIn("var moonR = sz2 * 0.97", m)
@@ -352,6 +361,23 @@ class WallWidgetsTest(unittest.TestCase):
         band = sh[2]["shadowRadius"] * (1 - stops[1]["at"]) * 0.608
         self.assertGreaterEqual(band, 0.3)
         self.assertGreaterEqual(band, 2.5 * 0.095)
+        # At darkness 100 the same broad band must hold (stops
+        # are fractions of maxAlpha, so band width is darkness-
+        # independent) and deep dark side reaches alpha 1.0:
+        # smooth crest, no plateau cliff/sector at 100%.
+        script = fn + ("\nconsole.log(JSON.stringify("
+                       "[0,62,100].map(function (d) {"
+                       " var g = moonShadowGeom(280, d);"
+                       " return [g.maxAlpha, g.shadowRadius,"
+                       " g.stops[1].at]; })))")
+        out = subprocess.run([node, "-e", script], capture_output=True,
+                             text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        for row, exp_alpha in zip(json.loads(out.stdout),
+                                  [0.0, 0.62, 1.0]):
+            self.assertAlmostEqual(row[0], exp_alpha, places=3)
+            self.assertGreaterEqual(
+                row[1] * (1 - row[2]) * 0.608, 0.3)
         for g in (sh[1], sh[2], sh[3], sh[6], sh[7], sh[8]):
             half_u = g["offset"] - 0.75 * g["shadowRadius"]
             true_u = g["darkSign"] * g["terminatorX"]
