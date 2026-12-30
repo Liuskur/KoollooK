@@ -110,9 +110,10 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertNotIn("Earthshine", m)
         self.assertNotIn("rgba(38,42,52,0.9)", m)
         self.assertNotIn("Soft horizon tint for Moon", m)
-        # Phase map: 0=new (Moon0 dark), 180=full (Moon4 bright);
-        # new/full must not be swapped again.
-        self.assertIn("var phaseMap = [0, 3, 2, 1, 4, 7, 6, 5]", m)
+        # Continuous phase overlay on full disc (0.7.27): no
+        # 8-image phase map, new/full cannot be swapped.
+        self.assertNotIn("phaseMap", m)
+        self.assertIn("function moonPhaseGeom(phaseDeg)", m)
         # No black overlay layer; dynamic red kept exactly.
         self.assertNotIn("rgba(40,8,0,", m)
         self.assertIn('"rgba(220,45,5," + (low * 0.55)', m)
@@ -204,33 +205,81 @@ class WallWidgetsTest(unittest.TestCase):
 
     def test_planisphere_horizon_gradient_and_sun_glow(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
-        # Horizon fade band erases canvas only, horizon redrawn crisp,
-        # labels drawn after the fade so they are never erased.
+        # Horizon fade geometry (King): fully drawn to scrubber top
+        # (stripTop, 0% erase), 100% transparent at tabloids top
+        # (tabTop); canvas clip extended to tabTop; labels after.
         self.assertIn('ctx.globalCompositeOperation = "destination-out"', m)
-        self.assertIn("var horizonFade = ctx.createLinearGradient(0, hy - fadeH, 0, hy + fadeH * 0.35)", m)
+        self.assertIn("var tabTop = infoPanel.y", m)
+        self.assertIn("ctx.rect(0, 0, W, tabTop)", m)
+        self.assertIn("var horizonFade = ctx.createLinearGradient(0, stripTop, 0, tabTop)", m)
+        self.assertIn('horizonFade.addColorStop(0, "rgba(0,0,0,0)")', m)
         self.assertIn('horizonFade.addColorStop(1, "rgba(0,0,0,1)")', m)
+        self.assertIn("ctx.fillRect(0, stripTop, W, tabTop - stripTop)", m)
+        self.assertNotIn("fadeH", m)
         self.assertIn("drawHorizon(true)", m)
         self.assertLess(m.index('"destination-out"'),
                         m.index("// Name labels on top"))
-        # Sun glow: radial gradient behind disc, alpha to zero.
+        # Sun glow thinner/smaller: radius 1.65*sz, reduced alphas.
         self.assertIn("var glow = ctx.createRadialGradient(", m)
-        self.assertIn('glow.addColorStop(1, "rgba(" + glowRed', m)
-        self.assertIn('",0)")', m)
-        self.assertIn("var glowR = sz2 * 2.4", m)
-        # Horizon fade strong at wall size: R-scaled band, 85% at hy.
-        self.assertIn("var fadeH = Math.max(18, Math.min(110, R * 0.16))", m)
-        self.assertIn('horizonFade.addColorStop(0.74, "rgba(0,0,0,0.85)")', m)
-        # Sun overlays are radial gradients, no hard 0.98 clip ring:
+        self.assertIn("var glowR = sz2 * 1.65", m)
+        self.assertIn("(0.42 * glowStrength)", m)
+        self.assertIn("(0.18 * glowStrength)", m)
+        self.assertIn("(0.06 * glowStrength)", m)
+        self.assertNotIn("sz2 * 2.4", m)
+        # Sun overlays radial gradients, no hard 0.98 clip ring:
         # only the Moon red overlay may still clip at 0.98*sz.
         self.assertEqual(m.count("ctx.arc(ox2, oy2, sz2 * 0.98"), 1)
+        self.assertIn("var washR = sz2 * 1.25", m)
+        self.assertIn("var redR = sz2 * 1.0", m)
         self.assertIn("var washGrad = ctx.createRadialGradient(", m)
         self.assertIn('washGrad.addColorStop(1, "rgba(255,230,120,0)")', m)
         self.assertIn("var redGrad = ctx.createRadialGradient(", m)
         self.assertIn('redGrad.addColorStop(1, "rgba(220,45,5,0)")', m)
         self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
-        # Version bumped with the change.
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.26"', meta)
+        self.assertIn('"Version": "0.7.27"', meta)
+
+    def test_planisphere_moon_phase_overlay(self):
+        m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
+        # Full disc base + continuous dark overlay, no phase PNG set.
+        self.assertIn('image: "Moon4.png"', m)
+        self.assertNotIn("phaseMap", m)
+        self.assertNotIn('"Moon0.png"', m)
+        self.assertIn('"Moon4.png", "Mercury.png"', m)
+        self.assertIn("moonPhase: moonPhase", m)
+        self.assertIn("Astronomy.MoonPhase(date)", m)
+        self.assertIn('ctx.fillStyle = "rgba(8,10,18,0.62)"', m)
+        self.assertIn("var moonR = sz2 * 0.97", m)
+        # Geometry executed in node: new/quarters/full/wrap.
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node not available")
+        fn = m[m.index("// [moon-phase-begin]"):m.index("// [moon-phase-end]")]
+        script = fn + ("\nconsole.log(JSON.stringify([0,45,90,135,180,225,270,315,360,-90]"
+                       ".map(moonPhaseGeom)))")
+        out = subprocess.run([node, "-e", script], capture_output=True,
+                             text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        got = json.loads(out.stdout)
+        # phase, illuminated, waxing, darkSign, terminatorX
+        exp = [
+            (0, 0.0, True, -1, 1.0),      # new: fully dark
+            (45, 0.1464, True, -1, 0.7071),   # waxing crescent
+            (90, 0.5, True, -1, 0.0),     # first quarter, dark left
+            (135, 0.8536, True, -1, -0.7071),  # waxing gibbous
+            (180, 1.0, False, 1, 1.0),    # full: no overlay drawn
+            (225, 0.8536, False, 1, 0.7071),   # waning gibbous
+            (270, 0.5, False, 1, 0.0),    # last quarter, dark right
+            (315, 0.1464, False, 1, -0.7071),  # waning crescent
+            (0, 0.0, True, -1, 1.0),      # 360 wraps to new
+            (270, 0.5, False, 1, 0.0),    # -90 wraps to last quarter
+        ]
+        for g, e in zip(got, exp):
+            self.assertAlmostEqual(g["phase"], e[0])
+            self.assertAlmostEqual(g["illuminated"], e[1], places=3)
+            self.assertEqual(g["waxing"], e[2])
+            self.assertEqual(g["darkSign"], e[3])
+            self.assertAlmostEqual(g["terminatorX"], e[4], places=3)
 
     def test_planisphere_scrubber_transparency(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")

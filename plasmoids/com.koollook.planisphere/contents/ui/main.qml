@@ -105,6 +105,31 @@ PlasmoidItem {
     }
     // [azimuth-frac-end]
 
+    // ── Moon phase geometry ──────────────────────────────────────────
+    // Continuous phase from Astronomy.MoonPhase (0=new, 90=first
+    // quarter, 180=full, 270=last quarter). The full-moon disc is
+    // always the base image; a translucent dark overlay covers the
+    // non-illuminated part. Waxing (phase<180): lit right, dark
+    // left; waning: lit left, dark right (northern hemisphere,
+    // facing south as on the arc). terminatorX is the signed
+    // x of the terminator ellipse midpoint in disc radii: the
+    // ellipse bulges into the lit side for crescents and into
+    // the dark side for gibbous phases.
+    // [moon-phase-begin]
+    function moonPhaseGeom(phaseDeg) {
+        var p = isFinite(phaseDeg) ? ((phaseDeg % 360) + 360) % 360 : 180
+        var rad = p * Math.PI / 180
+        var waxing = p < 180
+        return {
+            phase: p,
+            illuminated: (1 - Math.cos(rad)) / 2,
+            waxing: waxing,
+            darkSign: waxing ? -1 : 1,
+            terminatorX: (waxing ? Math.cos(rad) : -Math.cos(rad))
+        }
+    }
+    // [moon-phase-end]
+
     // Full-minute state: positions/clock are computed arithmetically
     // for the current whole minute (seconds truncated), refreshed
     // by a timer aligned to the next minute boundary.
@@ -151,9 +176,9 @@ PlasmoidItem {
     property var iconConfig: ({
         "Sun":     { mode: "image", image: "Sun.png",     size: 30 },
         // Moon ~30% smaller than prior (was 18)
-        "Moon":    { mode: "image", size: 13,
-                     images: ["Moon0.png","Moon1.png","Moon2.png","Moon3.png",
-                              "Moon4.png","Moon5.png","Moon6.png","Moon7.png"] },
+        // Full-moon disc is the base; phase is a continuous dark
+        // overlay on the non-illuminated part (moonPhaseGeom).
+        "Moon":    { mode: "image", image: "Moon4.png", size: 13 },
         "Mercury": { mode: "image", image: "Mercury.png", size: 7 },
         "Venus":   { mode: "image", image: "Venus.png",   size: 8 },
         "Mars":    { mode: "image", image: "Mars.png",    size: 8 },
@@ -509,6 +534,12 @@ PlasmoidItem {
                         stripTop = H - infoPanel.height - 30
                     if (!(stripTop > 40))
                         return
+                    // Tabloids top edge: horizon fade reaches 100%
+                    // transparency exactly here. Fall back to the
+                    // scrubber top (no fade zone) if invalid.
+                    var tabTop = infoPanel.y
+                    if (!(tabTop > stripTop && tabTop < H))
+                        tabTop = stripTop
 
                     var cx = W / 2
                     // Horizon above scrubber/tabloids; peak sized so Sun top edge meets canvas top
@@ -529,10 +560,13 @@ PlasmoidItem {
                     var sunPeakY = hy - R
 
                     ctx.save()
-                    // Clip sky drawing to above tabloids (glass continues below)
-                    // Allow 1px bleed so sun edge can touch the top border cleanly
+                    // Clip sky drawing at the tabloids top edge:
+                    // bodies paint fully down to the scrubber top
+                    // (stripTop), then fade through the scrubber
+                    // strip, gone at tabTop. The scrubber (z 10)
+                    // draws over the semitransparent tail by design.
                     ctx.beginPath()
-                    ctx.rect(0, 0, W, stripTop)
+                    ctx.rect(0, 0, W, tabTop)
                     ctx.clip()
 
                     // Horizon line + end/zenith ticks frame the Sun arc,
@@ -744,16 +778,16 @@ PlasmoidItem {
                                 // multi-stop, alpha to zero, no sharp
                                 // circular edge. Brighter/warmer toward
                                 // zenith, redder/dimmer at the horizon.
-                                var glowR = sz2 * 2.4
+                                var glowR = sz2 * 1.65
                                 var glowStrength = 0.45 + 0.55 * sunElev
                                 var glowRed = 255
                                 var glowGreen = Math.round(214 - 104 * sunLow)
                                 var glowBlue = Math.round(110 - 70 * sunLow)
                                 var glow = ctx.createRadialGradient(
                                     ox2, oy2, sz2 * 0.35, ox2, oy2, glowR)
-                                glow.addColorStop(0, "rgba(" + glowRed + "," + glowGreen + "," + glowBlue + "," + (0.50 * glowStrength) + ")")
-                                glow.addColorStop(0.35, "rgba(" + glowRed + "," + glowGreen + "," + glowBlue + "," + (0.26 * glowStrength) + ")")
-                                glow.addColorStop(0.65, "rgba(" + glowRed + "," + glowGreen + "," + glowBlue + "," + (0.10 * glowStrength) + ")")
+                                glow.addColorStop(0, "rgba(" + glowRed + "," + glowGreen + "," + glowBlue + "," + (0.42 * glowStrength) + ")")
+                                glow.addColorStop(0.35, "rgba(" + glowRed + "," + glowGreen + "," + glowBlue + "," + (0.18 * glowStrength) + ")")
+                                glow.addColorStop(0.65, "rgba(" + glowRed + "," + glowGreen + "," + glowBlue + "," + (0.06 * glowStrength) + ")")
                                 glow.addColorStop(1, "rgba(" + glowRed + "," + glowGreen + "," + glowBlue + ",0)")
                                 ctx.save()
                                 ctx.globalCompositeOperation = "lighter"
@@ -1139,6 +1173,46 @@ PlasmoidItem {
                                 // other body full opacity, Moon included.
                                 paintBody(1)
                             }
+                            // Moon phase: translucent dark overlay on
+                            // the non-illuminated part of the full
+                            // disc (earthshine stays faintly visible,
+                            // not a black cutout). Dark limb is a
+                            // semicircle, terminator a half-ellipse;
+                            // clipped to the disc (0.97*sz, the PNG
+                            // limb) so no ring spills outside, and
+                            // rotated by the bright-limb tilt.
+                            if (o2.name === "Moon" && isFinite(o2.moonPhase)) {
+                                var mg = root.moonPhaseGeom(o2.moonPhase)
+                                if (mg.illuminated < 0.995) {
+                                    var moonR = sz2 * 0.97
+                                    ctx.save()
+                                    ctx.translate(ox2, oy2)
+                                    if (isFinite(o2.moonTilt))
+                                        ctx.rotate(o2.moonTilt * Math.PI / 180)
+                                    ctx.beginPath()
+                                    ctx.arc(0, 0, moonR, 0, Math.PI * 2)
+                                    ctx.clip()
+                                    ctx.beginPath()
+                                    for (var mi = 0; mi <= 36; mi++) {
+                                        var ma = -Math.PI / 2 + mi / 36 * Math.PI
+                                        var mx = mg.darkSign * moonR * Math.cos(ma)
+                                        var my = moonR * Math.sin(ma)
+                                        if (mi === 0) ctx.moveTo(mx, my)
+                                        else ctx.lineTo(mx, my)
+                                    }
+                                    for (var mj = 0; mj <= 36; mj++) {
+                                        var mb = Math.PI / 2 - mj / 36 * Math.PI
+                                        ctx.lineTo(mg.terminatorX * moonR * Math.cos(mb),
+                                                   moonR * Math.sin(mb))
+                                    }
+                                    ctx.closePath()
+                                    ctx.shadowColor = "rgba(8,10,18,0.62)"
+                                    ctx.shadowBlur = Math.max(1, sz2 * 0.05)
+                                    ctx.fillStyle = "rgba(8,10,18,0.62)"
+                                    ctx.fill()
+                                    ctx.restore()
+                                }
+                            }
                             // Moon: dynamic red overlay near rise/set
                             // (kept, same reds as Sun) — black overlay
                             // layer removed entirely.
@@ -1173,8 +1247,8 @@ PlasmoidItem {
                                     // source-atop tints only existing
                                     // pixels (disc + glow); the gradient
                                     // alpha fades the tint out by
-                                    // 1.15*sz so no ring edge remains.
-                                    var redR = sz2 * 1.15
+                                    // 1.0*sz so no ring edge remains.
+                                    var redR = sz2 * 1.0
                                     var redGrad = ctx.createRadialGradient(
                                         ox2, oy2, 0, ox2, oy2, redR)
                                     redGrad.addColorStop(0, "rgba(220,45,5," + (low * 0.55) + ")")
@@ -1207,11 +1281,11 @@ PlasmoidItem {
                                     ctx.drawImage(src, ox2 - sz2, oy2 - sz2, sz2 * 2, sz2 * 2)
                                     // Warm yellow wash at peak as a
                                     // radial gradient: centre alpha as
-                                    // before, fading to zero at 1.8*sz
+                                    // before, fading to zero at 1.25*sz
                                     // where it merges into the outer
-                                    // glow (2.4*sz) as one falloff.
+                                    // glow (1.65*sz) as one falloff.
                                     var washA = 0.08 + 0.18 * boost
-                                    var washR = sz2 * 1.8
+                                    var washR = sz2 * 1.25
                                     var washGrad = ctx.createRadialGradient(
                                         ox2, oy2, 0, ox2, oy2, washR)
                                     washGrad.addColorStop(0, "rgba(255,230,120," + washA + ")")
@@ -1241,27 +1315,26 @@ PlasmoidItem {
                         }
                     }
 
-                    // Horizon gradient: bodies sink/rise through a
-                    // fade band instead of a flat razor cut at the
-                    // horizon. destination-out erases only canvas
-                    // pixels (glass behind is a separate item, clock
-                    // is Text above, labels are drawn after this), so
-                    // discs/glow/lane-ends dissolve into the horizon
-                    // while everything else is untouched. The horizon
-                    // line + ticks are redrawn crisp on top.
-                    // Band scales with R (wall-size R~450 -> 72px,
-                    // reference R~130 -> 21px); 85% erased at the
-                    // horizon line itself, fully gone just below.
-                    var fadeH = Math.max(18, Math.min(110, R * 0.16))
-                    var horizonFade = ctx.createLinearGradient(0, hy - fadeH, 0, hy + fadeH * 0.35)
-                    horizonFade.addColorStop(0, "rgba(0,0,0,0)")
-                    horizonFade.addColorStop(0.74, "rgba(0,0,0,0.85)")
-                    horizonFade.addColorStop(1, "rgba(0,0,0,1)")
-                    ctx.save()
-                    ctx.globalCompositeOperation = "destination-out"
-                    ctx.fillStyle = horizonFade
-                    ctx.fillRect(0, hy - fadeH, W, fadeH * 1.35)
-                    ctx.restore()
+                    // Horizon gradient (King's geometry): bodies
+                    // are fully drawn from the widget top down to
+                    // the scrubber top edge (stripTop, 0% erase),
+                    // then fade through the scrubber strip to
+                    // 100% transparent at the tabloids top edge
+                    // (tabTop). The visible scrubber (z 10) draws
+                    // over the semitransparent tail by design.
+                    // destination-out erases only canvas pixels;
+                    // horizon line/ticks (above stripTop) are
+                    // redrawn crisp, labels after the fade.
+                    if (tabTop > stripTop) {
+                        var horizonFade = ctx.createLinearGradient(0, stripTop, 0, tabTop)
+                        horizonFade.addColorStop(0, "rgba(0,0,0,0)")
+                        horizonFade.addColorStop(1, "rgba(0,0,0,1)")
+                        ctx.save()
+                        ctx.globalCompositeOperation = "destination-out"
+                        ctx.fillStyle = horizonFade
+                        ctx.fillRect(0, stripTop, W, tabTop - stripTop)
+                        ctx.restore()
+                    }
                     drawHorizon(true)
 
                     // Name labels on top of the discs, on a faint pill so
@@ -1315,11 +1388,11 @@ PlasmoidItem {
             // Hover + mouse wheel / touchpad scroll only (no click-drag).
             // Center = present; auto-snaps after 60 s idle.
             // No background rectangle: this Item does not clip the
-            // sky. Body clipping is the canvas clip at stripTop
-            // (= scrubBar.y, horizon 14 px above it); only the
-            // track/handle visuals (z 10, below the horizon) can
-            // overlap a sinking disc's faded tail, which the
-            // scrubber transparency setting can remove entirely.
+            // sky. Canvas clip ends at the tabloids top edge;
+            // bodies fade through this strip (0% erase at its top,
+            // 100% at tabloids) and the track/handle visuals
+            // (z 10) draw over the semitransparent tail by design,
+            // unless hidden by the transparency setting.
             Item {
                 id: scrubBar
                 z: 10
@@ -1739,18 +1812,37 @@ PlasmoidItem {
                     ? transit.hor.altitude : Math.max(alt, 10)
                 maxAlt = Math.max(5, Math.min(90, maxAlt))
 
-                var moonImageIndex = 0
+                var moonPhase = NaN
+                var moonTilt = 0
                 if (name === "Moon") {
-                    var phase = Astronomy.MoonPhase(date)
-                    // MoonPhase: 0=new, 180=full. Moon0 is the dark new-moon
-                    // artwork, Moon4 the bright full moon (pixel-checked);
-                    // the old map swapped new/full, so a full moon drew
-                    // the black new-moon disc ("dark tint over it").
-                    var phaseMap = [0, 3, 2, 1, 4, 7, 6, 5]
-                    if (isFinite(phase)) {
-                        var phaseIdx = Math.floor(phase / 45) % 8
-                        moonImageIndex = phaseMap[(phaseIdx + 8) % 8]
-                    }
+                    // MoonPhase: 0=new, 180=full. Continuous dark
+                    // overlay on the full disc (moonPhaseGeom in
+                    // paint), replacing the 8 phase PNGs.
+                    moonPhase = Astronomy.MoonPhase(date)
+                    // Bright-limb tilt: position angle of the Sun
+                    // as seen from the Moon (east from north),
+                    // mapped to screen rotation of the overlay
+                    // (facing south: east is left). Clamped so a
+                    // near-zenith swing cannot flip the crest.
+                    try {
+                        var sunEq = Astronomy.Equator(Astronomy.Body.Sun,
+                                                      date, observer, true, true)
+                        if (sunEq && isFinite(sunEq.ra) && isFinite(sunEq.dec)
+                                && isFinite(moonPhase)) {
+                            var dRa = (sunEq.ra - eq.ra) * 15 * Math.PI / 180
+                            var decS = sunEq.dec * Math.PI / 180
+                            var decM = eq.dec * Math.PI / 180
+                            var chi = Math.atan2(
+                                Math.cos(decS) * Math.sin(dRa),
+                                Math.sin(decS) * Math.cos(decM)
+                                    - Math.cos(decS) * Math.sin(decM) * Math.cos(dRa))
+                            var litAngle = Math.atan2(-Math.cos(chi), -Math.sin(chi))
+                            var localLit = (moonPhase % 360 + 360) % 360 < 180 ? 0 : Math.PI
+                            var tilt = (litAngle - localLit) * 180 / Math.PI
+                            tilt = ((tilt + 540) % 360) - 180
+                            moonTilt = Math.max(-80, Math.min(80, tilt))
+                        }
+                    } catch (e) { moonTilt = 0 }
                 }
 
                 var saturnImageIndex = 4
@@ -1797,8 +1889,9 @@ PlasmoidItem {
                     halo:  cfg.halo   || "#33e7bf7e",
                     image: cfg.image  || (cfg.images ? cfg.images[0] : ""),
                     images: cfg.images || null,
-                    imageIndex: name === "Moon"    ? moonImageIndex
-                              : name === "Saturn"  ? saturnImageIndex
+                    moonPhase: moonPhase,
+                    moonTilt: moonTilt,
+                    imageIndex: name === "Saturn"  ? saturnImageIndex
                               : name === "Jupiter" ? jupiterImageIndex
                               : 0,
                     imageFlip: name === "Jupiter" ? jupiterFlip
@@ -1824,11 +1917,11 @@ PlasmoidItem {
     function loadAllImages(canvas) {
         if (!canvas) return
         var allImages = [
-            "Sun.png", "Mercury.png", "Venus.png",
+            "Sun.png", "Moon4.png", "Mercury.png", "Venus.png",
             "Mars.png", "Uranus.png", "Neptune.png"
         ]
-        var multi  = ["Moon", "Jupiter", "Saturn"]
-        var counts = { Moon: 8, Jupiter: 5, Saturn: 5 }
+        var multi  = ["Jupiter", "Saturn"]
+        var counts = { Jupiter: 5, Saturn: 5 }
         for (var m = 0; m < multi.length; m++) {
             var nm = multi[m]
             for (var k = 0; k < counts[nm]; k++)
