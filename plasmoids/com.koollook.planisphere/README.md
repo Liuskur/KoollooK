@@ -100,13 +100,15 @@ Each celestial body has a size zoom (100% = current size,
 10-300%, on top of the global celestial bodies size) and an arc
 track height (100% = default lane for all bodies, 10-200%).
 The default lanes are absolute height tiers baked into main.qml
-(0.7.38, superseding the 0.7.37 per-body factors): Sun and Moon
-share the highest 90-degree outer lane; Uranus and Jupiter share
-a lane whose peak height is twice Uranus' astronomical lane
-height (capped at 0.95R, below Sun/Moon); Saturn and Neptune sit
-at exactly 90% of that height; Mercury, Venus and Mars at 81%.
-The config track height % scales the tier height, so existing
-100% values are the defaults and customised values scale tiers.
+(0.7.38, per-body tweaks 0.7.39): Sun and Moon share the highest
+90-degree outer lane. Planet lane peak heights are fractions of
+tier 1 — twice Uranus' astronomical lane height, capped at
+0.95R below Sun/Moon: Uranus 100%, Neptune 94.5%, Jupiter 90%,
+Saturn 85.5%, Mars 81%, Venus 76.95%, Mercury 72.9% (King's
+twiddled defaults: Mercury 90%, Venus 95%, Jupiter 90%, Saturn
+95%, Neptune 105% of their 0.7.38 tier heights). The config
+track height % scales the default height, so 100% in config is
+the default for every body.
 Track height scales the lane peak height `R(1-cos pathAlt)`; the
 derived `pathAlt'` also changes the angular span, so traversal
 pacing across the track changes with it. Lanes clamp at the

@@ -247,7 +247,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('redGrad.addColorStop(1, "rgba(220,45,5,0)")', m)
         self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.38"', meta)
+        self.assertIn('"Version": "0.7.39"', meta)
 
     def test_planisphere_moon_phase_overlay(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
@@ -585,10 +585,11 @@ class WallWidgetsTest(unittest.TestCase):
         # Moon base lane = Sun 90: scaling from 90 (100% -> 90,
         # 50% -> half peak height, 200% clamps 90).
         self.assertIn("var moonDisplayAlt = sunDisplayAlt", m)
-        # Absolute tiers (0.7.38, King): config 100% for all;
-        # Uranus=Jupiter tier1 = 2*(1-cos maxAltUranus) capped
-        # 0.95, Saturn=Neptune 0.90x, Mercury=Venus=Mars 0.81x,
-        # Sun=Moon h=R. Ratios exact at any Uranus altitude.
+        # Absolute tiers + tweaks (0.7.38/0.7.39, King): config
+        # 100% for all; tier1 = 2*(1-cos maxAltUranus) capped
+        # 0.95; fractions Uranus 1.00, Neptune 0.945, Jupiter
+        # 0.90, Saturn 0.855, Mars 0.81, Venus 0.7695, Mercury
+        # 0.729; Sun=Moon h=R. Ratios exact at any altitude.
         self.assertNotIn("baseTrackHeightFactor", m)
         self.assertNotIn("trackHeightDefaultsV2", m)
         self.assertNotIn("trackHeightDefaultsV2", kcfg)
@@ -605,15 +606,15 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr)
         tier = json.loads(out.stdout)
         t1 = 2 * (1 - math.cos(math.radians(50)))
-        expect = [1.0, 1.0, 0.81 * t1, 0.81 * t1, 0.81 * t1,
-                  t1, 0.90 * t1, t1, 0.90 * t1]
+        expect = [1.0, 1.0, 0.729 * t1, 0.7695 * t1, 0.81 * t1,
+                  0.90 * t1, 0.855 * t1, t1, 0.945 * t1]
         for got_v, exp_v in zip(tier[0], expect):
             self.assertAlmostEqual(got_v, exp_v, places=12)
         # Cap: Uranus maxAlt 80 -> tier1 capped 0.95 below Sun.
         self.assertAlmostEqual(tier[1][7], 0.95)
-        self.assertAlmostEqual(tier[1][6], 0.90 * 0.95)
-        self.assertAlmostEqual(peak(tier[2]), 0.90 * t1)
-        self.assertAlmostEqual(peak(tier[3]), 0.45 * t1)  # user 50%
+        self.assertAlmostEqual(tier[1][6], 0.855 * 0.95)
+        self.assertAlmostEqual(peak(tier[2]), 0.855 * t1)
+        self.assertAlmostEqual(peak(tier[3]), 0.4275 * t1)  # user 50%
         self.assertAlmostEqual(tier[4], 90)               # Moon=Sun
         self.assertAlmostEqual(tier[5], 90)               # user clamp
 

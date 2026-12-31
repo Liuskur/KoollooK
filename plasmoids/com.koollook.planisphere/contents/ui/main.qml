@@ -82,8 +82,8 @@ PlasmoidItem {
     // Per-body size zoom % (100 = current size, 10..300) and arc
     // track height % (100 = default lane for ALL bodies,
     // 10..200). Explicit configuration reads so bindings track
-    // every key; missing keys fall back to 100. The 0.7.38 lane
-    // tiers live in the base lane heights below, not in these
+    // every key; missing keys fall back to 100. The lane
+    // tiers/tweaks live in the base lane heights below, not in these
     // defaults (King: config shows 100% for all bodies).
     readonly property var bodySizePct: ({
         "Sun": _clampConfig(Plasmoid.configuration.sizePctSun, 10, 300, 100),
@@ -121,14 +121,16 @@ PlasmoidItem {
     // changes with it, so traversal pacing across the track is
     // influenced accordingly; azimuth renderFrac is unchanged.
     // [track-height-begin]
-    // Absolute lane-height tiers (0.7.38, King correction):
+    // Absolute lane-height tiers (0.7.38, King correction) with
+    // per-body default tweaks (0.7.39, King twiddled values):
     // config stays 100% for all bodies; default lane PEAK
-    // HEIGHTS are absolute tiers, not per-body factors.
-    // Sun = Moon highest (90-degree lane, h = R). Planet tier 1
-    // Uranus = Jupiter: h = 2 * R(1-cos(maxAltUranus)) (Uranus
-    // doubled vs its astronomical base), capped at 0.95R so
-    // planets stay below Sun/Moon. Saturn = Neptune at exactly
-    // 0.90 x tier 1, Mercury = Venus = Mars at 0.81 x tier 1.
+    // HEIGHTS are absolute, anchored on tier 1
+    // h = 2 * R(1-cos(maxAltUranus)) (Uranus doubled vs its
+    // astronomical base), capped at 0.95R so planets stay
+    // below Sun/Moon (90-degree lane, h = R). Fractions of
+    // tier 1: Uranus 1.00, Neptune 0.90*1.05=0.945,
+    // Jupiter 0.90, Saturn 0.90*0.95=0.855, Mars 0.81,
+    // Venus 0.81*0.95=0.7695, Mercury 0.81*0.90=0.729.
     // Heights here are fractions of R; pathAlt is derived back
     // via acos(1-h/R), so angular span/pacing follow.
     function tierHeightFrac(name, uranusMaxAlt) {
@@ -139,10 +141,13 @@ PlasmoidItem {
         var tier1 = Math.min(0.95,
             2 * (1 - Math.cos(uAlt * Math.PI / 180)))
         switch (name) {
-        case "Uranus": case "Jupiter": return tier1
-        case "Saturn": case "Neptune": return 0.90 * tier1
-        case "Mercury": case "Venus": case "Mars":
-            return 0.81 * tier1
+        case "Uranus": return tier1
+        case "Neptune": return 0.945 * tier1
+        case "Jupiter": return 0.90 * tier1
+        case "Saturn": return 0.855 * tier1
+        case "Mars": return 0.81 * tier1
+        case "Venus": return 0.7695 * tier1
+        case "Mercury": return 0.729 * tier1
         default: return tier1
         }
     }
@@ -876,12 +881,14 @@ PlasmoidItem {
                         ctx.stroke()
                     }
 
-                    // Arc lanes (0.7.38, King): Sun and Moon share
-                    // the highest 90-degree outer lane; planet
-                    // lanes are absolute height tiers anchored
-                    // on Uranus doubled (Uranus=Jupiter, then
-                    // Saturn=Neptune at 0.90x, Mercury=Venus=
-                    // Mars at 0.81x), scaled by the user's
+                    // Arc lanes (0.7.38 tiers, 0.7.39 tweaks,
+                    // King): Sun and Moon share the highest
+                    // 90-degree outer lane; planet lanes are
+                    // absolute heights anchored on Uranus
+                    // doubled (fractions of tier 1: Uranus
+                    // 1.00, Neptune 0.945, Jupiter 0.90,
+                    // Saturn 0.855, Mars 0.81, Venus 0.7695,
+                    // Mercury 0.729), scaled by the user's
                     // track height % (default 100).
                     var bodies = Array.isArray(root.objects) ? root.objects.slice() : []
                     var sunDisplayAlt = 90
