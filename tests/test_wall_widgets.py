@@ -218,8 +218,10 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertNotIn("ctx.rect(0, 0, W, tabTop)", m)
         self.assertIn("ctx.fillRect(0, tabTop, W, H - tabTop)", m)
         self.assertIn("var horizonFade = ctx.createLinearGradient(0, stripTop, 0, tabTop)", m)
-        self.assertIn('horizonFade.addColorStop(0, "rgba(0,0,0,0)")', m)
-        self.assertIn('horizonFade.addColorStop(1, "rgba(0,0,0,1)")', m)
+        # 0.7.36 logarithmic fade: 17 sampled stops of
+        # horizonFadeAlpha (k=9), endpoints exact.
+        self.assertIn("for (var hf = 0; hf <= 16; hf++)", m)
+        self.assertIn("root.horizonFadeAlpha(ht)", m)
         self.assertIn("ctx.fillRect(0, stripTop, W, tabTop - stripTop)", m)
         self.assertNotIn("fadeH", m)
         self.assertIn("drawHorizon(true)", m)
@@ -245,7 +247,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('redGrad.addColorStop(1, "rgba(220,45,5,0)")', m)
         self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.35"', meta)
+        self.assertIn('"Version": "0.7.36"', meta)
 
     def test_planisphere_moon_phase_overlay(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
@@ -410,6 +412,65 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertEqual(json.loads(out.stdout),
                          [0, 0.62, 1, 1, 0, 0.62])
+
+    def test_planisphere_endpoints_logfade_moon_bright(self):
+        m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
+        # Moon lit part brighter: lighter second draw at 0.55,
+        # polygon-masked, before the shadow overlay.
+        self.assertIn('ctx.globalCompositeOperation = "lighter"', m)
+        self.assertIn("ctx.globalAlpha = 0.55", m)
+        self.assertLess(m.index("ctx.globalAlpha = 0.55"),
+                        m.index("shadow.addColorStop(mg.stops"))
+        # Endpoints sunk: lane arc between extended endpoints,
+        # gate is frac in [0,1], centre may reach hy+sz.
+        self.assertIn("root.trackEndpointAngles(pathAlt, sz, R)", m)
+        self.assertIn("ctx.arc(cx, acy, R, -ends.rise, -ends.set, false)", m)
+        self.assertIn("if (oy > hy + sz) oy = hy + sz", m)
+        self.assertNotIn("if (!o.aboveHorizon", m)
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node not available")
+        fn = m[m.index("// [track-endpoints-begin]"):
+               m.index("// [track-endpoints-end]")]
+        script = fn + ("\nconsole.log(JSON.stringify({"
+                       "ends: [[90,0,300],[90,55,300],[35,55,300],"
+                       "[10,20,300],[35,270,300],[35,55,48]]"
+                       ".map(function(c){return trackEndpointAngles(c[0],c[1],c[2])}),"
+                       "fade: [0,0.25,0.5,0.75,1].map(horizonFadeAlpha)}))")
+        out = subprocess.run([node, "-e", script], capture_output=True,
+                             text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        got = json.loads(out.stdout)
+        import math
+        cases = [(90,0,300),(90,55,300),(35,55,300),(10,20,300),
+                 (35,270,300),(35,55,48)]
+        for g,(alt,sz,R) in zip(got["ends"], cases):
+            acy = R*math.cos(math.radians(alt))  # hy=0
+            oy_rise = acy - R*math.sin(g["rise"])
+            oy_set = acy - R*math.sin(g["set"])
+            # top edge at horizon: centre oy == sz (hy=0)
+            self.assertAlmostEqual(oy_rise, sz, places=6)
+            self.assertAlmostEqual(oy_set, sz, places=6)
+            self.assertGreaterEqual(g["delta"], 0)
+            if sz == 0:
+                self.assertAlmostEqual(g["delta"], 0, places=9)
+        # peak unchanged: midpoint angle pi/2
+        for g in got["ends"]:
+            self.assertAlmostEqual((g["rise"]+g["set"])/2,
+                                   math.pi/2, places=9)
+        fade = got["fade"]
+        self.assertEqual(fade[0], 0)
+        self.assertAlmostEqual(fade[1], math.log(3.25)/math.log(10), places=9)
+        self.assertAlmostEqual(fade[2], math.log(5.5)/math.log(10), places=9)
+        self.assertAlmostEqual(fade[3], math.log(7.75)/math.log(10), places=9)
+        self.assertEqual(fade[4], 1)
+        # monotonic + concave (log): increments shrink
+        inc = [fade[i+1]-fade[i] for i in range(4)]
+        self.assertTrue(all(x > 0 for x in inc))
+        self.assertEqual(inc, sorted(inc, reverse=True))
+        # above linear in the middle (fast dissolve, faint tail)
+        self.assertGreater(fade[2], 0.5)
+
 
     def test_planisphere_scrubber_transparency(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")

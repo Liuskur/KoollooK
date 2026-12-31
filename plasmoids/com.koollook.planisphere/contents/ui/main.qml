@@ -127,6 +127,43 @@ PlasmoidItem {
         return Math.max(1, Math.min(90, alt))
     }
     // [track-height-end]
+    // Track endpoints below the horizon (0.7.36, King): at the
+    // rise/set instant the body's TOP edge is at the horizon,
+    // centre at hy + sz, so the disc emerges from / sinks into
+    // the horizon gradient instead of popping in centre-on-
+    // horizon. Lane circle centre (cx, acy=hy+R cos pathAlt),
+    // radius R, body angle theta: oy = acy - R sin(theta).
+    // oy = hy + sz  =>  sin(theta) = cos(pathAlt) - sz/R.
+    // Rise theta = pi - asin(...), set theta = asin(...);
+    // sz=0 gives the old pi/2 -+ pathAlt exactly, peak
+    // (theta=pi/2, renderFrac 0.5) unchanged, angular span
+    // widened by 2*delta. sz is the drawn disc half-box
+    // (size zoom included, capped 0.9R by caller), so huge
+    // zooms sink proportionally deeper; asin argument clamped.
+    // [track-endpoints-begin]
+    function trackEndpointAngles(pathAlt, sz, R) {
+        var alt = isFinite(pathAlt) ? Math.max(1, Math.min(90, pathAlt)) : 10
+        var altRad = alt * Math.PI / 180
+        var s = isFinite(sz) && sz > 0 ? sz : 0
+        var r = isFinite(R) && R > 0 ? R : 1
+        var arg = Math.max(-1, Math.min(1, Math.cos(altRad) - s / r))
+        var set = Math.asin(arg)
+        var rise = Math.PI - set
+        return { rise: rise, set: set,
+                 delta: rise - (Math.PI / 2 + altRad) }
+    }
+    // Logarithmic horizon fade (0.7.36, King): erase alpha
+    // 0 at scrubber top -> 1 at tabloids top, concave log
+    // curve ln(1+k t)/ln(1+k), k=9: alpha(0.25)=0.51,
+    // alpha(0.5)=0.74, alpha(0.75)=0.89 -- a body sinking
+    // into the strip dissolves fast at first, then lingers
+    // as a faint tail (about-to-rise ghost), instead of the
+    // old linear ramp. Endpoints exact, monotonic.
+    function horizonFadeAlpha(t) {
+        var x = isFinite(t) ? Math.max(0, Math.min(1, t)) : 0
+        return Math.log(1 + 9 * x) / Math.log(10)
+    }
+    // [track-endpoints-end]
     onBodySizePctChanged: skyPaintTick++
     onBodyTrackHeightPctChanged: skyPaintTick++
     onRefreshIntervalSecChanged: refreshSky()
@@ -424,7 +461,9 @@ PlasmoidItem {
 
         function clampItem(it) {
             var yLo = Math.max(8, Math.min(it.sz + 2, 26))
-            var yHi = Math.max(yLo, hy - 6)
+            // Endpoint bodies sit centre-below-horizon
+            // (top edge at hy, 0.7.36): never clamp them up.
+            var yHi = Math.max(yLo, hy - 6, it.ty)
             it.ox = Math.max(xLo, Math.min(xHi, it.ox))
             it.oy = Math.max(yLo, Math.min(yHi, it.oy))
             var cap = it.mass === 0 ? 0 : maxDisp
@@ -786,8 +825,14 @@ PlasmoidItem {
                     // visible Sun line even at 100% transparency.
                     var outerArcAlpha = Math.min(1, 0.20 * root.celestialTrackAlpha / 0.13)
                     if (outerArcAlpha > 0.001) {
+                        // Endpoints sunk like the Sun track
+                        // (0.7.36): top edge at horizon.
+                        var sunDiscSz = Math.min(30 * root.planetScale
+                            * bodyScale * root.sizePctFor("Sun") / 100,
+                            Math.max(12, R * 0.9))
+                        var sunEnds = root.trackEndpointAngles(90, sunDiscSz, R)
                         ctx.beginPath()
-                        ctx.arc(cx, hy, R, Math.PI, 0, false)
+                        ctx.arc(cx, hy, R, -sunEnds.rise, -sunEnds.set, false)
                         ctx.strokeStyle = "rgba(255,255,255," + outerArcAlpha + ")"
                         ctx.lineWidth = 1.5
                         ctx.stroke()
@@ -828,24 +873,45 @@ PlasmoidItem {
                             root.trackHeightPctFor(o.name))
                         var altRad = pathAlt * Math.PI / 180
                         var acy = hy + R * Math.cos(altRad)
-
+                        // Drawn disc half-box first: track
+                        // endpoints sink by sz (0.7.36).
+                        var sz = o.size * bodyScale
+                            * root.sizePctFor(o.name) / 100
+                        if (!isFinite(sz) || sz <= 0)
+                            continue
+                        // planetScale + per-body zoom honoured, but a
+                        // disc may not swallow the whole sky: cap
+                        // 0.9R (was 0.6R) so 300% zoom is actually
+                        // visible at wall size; Sun 300% is cap-
+                        // limited by design.
+                        sz = Math.min(sz, Math.max(12, R * 0.9))
+                        // Endpoints: top edge at horizon at
+                        // rise/set (centre hy+sz), lane drawn
+                        // between the same extended endpoints
+                        // into the horizon gradient zone. Canvas
+                        // arc angle = -theta (oy=acy-R sin theta).
+                        var ends = root.trackEndpointAngles(pathAlt, sz, R)
                         var laneAlpha = root.trackAlpha(o.name)
                         if (laneAlpha > 0.001) {
                             ctx.beginPath()
-                            ctx.arc(cx, acy, R, Math.PI, 0, false)
+                            ctx.arc(cx, acy, R, -ends.rise, -ends.set, false)
                             ctx.strokeStyle = "rgba(200,215,235," + laneAlpha + ")"
                             ctx.lineWidth = 1
                             ctx.stroke()
                         }
 
                         // Night cycle: body fully off the sky (no horizon stick / ghost dots).
-                        // A NaN frac must not slip through the range check
-                        // into NaN canvas coordinates.
-                        if (!o.aboveHorizon || !isFinite(o.frac) || o.frac < 0 || o.frac > 1)
+                        // frac in [0,1] is the gate (not altitude):
+                        // at the rise/set instant altitude is ~0
+                        // and the top edge peeks at the horizon;
+                        // before rise / after set frac is outside
+                        // [0,1] and nothing draws. A NaN frac must
+                        // not slip through into NaN coordinates.
+                        if (!isFinite(o.frac) || o.frac < 0 || o.frac > 1)
                             continue
 
-                        var riseAngle  = Math.PI / 2 + altRad
-                        var setAngle   = Math.PI / 2 - altRad
+                        var riseAngle  = ends.rise
+                        var setAngle   = ends.set
                         // Azimuth-paced traversal (endpoints exact);
                         // o.frac stays the time fraction for the
                         // Sun/Moon horizon overlays.
@@ -854,16 +920,8 @@ PlasmoidItem {
                         var angle = riseAngle + (setAngle - riseAngle) * renderFrac
                         var ox = cx + R * Math.cos(angle)
                         var oy = acy - R * Math.sin(angle)
-                        var sz = o.size * bodyScale
-                            * root.sizePctFor(o.name) / 100
-                        if (!isFinite(ox) || !isFinite(oy) || !isFinite(sz) || sz <= 0)
+                        if (!isFinite(ox) || !isFinite(oy))
                             continue
-                        // planetScale + per-body zoom honoured, but a
-                        // disc may not swallow the whole sky: cap
-                        // 0.9R (was 0.6R) so 300% zoom is actually
-                        // visible at wall size; Sun 300% is cap-
-                        // limited by design.
-                        sz = Math.min(sz, Math.max(12, R * 0.9))
                         // Lateral pad only; Sun may sit with top edge on canvas top (y≈0)
                         var edgePad = Math.min(sz + 2, W / 2)
                         if (ox < edgePad) ox = edgePad
@@ -875,7 +933,9 @@ PlasmoidItem {
                             // Keep exact peak geometry: center at sunPeakY when high
                             if (oy < sunSz) oy = sunSz
                         }
-                        if (oy > hy - 2) oy = hy - 2
+                        // Centre may sink to hy+sz at the
+                        // endpoints (top edge at horizon).
+                        if (oy > hy + sz) oy = hy + sz
                         drawn.push({
                             o: o, tx: ox, ty: oy, ox: ox, oy: oy, sz: sz,
                             effR: root._skyEffRadius(o.name, sz),
@@ -1371,6 +1431,34 @@ PlasmoidItem {
                             if (o2.name === "Moon" && isFinite(o2.moonPhase)) {
                                 var mg = root.moonShadowGeom(o2.moonPhase,
                                         root.moonDarknessPct)
+                                // Lit part brighter (0.7.36, King:
+                                // shadow good, visible part too
+                                // dim): second disc draw with
+                                // 'lighter' at 0.55, polygon-masked
+                                // to the disc, BEFORE the shadow
+                                // overlay so the dark side stays
+                                // dark (fully dark at darkness
+                                // 100, earthshine faint at 62).
+                                {
+                                    var moonR0 = sz2 * 0.97
+                                    ctx.save()
+                                    ctx.translate(ox2, oy2)
+                                    ctx.beginPath()
+                                    for (var bp = 0; bp <= 72; bp++) {
+                                        var ba = bp / 72 * Math.PI * 2
+                                        var bx = Math.cos(ba) * moonR0
+                                        var by = Math.sin(ba) * moonR0
+                                        if (bp === 0) ctx.moveTo(bx, by)
+                                        else ctx.lineTo(bx, by)
+                                    }
+                                    ctx.closePath()
+                                    ctx.clip()
+                                    ctx.globalCompositeOperation = "lighter"
+                                    ctx.globalAlpha = 0.55
+                                    ctx.drawImage(src, -sz2, -sz2,
+                                                  sz2 * 2, sz2 * 2)
+                                    ctx.restore()
+                                }
                                 if (mg.maxAlpha > 0.005) {
                                     var moonR = sz2 * 0.97
                                     ctx.save()
@@ -1525,9 +1613,15 @@ PlasmoidItem {
                     // horizon line/ticks (above stripTop) are
                     // redrawn crisp, labels after the fade.
                     if (tabTop > stripTop) {
+                        // Logarithmic transition (0.7.36):
+                        // 17 sampled stops of horizonFadeAlpha
+                        // (k=9), endpoints exact 0 and 1.
                         var horizonFade = ctx.createLinearGradient(0, stripTop, 0, tabTop)
-                        horizonFade.addColorStop(0, "rgba(0,0,0,0)")
-                        horizonFade.addColorStop(1, "rgba(0,0,0,1)")
+                        for (var hf = 0; hf <= 16; hf++) {
+                            var ht = hf / 16
+                            horizonFade.addColorStop(ht,
+                                "rgba(0,0,0," + root.horizonFadeAlpha(ht) + ")")
+                        }
                         ctx.save()
                         ctx.globalCompositeOperation = "destination-out"
                         ctx.fillStyle = horizonFade

@@ -47,10 +47,17 @@ crawl near rise/set and hurry over the top. Invalid or polar
 geometry falls back to the time fraction (also kept for the
 Sun/Moon horizon overlays).
 
+Track endpoints sink below the horizon: at the rise/set
+instant the body's top edge is at the horizon (centre one
+disc radius below it), so the disc emerges from and sinks
+into the horizon gradient instead of popping in
+centre-on-horizon; nothing draws before rise or after set.
 Bodies are fully drawn down to the scrubber top edge, then
 fade through the scrubber strip to 100% transparent at the
-tabloids top edge; the visible scrubber draws over the
-semitransparent tail. The horizon line and ticks stay crisp.
+tabloids top edge with a logarithmic transition
+(ln(1+9t)/ln(10): fast dissolve, then a faint tail); the
+visible scrubber draws over the semitransparent tail. The
+horizon line and ticks stay crisp.
 The Sun disc (PNG, no baked halo) sits in a soft, thin
 radial-gradient glow (radius 1.65x disc half-box), brighter
 toward zenith and redder/dimmer at the horizon; its yellow
@@ -58,7 +65,9 @@ peak wash and red rise/set overlay are radial gradients too,
 strongest at the centre and fading to zero outward — no hard
 ring around the disc.
 
-The Moon is the full-moon disc with a continuous phase overlay:
+The Moon is the full-moon disc (lit part brightened with a
+second 'lighter' draw at 0.55 under the shadow) with a
+continuous phase overlay:
 a dark shadow circle 1.8x the disc radius, its centre
 offset toward the dark side (waxing lit right / waning lit
 left, bright-limb tilt applied) and masked to the disc, filled
