@@ -631,5 +631,18 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn("parent.height > 0 ? parent.height", w)
 
 
+    def test_planisphere_dev_tools_in_repo(self):
+        tool = ROOT / "tools/planisphere-dev/planisphere_dev.py"
+        readme = ROOT / "tools/planisphere-dev/README.md"
+        self.assertTrue(tool.exists(), "look-generating dev tool missing")
+        self.assertTrue(readme.exists(), "dev tools README missing")
+        src = tool.read_text(encoding="utf-8")
+        for mode in ("look", "moon-grid", "clip-bug", "lanes", "profile"):
+            self.assertIn(f'("{mode}"', src)
+            self.assertIn(mode, readme.read_text(encoding="utf-8"))
+        # Geometry extracted from widget markers, not copied constants.
+        for marker in ("track-height", "track-endpoints", "moon-phase"):
+            self.assertIn(marker, src)
+
 if __name__ == "__main__":
     unittest.main()
