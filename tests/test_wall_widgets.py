@@ -168,7 +168,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn("azimuthFrac(hor ? hor.azimuth : NaN", m)
         # Lanes / two-layer dominance untouched.
         self.assertIn("var sunDisplayAlt = 90", m)
-        self.assertIn("var moonDisplayAlt = (sunDisplayAlt + maxPlanetAlt) * 0.5", m)
+        self.assertIn("var moonDisplayAlt = sunDisplayAlt", m)  # 0.7.37: Moon on Sun lane
         node = shutil.which("node")
         if node is None:
             self.skipTest("node not available")
@@ -247,7 +247,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('redGrad.addColorStop(1, "rgba(220,45,5,0)")', m)
         self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.36"', meta)
+        self.assertIn('"Version": "0.7.37"', meta)
 
     def test_planisphere_moon_phase_overlay(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
@@ -524,7 +524,8 @@ class WallWidgetsTest(unittest.TestCase):
                   "LC_MESSAGES/plasma_applet_com.koollook.planisphere.po")
         bodies = ["Sun", "Moon", "Mercury", "Venus", "Mars",
                   "Jupiter", "Saturn", "Uranus", "Neptune"]
-        # kcfg defaults reproduce 0.7.27 exactly.
+        # kcfg track-height defaults: 100 for ALL bodies (King
+        # correction); 0.7.37 hierarchy is in base lane heights.
         self.assertIn('<entry name="refreshIntervalSec" type="Int">', kcfg)
         for b in bodies:
             self.assertIn('name="sizePct%s"' % b, kcfg)
@@ -533,6 +534,9 @@ class WallWidgetsTest(unittest.TestCase):
             self.assertIn("Plasmoid.configuration.trackHeightPct%s" % b, m)
             self.assertIn("property int cfg_sizePct%s: 100" % b, cfg)
             self.assertIn("property int cfg_trackHeightPct%s: 100" % b, cfg)
+            self.assertIn("property int cfg_trackHeightPct%sDefault: 100" % b, cfg)
+            self.assertIn('<entry name="trackHeightPct%s" type="Int">'
+                          '<default>100</default></entry>' % b, kcfg)
         self.assertIn("property int cfg_refreshIntervalSec: 60", cfg)
         self.assertIn('i18n("Refresh interval (s):")', cfg)
         self.assertIn('i18n("Size (%):")', cfg)
@@ -552,7 +556,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn("* root.sizePctFor(o.name) / 100", m)
         self.assertIn("Math.max(12, R * 0.9)", m)
         # Track height applied before lane geometry/pacing angles.
-        self.assertIn("pathAlt = root.trackPathAlt(pathAlt,", m)
+        self.assertIn("pathAlt = root.trackPathAltScaled(pathAlt,", m)
         node = shutil.which("node")
         if node is None:
             self.skipTest("node not available")
@@ -578,6 +582,32 @@ class WallWidgetsTest(unittest.TestCase):
         # Pacing span: rise/set angles pi/2 -+ pathAlt' widen with pct.
         self.assertLess(got[1], got[0])
         self.assertGreater(got[2], got[0])
+        # Moon base lane = Sun 90: scaling from 90 (100% -> 90,
+        # 50% -> half peak height, 200% clamps 90).
+        self.assertIn("var moonDisplayAlt = sunDisplayAlt", m)
+        # Base hierarchy factors (0.7.37, King): config stays
+        # 100% for all; base lane heights carry the hierarchy.
+        self.assertNotIn("trackHeightDefaultsV2", m)
+        self.assertNotIn("trackHeightDefaultsV2", kcfg)
+        script = fn + ("\nconsole.log(JSON.stringify(["
+                        "%s.map(function(b){ return baseTrackHeightFactor(b) }),"
+                        "trackPathAltScaled(30, 2.0),"
+                        "trackPathAltScaled(30, 2.0 * 0.5),"
+                        "trackPathAltScaled(90, 1.0),"
+                        "trackPathAltScaled(90, 2.0),"
+                        "trackPathAltScaled(50, 2.0 * 2.0)]))"
+                        % json.dumps(bodies))
+        out = subprocess.run([node, "-e", script], capture_output=True,
+                             text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        base_got = json.loads(out.stdout)
+        self.assertEqual(base_got[0], [1.0, 1.0, 1.62, 1.62, 1.62,
+                                       1.8, 2.0, 2.0, 1.8])
+        self.assertAlmostEqual(peak(base_got[1]), peak(30) * 2)
+        self.assertAlmostEqual(base_got[2], 30)  # user 50% cancels x2
+        self.assertAlmostEqual(base_got[3], 90)  # Moon/Sun base
+        self.assertAlmostEqual(base_got[4], 90)  # clamp
+        self.assertAlmostEqual(base_got[5], 90)  # combined x4 clamp
 
     def test_glass_settings_always_visible(self):
         a = read("shared/appearance/ConfigAppearance.qml")

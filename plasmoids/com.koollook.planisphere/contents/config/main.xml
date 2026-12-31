@@ -96,7 +96,12 @@
             <default>62</default>
         </entry>
         <!-- Per-body size zoom % (100 = current, 10..300) and arc
-             track height % (100 = current lane, 10..200). -->
+             track height % (100 = default lane, 10..200, all
+             bodies). The 0.7.37 lane hierarchy is baked into the
+             base lane heights in main.qml (Sun/Moon 90-degree
+             outer lane, Uranus/Saturn base height x2.0,
+             Neptune/Jupiter x1.8, Mercury/Venus/Mars x1.62);
+             this % scales from that base. -->
         <entry name="sizePctSun" type="Int"><default>100</default></entry>
         <entry name="trackHeightPctSun" type="Int"><default>100</default></entry>
         <entry name="sizePctMoon" type="Int"><default>100</default></entry>
