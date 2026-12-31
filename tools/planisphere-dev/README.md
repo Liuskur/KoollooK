@@ -23,6 +23,35 @@ extracted at runtime from `main.qml` marker blocks
 `[azimuth-frac]`, `[scrubber-alpha]`). If a marker disappears
 the tool fails loudly instead of rendering stale geometry.
 
+## Quick start — reproduce the lanes picture
+
+The lane-tier picture (track-height arcs with peak heights,
+Sun/Moon top, then Uranus, Neptune, Jupiter, Saturn, Mars,
+Venus, Mercury) on Queen / CachyOS (fish-friendly):
+
+```fish
+cd ~/Devel/projects/Koollook
+git pull --ff-only origin main
+python3 tools/planisphere-dev/planisphere_dev.py lanes --uranus-max-alt 50 --out qt39.png
+xdg-open qt39.png
+```
+
+If PySide6 is missing, install it once, then rerun the
+render line:
+
+```fish
+sudo pacman -S python-pyside6
+```
+
+(`pip install PySide6` works too — see Setup below.)
+
+Full widget look instead of just the lanes:
+
+```fish
+python3 tools/planisphere-dev/planisphere_dev.py look --phase 280 --darkness 100 --tilt -24 --out look.png
+xdg-open look.png
+```
+
 ## Setup
 
 ```sh

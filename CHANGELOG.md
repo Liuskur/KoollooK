@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Planisphere dev tools README quick start (2026-12-31, Rait): prominent reproduce-the-lanes-picture section with exact Queen/CachyOS fish commands (pull, lanes --uranus-max-alt 50 --out qt39.png, xdg-open; sudo pacman -S python-pyside6 if PySide6 missing) plus full-look variant command
+
 - Planisphere dev tools in repo (2026-12-31, Rait): tools/planisphere-dev/planisphere_dev.py -- look-generating render harness in real Qt QML Canvas (PySide6 offscreen), one command for full sky look (lane tiers, Moon phase/darkness/tilt, Sun glow, logarithmic horizon fade, rise/set endpoints), moon-grid, clip-bug before/after, lanes, and node profile modes; geometry extracted at runtime from main.qml marker blocks so tool and widget stay in sync; README with examples. This is the harness class that found the 0.7.35 clip-quadrant pie wedge (never carry a Canvas clip across transforms; reproduce visual bugs in the real renderer)
 
 - Planisphere 0.7.39 (2026-12-31, Rait): per-body default track-height tweaks baked into base lane heights, config track height stays 100% for all bodies (King twiddled values: Mercury 90%, Venus 95%, Jupiter 90%, Saturn 95%, Neptune 105% of their 0.7.38 tier heights; Sun/Moon/Uranus/Mars unchanged) — default lane peak heights as fractions of tier 1 (twice Uranus' astronomical lane height, capped 0.95R): Uranus 1.00, Neptune 0.945, Jupiter 0.90, Saturn 0.855, Mars 0.81, Venus 0.7695, Mercury 0.729; Sun=Moon highest 90-degree lane. User track height % scales the new base. Qt Canvas render-verified lane peak heights in px
