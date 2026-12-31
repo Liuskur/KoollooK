@@ -99,13 +99,14 @@ is smooth. The scrubber offset applies either way.
 Each celestial body has a size zoom (100% = current size,
 10-300%, on top of the global celestial bodies size) and an arc
 track height (100% = default lane for all bodies, 10-200%).
-The default lanes form a hierarchy baked into the base lane
-heights: Sun and Moon share the highest 90-degree outer lane
-(Moon base lane = Sun, superseding the old midpoint lane),
-Uranus/Saturn base height x2.0, Neptune/Jupiter x1.8 (10%
-lower), Mercury/Venus/Mars x1.62 (10% lower again). The config
-track height % scales from that base, so existing 100% values
-are the new defaults and customised values scale the new base.
+The default lanes are absolute height tiers baked into main.qml
+(0.7.38, superseding the 0.7.37 per-body factors): Sun and Moon
+share the highest 90-degree outer lane; Uranus and Jupiter share
+a lane whose peak height is twice Uranus' astronomical lane
+height (capped at 0.95R, below Sun/Moon); Saturn and Neptune sit
+at exactly 90% of that height; Mercury, Venus and Mars at 81%.
+The config track height % scales the tier height, so existing
+100% values are the defaults and customised values scale tiers.
 Track height scales the lane peak height `R(1-cos pathAlt)`; the
 derived `pathAlt'` also changes the angular span, so traversal
 pacing across the track changes with it. Lanes clamp at the

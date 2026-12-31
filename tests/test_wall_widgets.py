@@ -247,7 +247,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn('redGrad.addColorStop(1, "rgba(220,45,5,0)")', m)
         self.assertNotIn('ctx.fillStyle = "rgba(255,230,120,1)"', m)
         meta = read("plasmoids/com.koollook.planisphere/metadata.json")
-        self.assertIn('"Version": "0.7.37"', meta)
+        self.assertIn('"Version": "0.7.38"', meta)
 
     def test_planisphere_moon_phase_overlay(self):
         m = read("plasmoids/com.koollook.planisphere/contents/ui/main.qml")
@@ -525,7 +525,7 @@ class WallWidgetsTest(unittest.TestCase):
         bodies = ["Sun", "Moon", "Mercury", "Venus", "Mars",
                   "Jupiter", "Saturn", "Uranus", "Neptune"]
         # kcfg track-height defaults: 100 for ALL bodies (King
-        # correction); 0.7.37 hierarchy is in base lane heights.
+        # correction); 0.7.38 tiers are absolute lane heights.
         self.assertIn('<entry name="refreshIntervalSec" type="Int">', kcfg)
         for b in bodies:
             self.assertIn('name="sizePct%s"' % b, kcfg)
@@ -556,7 +556,7 @@ class WallWidgetsTest(unittest.TestCase):
         self.assertIn("* root.sizePctFor(o.name) / 100", m)
         self.assertIn("Math.max(12, R * 0.9)", m)
         # Track height applied before lane geometry/pacing angles.
-        self.assertIn("pathAlt = root.trackPathAltScaled(pathAlt,", m)
+        self.assertIn("var pathAlt = root.trackPathAltTier(o.name,", m)
         node = shutil.which("node")
         if node is None:
             self.skipTest("node not available")
@@ -585,29 +585,37 @@ class WallWidgetsTest(unittest.TestCase):
         # Moon base lane = Sun 90: scaling from 90 (100% -> 90,
         # 50% -> half peak height, 200% clamps 90).
         self.assertIn("var moonDisplayAlt = sunDisplayAlt", m)
-        # Base hierarchy factors (0.7.37, King): config stays
-        # 100% for all; base lane heights carry the hierarchy.
+        # Absolute tiers (0.7.38, King): config 100% for all;
+        # Uranus=Jupiter tier1 = 2*(1-cos maxAltUranus) capped
+        # 0.95, Saturn=Neptune 0.90x, Mercury=Venus=Mars 0.81x,
+        # Sun=Moon h=R. Ratios exact at any Uranus altitude.
+        self.assertNotIn("baseTrackHeightFactor", m)
         self.assertNotIn("trackHeightDefaultsV2", m)
         self.assertNotIn("trackHeightDefaultsV2", kcfg)
         script = fn + ("\nconsole.log(JSON.stringify(["
-                        "%s.map(function(b){ return baseTrackHeightFactor(b) }),"
-                        "trackPathAltScaled(30, 2.0),"
-                        "trackPathAltScaled(30, 2.0 * 0.5),"
-                        "trackPathAltScaled(90, 1.0),"
-                        "trackPathAltScaled(90, 2.0),"
-                        "trackPathAltScaled(50, 2.0 * 2.0)]))"
-                        % json.dumps(bodies))
+                        "%s.map(function(b){ return tierHeightFrac(b, 50) }),"
+                        "%s.map(function(b){ return tierHeightFrac(b, 80) }),"
+                        "trackPathAltTier(\"Saturn\", 50, 100),"
+                        "trackPathAltTier(\"Saturn\", 50, 50),"
+                        "trackPathAltTier(\"Moon\", 50, 100),"
+                        "trackPathAltTier(\"Uranus\", 50, 200)]))"
+                        % (json.dumps(bodies), json.dumps(bodies)))
         out = subprocess.run([node, "-e", script], capture_output=True,
                              text=True, timeout=30)
         self.assertEqual(out.returncode, 0, out.stderr)
-        base_got = json.loads(out.stdout)
-        self.assertEqual(base_got[0], [1.0, 1.0, 1.62, 1.62, 1.62,
-                                       1.8, 2.0, 2.0, 1.8])
-        self.assertAlmostEqual(peak(base_got[1]), peak(30) * 2)
-        self.assertAlmostEqual(base_got[2], 30)  # user 50% cancels x2
-        self.assertAlmostEqual(base_got[3], 90)  # Moon/Sun base
-        self.assertAlmostEqual(base_got[4], 90)  # clamp
-        self.assertAlmostEqual(base_got[5], 90)  # combined x4 clamp
+        tier = json.loads(out.stdout)
+        t1 = 2 * (1 - math.cos(math.radians(50)))
+        expect = [1.0, 1.0, 0.81 * t1, 0.81 * t1, 0.81 * t1,
+                  t1, 0.90 * t1, t1, 0.90 * t1]
+        for got_v, exp_v in zip(tier[0], expect):
+            self.assertAlmostEqual(got_v, exp_v, places=12)
+        # Cap: Uranus maxAlt 80 -> tier1 capped 0.95 below Sun.
+        self.assertAlmostEqual(tier[1][7], 0.95)
+        self.assertAlmostEqual(tier[1][6], 0.90 * 0.95)
+        self.assertAlmostEqual(peak(tier[2]), 0.90 * t1)
+        self.assertAlmostEqual(peak(tier[3]), 0.45 * t1)  # user 50%
+        self.assertAlmostEqual(tier[4], 90)               # Moon=Sun
+        self.assertAlmostEqual(tier[5], 90)               # user clamp
 
     def test_glass_settings_always_visible(self):
         a = read("shared/appearance/ConfigAppearance.qml")

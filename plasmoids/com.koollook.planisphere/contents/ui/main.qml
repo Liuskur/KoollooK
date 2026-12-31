@@ -82,9 +82,9 @@ PlasmoidItem {
     // Per-body size zoom % (100 = current size, 10..300) and arc
     // track height % (100 = default lane for ALL bodies,
     // 10..200). Explicit configuration reads so bindings track
-    // every key; missing keys fall back to 100. The 0.7.37 lane
-    // hierarchy lives in the base lane heights below, not in
-    // these defaults (King: config shows 100% for all bodies).
+    // every key; missing keys fall back to 100. The 0.7.38 lane
+    // tiers live in the base lane heights below, not in these
+    // defaults (King: config shows 100% for all bodies).
     readonly property var bodySizePct: ({
         "Sun": _clampConfig(Plasmoid.configuration.sizePctSun, 10, 300, 100),
         "Moon": _clampConfig(Plasmoid.configuration.sizePctMoon, 10, 300, 100),
@@ -121,20 +121,37 @@ PlasmoidItem {
     // changes with it, so traversal pacing across the track is
     // influenced accordingly; azimuth renderFrac is unchanged.
     // [track-height-begin]
-    // Base lane height hierarchy (0.7.37, King): baked into the
-    // base lane, config track height stays 100% for all bodies
-    // and scales from this base. Factors multiply the base lane
-    // peak height h=R(1-cos pathAlt): Uranus/Saturn x2.0 (Uranus
-    // +200% vs its old base), Neptune/Jupiter x1.8 (10% lower),
-    // Mercury/Venus/Mars x1.62 (10% lower again), Sun x1 and
-    // Moon base lane = Sun 90-degree outer lane (highest).
-    function baseTrackHeightFactor(name) {
+    // Absolute lane-height tiers (0.7.38, King correction):
+    // config stays 100% for all bodies; default lane PEAK
+    // HEIGHTS are absolute tiers, not per-body factors.
+    // Sun = Moon highest (90-degree lane, h = R). Planet tier 1
+    // Uranus = Jupiter: h = 2 * R(1-cos(maxAltUranus)) (Uranus
+    // doubled vs its astronomical base), capped at 0.95R so
+    // planets stay below Sun/Moon. Saturn = Neptune at exactly
+    // 0.90 x tier 1, Mercury = Venus = Mars at 0.81 x tier 1.
+    // Heights here are fractions of R; pathAlt is derived back
+    // via acos(1-h/R), so angular span/pacing follow.
+    function tierHeightFrac(name, uranusMaxAlt) {
+        if (name === "Sun" || name === "Moon")
+            return 1.0
+        var uAlt = isFinite(uranusMaxAlt)
+            ? Math.max(5, Math.min(90, uranusMaxAlt)) : 50
+        var tier1 = Math.min(0.95,
+            2 * (1 - Math.cos(uAlt * Math.PI / 180)))
         switch (name) {
-        case "Uranus": case "Saturn": return 2.0
-        case "Neptune": case "Jupiter": return 1.8
-        case "Mercury": case "Venus": case "Mars": return 1.62
-        default: return 1.0
+        case "Uranus": case "Jupiter": return tier1
+        case "Saturn": case "Neptune": return 0.90 * tier1
+        case "Mercury": case "Venus": case "Mars":
+            return 0.81 * tier1
+        default: return tier1
         }
+    }
+    function trackPathAltTier(name, uranusMaxAlt, pct) {
+        var p = isFinite(pct) ? Math.max(10, Math.min(200, pct)) : 100
+        var h = tierHeightFrac(name, uranusMaxAlt) * p / 100
+        var alt = Math.acos(Math.max(-1, Math.min(1, 1 - h)))
+            * 180 / Math.PI
+        return Math.max(1, Math.min(90, alt))
     }
     function trackPathAltScaled(baseAlt, factor) {
         var base = isFinite(baseAlt) ? Math.max(1, Math.min(90, baseAlt)) : 10
@@ -859,16 +876,23 @@ PlasmoidItem {
                         ctx.stroke()
                     }
 
-                    // Arc lanes (0.7.37, King): Sun and Moon share
+                    // Arc lanes (0.7.38, King): Sun and Moon share
                     // the highest 90-degree outer lane; planet
-                    // base lanes scale from transit altitude by
-                    // the baked-in hierarchy factors (Uranus/
-                    // Saturn x2.0, Neptune/Jupiter x1.8, Mercury/
-                    // Venus/Mars x1.62; clamped at 90), then by
-                    // the user's track height % (default 100).
+                    // lanes are absolute height tiers anchored
+                    // on Uranus doubled (Uranus=Jupiter, then
+                    // Saturn=Neptune at 0.90x, Mercury=Venus=
+                    // Mars at 0.81x), scaled by the user's
+                    // track height % (default 100).
                     var bodies = Array.isArray(root.objects) ? root.objects.slice() : []
                     var sunDisplayAlt = 90
                     var moonDisplayAlt = sunDisplayAlt
+                    // Tier anchor: Uranus current transit maxAlt.
+                    var uranusMaxAlt = 50
+                    for (var ui = 0; ui < bodies.length; ui++) {
+                        if (bodies[ui] && bodies[ui].name === "Uranus"
+                                && isFinite(bodies[ui].maxAlt))
+                            uranusMaxAlt = bodies[ui].maxAlt
+                    }
 
                     // Precompute screen positions, then draw large bodies first so
                     // smaller ones (e.g. Jupiter next to Moon/Sun) are not clipped under them.
@@ -877,19 +901,13 @@ PlasmoidItem {
                         var o = bodies[i]
                         if (!o || typeof o !== "object" || typeof o.name !== "string")
                             continue
-                        var pathAlt = isFinite(o.maxAlt)
-                            ? Math.max(5, Math.min(90, o.maxAlt)) : 10
-                        if (o.name === "Sun")
-                            pathAlt = sunDisplayAlt
-                        else if (o.name === "Moon")
-                            pathAlt = moonDisplayAlt
-                        // Base hierarchy factor x user track
-                        // height % (100 = default lane): scales
-                        // lane peak height and angular span
-                        // (pacing follows), clamped at 90.
-                        pathAlt = root.trackPathAltScaled(pathAlt,
-                            root.baseTrackHeightFactor(o.name)
-                            * root.trackHeightPctFor(o.name) / 100)
+                        // Absolute tier height x user track
+                        // height % (100 = default tier lane):
+                        // scales lane peak height and angular
+                        // span (pacing follows), clamped at 90.
+                        var pathAlt = root.trackPathAltTier(o.name,
+                            uranusMaxAlt,
+                            root.trackHeightPctFor(o.name))
                         var altRad = pathAlt * Math.PI / 180
                         var acy = hy + R * Math.cos(altRad)
                         // Drawn disc half-box first: track
